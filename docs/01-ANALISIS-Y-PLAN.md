@@ -195,7 +195,7 @@ Cada fase termina con: pruebas automatizadas en verde, una prueba funcional real
 | Marca de agua opcional | Baja | Baja | Superposición en el renderizado | Presencia y ausencia según la configuración |
 | Cámara IP en directo | Media | Media | `rtspsrc` con reconexión | Prueba con un servidor RTSP local (`mediamtx`) |
 
-### Fase 5 — Compartir sin nube propietaria (opcional, según su decisión)
+### Fase 5 — (Eliminada por decisión del usuario: sin alternativas a la nube ni al móvil)
 - Paquete de proyecto portable (`.zip` con proyecto, plantillas y, opcionalmente, clips).
 - Sincronización opcional con WebDAV/Nextcloud o S3 (MinIO), con credenciales guardadas mediante DPAPI o libsecret.
 - (Más adelante) etiquetador web en la red local como alternativa a la app móvil.
@@ -236,10 +236,10 @@ Cada fase termina con: pruebas automatizadas en verde, una prueba funcional real
 | Decisión | Estado | Valor |
 |---|---|---|
 | Arquitectura | **Decidida por el usuario** | Opción 2 sobre **.NET 10 LTS** (en lugar de .NET 8) + Avalonia + Skia + GStreamer 1.x |
-| Nombre del producto | Supuesto provisional | Nombre visible «Videana» (provisional, centralizado en un único fichero de marca). Los espacios de nombres y ensamblados portados conservan `LongoMatch.*` internamente para garantizar la compatibilidad bidireccional de ficheros `.lct`, `.ltt` y `.lgm` con el Programa A; la interfaz no mostrará esa marca |
+| Nombre del producto | **Decidido por el usuario** | **AnalizadorMatch** (centralizado en un único fichero de marca). Los espacios de nombres y ensamblados portados conservan `LongoMatch.*` internamente para garantizar la compatibilidad bidireccional de ficheros `.lct`, `.ltt` y `.lgm` con el Programa A; la interfaz no mostrará esa marca |
 | Licencia | Supuesto provisional | GPL v3+ |
-| Plataformas | Supuesto provisional | Windows x64 y Linux x64 (macOS fuera de alcance por ahora) |
-| Nube y móvil | Supuesto provisional | Solo el paquete de proyecto portable; WebDAV/S3 y el etiquetador web quedan como trabajo futuro |
+| Plataformas | **Decidido por el usuario** | Windows x64 (Linux y macOS fuera de alcance; el instalador será solo para Windows) |
+| Nube y móvil | **Decidido por el usuario** | Ninguna alternativa: se elimina la fase 5. Longocloud y la sincronización con la app móvil quedan fuera del alcance y figurarán como limitación |
 
 ## 11. Bloqueo actual del entorno (7-12-2026)
 
