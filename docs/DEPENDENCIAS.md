@@ -1,0 +1,16 @@
+# Dependencias y licencias
+
+AnalizadorMatch se distribuye bajo **GPL v3 o posterior** (obra derivada de LongoMatch 1.1.1, GPL v2 o posterior).
+
+| Componente | Uso | Licencia | Compatible GPL v3 |
+|---|---|---|---|
+| Newtonsoft.Json 13.0.4 | Serialización compatible con ficheros del Programa A | MIT | Sí |
+| SkiaSharp 3.119.1 (+ NativeAssets) | Imágenes y dibujo | MIT | Sí |
+| Svg.Skia 3.2.1 | Carga de imágenes SVG | MIT | Sí |
+| NGettext 0.6.7 | Traducciones `.mo` | MIT | Sí |
+| NUnit 3.14 / NUnit3TestAdapter | Pruebas | MIT | Sí (solo desarrollo) |
+| Moq 4.20.72 | Pruebas | BSD-3-Clause | Sí (solo desarrollo) |
+| Microsoft.NET.Test.Sdk | Pruebas | MIT | Sí (solo desarrollo) |
+
+Recursos reutilizados del Programa A (GPL): código fuente de `longomatch-core` (commit `1c2a578`),
+catálogos de traducción `.po/.mo`. **No** se usa ningún fichero, recurso ni texto del Programa B.

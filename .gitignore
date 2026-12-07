@@ -75,3 +75,9 @@ tools/deb-pkg.sh
 oneplay-longomatch
 *Result.xml
 *covcfg.*
+
+# AnalizadorMatch (.NET 10)
+obj/
+*.user
+.vs/
+TestResults/
