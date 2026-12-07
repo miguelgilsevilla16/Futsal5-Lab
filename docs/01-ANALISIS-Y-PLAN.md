@@ -241,7 +241,10 @@ Cada fase termina con: pruebas automatizadas en verde, una prueba funcional real
 | Plataformas | **Decidido por el usuario** | Windows x64 (Linux y macOS fuera de alcance; el instalador será solo para Windows) |
 | Nube y móvil | **Decidido por el usuario** | Ninguna alternativa: se elimina la fase 5. Longocloud y la sincronización con la app móvil quedan fuera del alcance y figurarán como limitación |
 
-## 11. Bloqueo actual del entorno (7-12-2026)
+## 11. Bloqueo del entorno (7-12-2026) — RESUELTO
+
+> Resuelto el mismo día: nuget.org y gstreamer.freedesktop.org ya son accesibles.
+
 
 El proxy de red de este espacio de trabajo **deniega por política el acceso a nuget.org** (HTTP 403). Sin NuGet no se pueden obtener Avalonia, SkiaSharp, Newtonsoft.Json ni NUnit, y la fase 1 no puede compilarse ni probarse aquí. No se ha intentado ningún rodeo.
 
