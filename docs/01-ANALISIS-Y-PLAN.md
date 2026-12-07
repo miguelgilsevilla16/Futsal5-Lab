@@ -231,10 +231,20 @@ Cada fase termina con: pruebas automatizadas en verde, una prueba funcional real
 
 ---
 
-## 10. Decisiones que necesito de usted antes de la fase 1
+## 10. Decisiones
 
-1. **Arquitectura:** aprobar la opción 2 (.NET 8 + Avalonia + GStreamer 1.x).
-2. **Nombre del producto** (no puede ser «LongoMatch») e identidad visual.
-3. **Licencia de distribución:** GPL v3+ (recomendada) o mantener GPL v2+.
-4. **Alcance de la nube y del móvil:** incluir o no la fase 5 (paquete portable y WebDAV/S3).
-5. **Plataformas objetivo:** solo Windows x64, o también Linux (y macOS).
+| Decisión | Estado | Valor |
+|---|---|---|
+| Arquitectura | **Decidida por el usuario** | Opción 2 sobre **.NET 10 LTS** (en lugar de .NET 8) + Avalonia + Skia + GStreamer 1.x |
+| Nombre del producto | Supuesto provisional | Nombre visible «Videana» (provisional, centralizado en un único fichero de marca). Los espacios de nombres y ensamblados portados conservan `LongoMatch.*` internamente para garantizar la compatibilidad bidireccional de ficheros `.lct`, `.ltt` y `.lgm` con el Programa A; la interfaz no mostrará esa marca |
+| Licencia | Supuesto provisional | GPL v3+ |
+| Plataformas | Supuesto provisional | Windows x64 y Linux x64 (macOS fuera de alcance por ahora) |
+| Nube y móvil | Supuesto provisional | Solo el paquete de proyecto portable; WebDAV/S3 y el etiquetador web quedan como trabajo futuro |
+
+## 11. Bloqueo actual del entorno (7-12-2026)
+
+El proxy de red de este espacio de trabajo **deniega por política el acceso a nuget.org** (HTTP 403). Sin NuGet no se pueden obtener Avalonia, SkiaSharp, Newtonsoft.Json ni NUnit, y la fase 1 no puede compilarse ni probarse aquí. No se ha intentado ningún rodeo.
+
+Formas de desbloquearlo:
+1. Permitir `api.nuget.org`, `www.nuget.org` y `globalcdn.nuget.org` (y, para la fase 2, `gstreamer.freedesktop.org`) en la configuración de acceso a red de Claude. En organizaciones, esto lo hace un propietario en Admin settings → Capabilities.
+2. O bien compilar en su propio equipo con el SDK de .NET 10, conectando una carpeta del proyecto a esta conversación desde la app de escritorio de Claude.
