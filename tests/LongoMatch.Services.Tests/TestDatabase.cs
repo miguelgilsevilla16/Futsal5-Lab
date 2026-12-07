@@ -15,6 +15,7 @@
 //  along with this program; if not, write to the Free Software
 //  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA.
 //
+using LongoMatch.Core.Common;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -121,7 +122,7 @@ namespace Tests.Services
 			db.AddProject (p1);
 			Project p2 = db.GetProject (p1.ID);
 			Assert.AreEqual (p1.ID, p2.ID);
-			Assert.IsNull (db.GetProject (new Guid()));
+			Assert.Throws<ProjectNotFoundException> (() => db.GetProject (new Guid ()));
 		}
 		
 		[Test()]
@@ -131,9 +132,9 @@ namespace Tests.Services
 			DataBase db = new DataBase (dbdir);
 			ProjectDescription pd1 = new ProjectDescription ();
 			Project p1 = new Project {Description = pd1};
-			Assert.IsTrue (db.AddProject (p1));
+			db.AddProject (p1);
 			Assert.IsTrue (File.Exists (Path.Combine (dbdir, p1.ID.ToString())));
-			Assert.IsTrue (db.AddProject (p1));
+			db.AddProject (p1);
 			Assert.AreEqual (db.Count, 1);
 			db = new DataBase (dbdir);
 			Assert.AreEqual (db.Count, 1);
@@ -146,7 +147,7 @@ namespace Tests.Services
 			DataBase db = new DataBase (dbdir);
 			ProjectDescription pd1 = new ProjectDescription ();
 			Project p1 = new Project {Description = pd1};
-			Assert.IsTrue (db.AddProject (p1));
+			db.AddProject (p1);
 			Assert.IsTrue (File.Exists (Path.Combine (dbdir, p1.ID.ToString())));
 			Assert.AreEqual (db.Count, 1);
 			Assert.IsTrue (db.RemoveProject (p1.ID));
@@ -165,8 +166,8 @@ namespace Tests.Services
 			ProjectDescription pd1 = new ProjectDescription ();
 			Project p1 = new Project {Description = pd1};
 			DateTime lastModified = p1.Description.LastModified;
-			Assert.IsTrue (db.AddProject (p1));
-			Assert.IsTrue (db.UpdateProject (p1));
+			db.AddProject (p1);
+			db.UpdateProject (p1);
 			Assert.AreNotEqual (p1.Description.LastModified, lastModified);
 		}
 		

@@ -42,7 +42,7 @@ namespace Tests.Services
 		PlaylistImage plImage;
 		Playlist playlist;
 
-		[TestFixtureSetUp ()]
+		[OneTimeSetUp]
 		public void FixtureSetup ()
 		{
 			playerMock = new Mock<IPlayer> ();
@@ -91,6 +91,25 @@ namespace Tests.Services
 		{
 			player.Stop ();
 			player.Dispose ();
+		}
+
+		/// <summary>
+		/// Retries a verification for up to 2 seconds. Needed for operations that go
+		/// through the throttled Seeker, which fires from a timer thread.
+		/// </summary>
+		static void WaitVerify (Action verify)
+		{
+			var sw = System.Diagnostics.Stopwatch.StartNew ();
+			while (true) {
+				try {
+					verify ();
+					return;
+				} catch (MockException) {
+					if (sw.ElapsedMilliseconds > 2000)
+						throw;
+					System.Threading.Thread.Sleep (10);
+				}
+			}
 		}
 
 		void PreparePlayer (bool readyToSeek = true)
@@ -357,7 +376,8 @@ namespace Tests.Services
 			player.LoadEvent (mfs, evt, evt.Start, true);
 			playerMock.ResetCalls ();
 			player.Seek (0.5f);
-			playerMock.Verify (p => p.Seek (new Time (seekPos), true, false), Times.Once ());
+			/* With a segment loaded the seek is throttled (Seeker, 80ms timer) */
+			WaitVerify (() => playerMock.Verify (p => p.Seek (new Time (seekPos), true, false), Times.Once ()));
 			Assert.IsTrue (timeChanged != 0);
 			/* current time is now relative to the loaded segment's duration */
 			Assert.AreEqual (evt.Duration * 0.5, curTime);
@@ -398,7 +418,8 @@ namespace Tests.Services
 			loadDrawingsChanged = 0;
 			timeChanged = 0;
 			player.SeekToPreviousFrame ();
-			playerMock.Verify (p => p.SeekToPreviousFrame (), Times.Once ());
+			/* Stepping back is throttled through the Seeker */
+			WaitVerify (() => playerMock.Verify (p => p.SeekToPreviousFrame (), Times.Once ()));
 			Assert.AreEqual (1, loadDrawingsChanged);
 			Assert.AreEqual (1, timeChanged);
 			Assert.AreEqual (currentTime, curTime);
@@ -847,6 +868,7 @@ namespace Tests.Services
 			Mock<IMultiPlayer> multiplayerMock = new Mock<IMultiPlayer> ();
 
 			mtkMock.Setup (m => m.GetMultiPlayer ()).Returns (multiplayerMock.Object);
+			player.Dispose (); // release the controller created in SetUp (it stays subscribed to the shared mock)
 			player = new PlayerController (true);
 			PreparePlayer ();
 
@@ -920,6 +942,7 @@ namespace Tests.Services
 			Mock<IMultiPlayer> multiplayerMock = new Mock<IMultiPlayer> ();
 
 			mtkMock.Setup (m => m.GetMultiPlayer ()).Returns (multiplayerMock.Object);
+			player.Dispose (); // release the controller created in SetUp (it stays subscribed to the shared mock)
 			player = new PlayerController (true);
 			PreparePlayer ();
 

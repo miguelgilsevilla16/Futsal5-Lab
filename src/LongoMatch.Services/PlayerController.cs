@@ -26,7 +26,6 @@ using LongoMatch.Core.Interfaces.GUI;
 using LongoMatch.Core.Interfaces.Multimedia;
 using LongoMatch.Core.Store;
 using LongoMatch.Core.Store.Playlists;
-using Mono.Unix;
 using Timer = System.Threading.Timer;
 
 namespace LongoMatch.Services

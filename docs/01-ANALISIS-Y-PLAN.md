@@ -148,7 +148,10 @@ Cada fase termina con: pruebas automatizadas en verde, una prueba funcional real
 - Repositorio con el original intacto (`original-1.1.1`) y la rama `desarrollo`.
 - Diagnóstico y plan (este documento).
 
-### Fase 1 — Núcleo modernizado y compatibilidad de datos
+### Fase 1 — Núcleo modernizado y compatibilidad de datos ✅ (completada)
+
+> Revisión: 1.1.1 guarda los datos en `FileDB` (JSON en carpetas `.ldb`), no en Couchbase. Se conserva ese formato en lugar de migrar a SQLite.
+
 | Campo | Contenido |
 |---|---|
 | Descripción | Portar `Core`, la parte no gráfica de `Services` y `Drawing` (abstracto) a .NET 8. Serialización compatible con `.lct`, `.ltt` y `.lgm` de A. Nuevo almacenamiento SQLite e importador de la BD Couchbase Lite 1.x |

@@ -23,7 +23,6 @@ using LongoMatch.Core.Interfaces;
 using LongoMatch.Core.Interfaces.GUI;
 using LongoMatch.Core.Store;
 using LongoMatch.Core.Store.Playlists;
-using Mono.Unix;
 using Timer = System.Threading.Timer;
 using System;
 

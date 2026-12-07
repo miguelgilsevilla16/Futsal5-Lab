@@ -2,7 +2,29 @@
 
 ## [Sin publicar] — rama `desarrollo`
 
-### Fase 1 (en curso): núcleo modernizado
+### Fase 1 (completada): núcleo, servicios y motor de lienzo
+
+#### Fase 1b — Servicios, almacenamiento y lienzo
+- `LongoMatch.Services` y `LongoMatch.Drawing` portados a .NET 10 (`src/`).
+- **Almacenamiento:** se conserva el formato real del Programa A (`FileDB`: una carpeta
+  `.ldb` por base de datos, con índice JSON y un JSON por proyecto). Las bases de datos
+  existentes del Programa A se usan sin conversión. (El plan inicial preveía SQLite, pero
+  1.1.1 no usaba Couchbase ni SQLite; mantener el formato es más compatible y seguro.)
+- **C# 13 fijado** en el código portado: en C# 14 `field` pasó a ser palabra clave en
+  accesores y cambiaba el significado del código original (detectado en `PlayersTaggerObject`).
+- **Seguridad — path traversal:** los nombres de plantillas y equipos (que vienen dentro
+  de ficheros importados) y los nombres de bases de datos se usaban como nombres de
+  fichero sin validar; un `.lct` manipulado podía escribir o borrar ficheros fuera de su
+  carpeta. Ahora todo pasa por `SafePaths` (un solo segmento, sin `..`, sin caracteres
+  ni nombres reservados de Windows, y comprobación de que la ruta final queda dentro).
+- **Pruebas de servicios:** 39 pruebas originales portadas (reproductor, renderizado,
+  plantillas, almacenamiento, actualizaciones) + 8 de la base de datos `FileDB` que el
+  original tenía sin compilar (adaptadas a la API real) + 20 de seguridad de rutas.
+  Correcciones en pruebas heredadas: esperar a las búsquedas con limitación de 80 ms
+  (diseño intencionado del `Seeker`), liberar un controlador huérfano que contaminaba
+  otra prueba y esperar `ProjectNotFoundException` (contrato real de `GetProject`).
+
+#### Fase 1a — núcleo
 - `LongoMatch.Core` portado de Mono/.NET 4.5 + GTK# a **.NET 10** (`src/LongoMatch.Core`).
   - `Gdk.Pixbuf` → **SkiaSharp** (`Common/Image.cs`). Las imágenes se siguen guardando como PNG
     y se admiten SVG (rasterizados con Svg.Skia), igual que en el original.

@@ -182,7 +182,10 @@ namespace LongoMatch.Services.Services
 
 			// In case the only keyword is name try to find the files by name
 			if (dict.ContainsKey ("Name") && dict.Keys.Count == 1) {
-				string path = Path.Combine (typePath, dict["Name"] + GetExtension (typeof(T)));
+				string name = dict ["Name"] as string;
+				if (!SafePaths.IsSafeFileName (name))
+					return l;
+				string path = SafePaths.Combine (typePath, name, GetExtension (typeof(T)));
 
 				if (File.Exists (path)) {
 					T t = Serializer.LoadSafe<T> (path);
@@ -256,7 +259,7 @@ namespace LongoMatch.Services.Services
 			string extension = GetExtension (typeof(T));
 
 			// Save the object as a file on disk
-			string path = Path.Combine (typePath, ResolveName(t)) + extension;
+			string path = SafePaths.Combine (typePath, ResolveName (t), extension);
 			Log.Information ("Storing " + path);
 			Serializer.Save<T> (t, path);
 		}
@@ -267,7 +270,7 @@ namespace LongoMatch.Services.Services
 			string extension = GetExtension (typeof(T));
 
 			try {
-				string path = Path.Combine (typePath, ResolveName(t)) + extension; 
+				string path = SafePaths.Combine (typePath, ResolveName (t), extension);
 				Log.Information ("Deleting " + path);
 				File.Delete (path);
 			} catch (Exception ex) {

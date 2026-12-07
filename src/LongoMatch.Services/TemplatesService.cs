@@ -24,7 +24,6 @@ using LongoMatch.Core.Common;
 using LongoMatch.Core.Interfaces;
 using LongoMatch.Core.Store;
 using LongoMatch.Core.Store.Templates;
-using Mono.Unix;
 using LongoMatch.Services.Services;
 
 namespace LongoMatch.Services

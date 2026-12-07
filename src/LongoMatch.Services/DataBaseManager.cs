@@ -19,11 +19,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Mono.Unix;
+using LongoMatch.Core.Common;
 using LongoMatch.Core.Interfaces;
 using LongoMatch.Core.Interfaces.GUI;
 using LongoMatch.Core.Store;
-using LongoMatch.Core.Common;
 using LongoMatch.DB;
 
 namespace LongoMatch.Services
@@ -64,6 +63,9 @@ namespace LongoMatch.Services
 
 		public IDatabase Add (string name)
 		{
+			if (!SafePaths.IsSafeFileName (name)) {
+				throw new ArgumentException (Catalog.GetString ("Invalid database name: ") + name);
+			}
 			if (Databases.Where (db => db.Name == name).Count () != 0) {
 				throw new Exception ("A database with the same name already exists");
 			}
@@ -121,7 +123,7 @@ namespace LongoMatch.Services
 
 		string NameToFile (string name)
 		{
-			return Path.Combine (DBDir, name + '.' + Extension);
+			return SafePaths.Combine (DBDir, name, "." + Extension);
 		}
 
 		string FileToName (string path)

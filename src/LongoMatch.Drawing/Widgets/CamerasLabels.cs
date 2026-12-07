@@ -1,4 +1,4 @@
-//
+﻿//
 //  Copyright (C) 2014 Andoni Morales Alastruey
 //
 //  This program is free software; you can redistribute it and/or modify
@@ -16,25 +16,20 @@
 //  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA.
 //
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using LongoMatch.Core.Common;
 using LongoMatch.Core.Interfaces.Drawing;
 using LongoMatch.Core.Store;
 using LongoMatch.Drawing.CanvasObjects.Timeline;
-using Mono.Unix;
 
 namespace LongoMatch.Drawing.Widgets
 {
-	public class TimelineLabels: Canvas
+	public class CamerasLabels: Canvas
 	{
-		Project project;
-		EventsFilter filter;
-		Dictionary<LabelObject, object> labelToObject;
+		MediaFileSet fileSet;
 
-		public TimelineLabels (IWidget widget) : base (widget)
+		public CamerasLabels (IWidget widget) : base (widget)
 		{
-			labelToObject = new Dictionary<LabelObject, object> ();
 		}
 
 		public double Scroll {
@@ -46,22 +41,17 @@ namespace LongoMatch.Drawing.Widgets
 			}
 		}
 
-		public void LoadProject (Project project, EventsFilter filter)
+		public void Load (MediaFileSet fileSet)
 		{
 			ClearObjects ();
-			this.project = project;
-			this.filter = filter;
-			if (project != null) {
-				FillCanvas ();
-				UpdateVisibleCategories ();
-				filter.FilterUpdated += UpdateVisibleCategories;
-			}
+			this.fileSet = fileSet;
+			FillCanvas ();
+			widget.ReDraw ();
 		}
 
-		void AddLabel (LabelObject label, object obj)
+		void AddLabel (LabelObject label)
 		{
 			Objects.Add (label);
-			labelToObject [label] = obj;
 		}
 
 		void FillCanvas ()
@@ -70,49 +60,41 @@ namespace LongoMatch.Drawing.Widgets
 			int i = 0, w, h;
 			double requiredWidth;
 
-			w = StyleConf.TimelineLabelsWidth;
-			h = StyleConf.TimelineCategoryHeight;
+			w = StyleConf.TimelineLabelsWidth * 2;
+			h = StyleConf.TimelineCameraHeight;
 			widget.Width = w;
 
-			l = new LabelObject (w, h, i * h);
-			l.Name = Catalog.GetString ("Periods");
-			AddLabel (l, null);
+			// Main camera
+			l = new CameraLabelObject (w, h, i * h) {
+				Name = fileSet [0].Name,
+				BackgroundColor = Config.Style.PaletteBackgroundLight
+			};
+			AddLabel (l);
 			i++;
 
-			foreach (Timer t in project.Timers) {
-				l = new TimerLabelObject (t, w, h, i * h);
-				AddLabel (l, t);
+			// Periods
+			l = new CameraLabelObject (w, h, i * h) {
+				Name = Catalog.GetString ("Periods"),
+				BackgroundColor = Config.Style.PaletteBackgroundLight
+			};
+			AddLabel (l);
+			i++;
+
+			// Secondary cams
+			for (int j = 1; j < fileSet.Count; j++) {
+				l = new CameraLabelObject (w, h, i * h) {
+					Name = fileSet [j].Name,
+					BackgroundColor = Config.Style.PaletteBackground
+				};
+				AddLabel (l);
 				i++;
 			}
 
-			foreach (EventType eventType in project.EventTypes) {
-				/* Add the category label */
-				l = new EventTypeLabelObject (eventType, w, h, i * h);
-				AddLabel (l, eventType);
-				i++;
-			}
-			
-			requiredWidth = labelToObject.Keys.Max (la => la.RequiredWidth);
-			foreach (LabelObject lo in labelToObject.Keys) {
-				lo.Width = requiredWidth;
+			requiredWidth = Objects.Max (la => (la as LabelObject).RequiredWidth);
+			foreach (LabelObject label in Objects) {
+				label.Width = requiredWidth;
 			}
 			widget.Width = requiredWidth;
-		}
-
-		void UpdateVisibleCategories ()
-		{
-			int i = 0;
-			foreach (LabelObject label in Objects) {
-				if (filter.IsVisible (labelToObject [label])) {
-					label.OffsetY = i * label.Height;
-					label.Visible = true;
-					label.BackgroundColor = Utils.ColorForRow (i);
-					i++;
-				} else {
-					label.Visible = false;
-				}
-			}
-			widget.ReDraw ();
 		}
 
 		public override void Draw (IContext context, Area area)
