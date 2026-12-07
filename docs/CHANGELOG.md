@@ -2,6 +2,20 @@
 
 ## [Sin publicar] — rama `desarrollo`
 
+### Fase 2 (en curso): motor multimedia GStreamer 1.x
+- Nueva capa propia de P/Invoke sobre la API C de GStreamer 1.x (`src/LongoMatch.Multimedia.GStreamer`),
+  sin bindings de terceros; sustituye a libcesarplayer + GStreamer 0.10. Comprueba el ABI
+  (estructura de GstMessage) al iniciar en lugar de suponerlo.
+- **Descubridor** (`GstDiscoverer`): duración, resolución, fps, relación de aspecto de píxel,
+  códecs, contenedor y miniatura. Validado con los tutoriales MP4 reales del Programa A.
+- **Capturador de fotogramas** (`GstFramesCapturer`): búsqueda precisa o a fotograma clave,
+  corrección de píxel no cuadrado, escalado manteniendo proporción.
+- **Reproductor** (`GstPlayer`) con la misma semántica que el original: búsqueda precisa
+  (±1 ms en pruebas), avance/retroceso fotograma a fotograma, cámara lenta y rápida sin
+  saltos de posición, desfase por ángulo (`MediaFile.Offset`), volumen, fin de vídeo,
+  errores y ventana nativa (`d3d11videosink` en Windows).
+- 22 pruebas con vídeos generados al vuelo (estables en 6 ejecuciones consecutivas).
+
 ### Fase 1 (completada): núcleo, servicios y motor de lienzo
 
 #### Fase 1b — Servicios, almacenamiento y lienzo

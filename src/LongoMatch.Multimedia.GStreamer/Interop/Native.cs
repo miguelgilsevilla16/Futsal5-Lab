@@ -201,6 +201,9 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 		[DllImport (Lib.Gst)] public static extern void gst_message_parse_error (IntPtr msg, out IntPtr gerror, out IntPtr debug);
 		[DllImport (Lib.Gst)] public static extern void gst_message_parse_warning (IntPtr msg, out IntPtr gerror, out IntPtr debug);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_message_get_structure (IntPtr msg);
+		[DllImport (Lib.Gst)] public static extern void gst_message_parse_state_changed (IntPtr msg, out GstState oldState, out GstState newState, out GstState pending);
+		[DllImport (Lib.Gst)] public static extern IntPtr gst_element_get_static_pad (IntPtr element, string name);
+		[DllImport (Lib.Gst)] public static extern IntPtr gst_pad_get_current_caps (IntPtr pad);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_filename_to_uri (string filename, out IntPtr error);
 		[DllImport (Lib.Gst)] public static extern bool gst_uri_is_valid (string uri);
 		[DllImport (Lib.Gst)] public static extern void gst_util_set_object_arg (IntPtr obj, string name, string value);

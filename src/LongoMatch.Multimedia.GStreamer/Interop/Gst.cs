@@ -31,6 +31,7 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 		static readonly object initLock = new object ();
 		static bool initialized;
 		static int messageTypeOffset = -1;
+		static int messageSrcOffset = -1;
 
 		// Tamaño de GValue en x64: GType (8) + 2 uniones de 8 bytes.
 		const int GVALUE_SIZE = 24;
@@ -48,6 +49,7 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 				if (!Native.gst_init_check (IntPtr.Zero, IntPtr.Zero, out error))
 					throw new GstException ("GStreamer could not be initialized: " + TakeError (error));
 				messageTypeOffset = DetectMessageTypeOffset ();
+				messageSrcOffset = DetectMessageSrcOffset ();
 				initialized = true;
 			}
 		}
@@ -75,6 +77,31 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 			} finally {
 				Native.gst_mini_object_unref (msg);
 			}
+		}
+
+		/// <summary>Localiza el campo <c>src</c> de GstMessage (offset 80 en x64).</summary>
+		static int DetectMessageSrcOffset ()
+		{
+			IntPtr element = Native.gst_element_factory_make ("fakesink", null);
+			if (element == IntPtr.Zero)
+				throw new GstException ("GStreamer core elements are missing");
+			Native.g_object_ref_sink (element);
+			IntPtr msg = Native.gst_message_new_eos (element);
+			try {
+				for (int offset = messageTypeOffset + 8; offset <= messageTypeOffset + 24; offset += 8) {
+					if (Marshal.ReadIntPtr (msg, offset) == element)
+						return offset;
+				}
+				throw new GstException ("Unsupported GStreamer ABI (GstMessage src)");
+			} finally {
+				Native.gst_mini_object_unref (msg);
+				Native.gst_object_unref (element);
+			}
+		}
+
+		public static IntPtr MessageSource (IntPtr msg)
+		{
+			return Marshal.ReadIntPtr (msg, messageSrcOffset);
 		}
 
 		public static GstMessageType MessageType (IntPtr msg)
