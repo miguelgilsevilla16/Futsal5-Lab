@@ -71,7 +71,6 @@ namespace AnalizadorMatch.Multimedia.GStreamer.Interop
 		/// 2. Variables de entorno (ANALIZADORMATCH_GSTREAMER_PATH, AM_GSTREAMER_PATH, GSTREAMER_PATH, GSTREAMER_1_0_ROOT_MSVC_X86_64, GSTREAMER_1_0_ROOT_X86_64)
 		/// 3. Instalación estándar de GStreamer 1.x
 		/// 4. Rutas relativas a la aplicación
-		/// 5. Fallback secundario de compatibilidad ("C:\Program Files\LongoMatch Video Analysis")
 		/// </summary>
 		internal static string WindowsBinDir {
 			get {
@@ -104,7 +103,6 @@ namespace AnalizadorMatch.Multimedia.GStreamer.Interop
 
 				// Rutas estándar de instalación de GStreamer
 				string programFiles = Environment.GetFolderPath (Environment.SpecialFolder.ProgramFiles);
-				string programFilesX86 = Environment.GetFolderPath (Environment.SpecialFolder.ProgramFilesX86);
 				string localAppData = Environment.GetFolderPath (Environment.SpecialFolder.LocalApplicationData);
 
 				if (!string.IsNullOrEmpty (programFiles))
@@ -114,18 +112,6 @@ namespace AnalizadorMatch.Multimedia.GStreamer.Interop
 				candidates.Add (@"C:\gstreamer\1.0\msvc_x86_64\bin");
 				candidates.Add (System.IO.Path.Combine (AppContext.BaseDirectory, "gstreamer", "bin"));
 				candidates.Add (AppContext.BaseDirectory);
-
-				// Fallback secundario de compatibilidad sin hardcodearlo como requisito único ni obligatorio
-				if (!string.IsNullOrEmpty (programFiles)) {
-					candidates.Add (System.IO.Path.Combine (programFiles, "LongoMatch Video Analysis"));
-					candidates.Add (System.IO.Path.Combine (programFiles, "LongoMatch Video Analysis", "bin"));
-					candidates.Add (System.IO.Path.Combine (programFiles, "LongoMatch Video Analysis", "gstreamer", "bin"));
-				}
-				if (!string.IsNullOrEmpty (programFilesX86)) {
-					candidates.Add (System.IO.Path.Combine (programFilesX86, "LongoMatch Video Analysis"));
-					candidates.Add (System.IO.Path.Combine (programFilesX86, "LongoMatch Video Analysis", "bin"));
-					candidates.Add (System.IO.Path.Combine (programFilesX86, "LongoMatch Video Analysis", "gstreamer", "bin"));
-				}
 
 				foreach (string c in candidates) {
 					if (!string.IsNullOrEmpty (c) && System.IO.Directory.Exists (c)) {

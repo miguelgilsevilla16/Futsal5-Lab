@@ -1,5 +1,12 @@
 # Historial de versiones — AnalizadorMatch
 
+### Limpieza técnica (rama limpieza-tecnica)
+- Fijados los paquetes `Avalonia*` a 11.3.23: `Avalonia 11.3.24` depende de `Avalonia.Remote.Protocol 11.3.24`, que no existe en NuGet (la última es 11.3.23). Con esto desaparece la advertencia NU1603.
+- `Native.cs`: eliminado el fallback a la instalación de Programa B (`C:\Program Files\LongoMatch Video Analysis`). Las rutas de GStreamer que quedan son las variables de entorno, `AppData\Local\Programs\gstreamer` y la carpeta junto al ejecutable.
+- `AnalizadorMatch.sln`: las rutas de los proyectos de pruebas usaban `tests\`, pero la carpeta del repositorio es `Tests\`. En Windows no hay diferencia, pero en Linux o en CI el build fallaba.
+- Pendiente: los dos `longomatch.mo` no se han eliminado. La app los usa en `AppServices.cs` (`Catalog.GetString`) y los textos de origen son en inglés (p. ej. «Default dashboard»), así que quitarlos cambiaría la interfaz. Y la prueba `TestProgramACompatibility` usa el catálogo de Programa A como fixture.
+- Las 21 pruebas «Not implemented» de `AnalizadorMatch.Core.Tests` son métodos vacíos con `[Ignore]`, no funciones sin implementar. Varios métodos existen y se usan (`ConsolidateDescription` en `ProjectStore`, `EventTaggedTeam` en `EventTypeStats`, `GetScore`/`UpdateScore` en `Project`). Están sin cobertura.
+
 ### Exportación de vídeo en Windows
 - Corregido el cierre inesperado (`AccessViolationException`) al exportar: la sonda de GStreamer leía el búfer con el diseño de memoria de Linux (`gulong` de 64 bits; en Windows es de 32).
 - Corregida la cámara lenta/rápida: el vídeo quedaba a menos fotogramas por segundo (a 0,5× faltaba la mitad en ese tramo). Ahora la salida mantiene los 25 fps.

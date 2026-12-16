@@ -9,17 +9,17 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.Core", "src
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.Core.Tests", "tests\AnalizadorMatch.Core.Tests\AnalizadorMatch.Core.Tests.csproj", "{858F014D-3E30-4EC1-ACB0-B5F77EED2C45}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.Core.Tests", "Tests\AnalizadorMatch.Core.Tests\AnalizadorMatch.Core.Tests.csproj", "{858F014D-3E30-4EC1-ACB0-B5F77EED2C45}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.Multimedia.GStreamer", "src\AnalizadorMatch.Multimedia.GStreamer\AnalizadorMatch.Multimedia.GStreamer.csproj", "{7AD2357D-A9C4-45A0-977E-8EE849196459}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.Multimedia.GStreamer.Tests", "tests\AnalizadorMatch.Multimedia.GStreamer.Tests\AnalizadorMatch.Multimedia.GStreamer.Tests.csproj", "{617B958C-EC9F-4035-AE68-C987B611F70A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.Multimedia.GStreamer.Tests", "Tests\AnalizadorMatch.Multimedia.GStreamer.Tests\AnalizadorMatch.Multimedia.GStreamer.Tests.csproj", "{617B958C-EC9F-4035-AE68-C987B611F70A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.App", "src\AnalizadorMatch.App\AnalizadorMatch.App.csproj", "{F39C5328-F92C-4C2D-8E57-382CDC20E652}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.App.Tests", "tests\AnalizadorMatch.App.Tests\AnalizadorMatch.App.Tests.csproj", "{08218B97-5056-4526-927E-FC8CE4BA763C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.App.Tests", "Tests\AnalizadorMatch.App.Tests\AnalizadorMatch.App.Tests.csproj", "{08218B97-5056-4526-927E-FC8CE4BA763C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.Domain.Tests", "tests\AnalizadorMatch.Domain.Tests\AnalizadorMatch.Domain.Tests.csproj", "{D1F6E22A-4B82-4C10-912B-3C4D5E6F7A8B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalizadorMatch.Domain.Tests", "Tests\AnalizadorMatch.Domain.Tests\AnalizadorMatch.Domain.Tests.csproj", "{D1F6E22A-4B82-4C10-912B-3C4D5E6F7A8B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
