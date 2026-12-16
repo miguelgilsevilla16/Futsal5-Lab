@@ -22,10 +22,12 @@ namespace Tests.App
 		public string Log = "";
 		public bool OpenResult = true;
 		public int Pos;
+#pragma warning disable CS0067 // IPlayer exige estos eventos; el fake no emite errores, fin de fichero ni cambios de estado
 		public event ErrorHandler Error;
 		public event EosHandler Eos;
 		public event StateChangeHandler StateChange;
 		public event ReadyToSeekHandler ReadyToSeek;
+#pragma warning restore CS0067
 		public Time StreamLength => new Time (60000);
 		public Time CurrentTime => new Time (Pos);
 		public double Volume { get; set; } = 1;

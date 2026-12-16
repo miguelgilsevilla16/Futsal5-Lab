@@ -99,6 +99,9 @@ namespace AnalizadorMatch.App.ViewModels
 		public static List<(List<Player> Court, int Ms, int For, int Against)> Stints (Project p, bool visitor, int endMs)
 		{
 			var res = new List<(List<Player>, int, int, int)> ();
+			// Con crono sin lecturas no hay minutos fiables: no se cuenta nada en lugar de contar tiempo de vídeo
+			if (MatchTime.ClockPending (p))
+				return res;
 			var cuts = Cuts (p, visitor, endMs);
 			var goals = Goals (p).ToList ();
 			for (int i = 0; i + 1 < cuts.Count; i++) {

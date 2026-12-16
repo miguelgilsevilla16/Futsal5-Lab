@@ -25,7 +25,6 @@ namespace AnalizadorMatch.Core.Stats
 	public class TimerStats
 	{
 		Timer timer;
-		Project project;
 
 		public TimerStats (Project project, Timer timer)
 		{

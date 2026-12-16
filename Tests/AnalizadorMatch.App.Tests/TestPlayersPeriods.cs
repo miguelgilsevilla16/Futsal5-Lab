@@ -86,7 +86,10 @@ namespace Tests.App
 				st.SaveExcel (ms);
 				ms.Position = 0;
 				using (var wb = new ClosedXML.Excel.XLWorkbook (ms)) {
-					Assert.That (wb.Worksheets.Select (x => x.Name), Is.EqualTo (new[] { "Resumen", "Categorías", "Partes", "Jugadores", "Eventos", "Minutos local", "Quintetos local" }));
+					Assert.That (wb.Worksheets.Select (x => x.Name), Is.EqualTo (new[] { "Resumen", "Categorías", "Partes", "Jugadores", "Equipo", "Eventos", "Minutos local", "Quintetos local" }));
+					Assert.That (wb.Worksheet ("Equipo").Cell (1, 1).GetString (), Is.EqualTo ("Concepto"));
+					Assert.That (wb.Worksheet ("Equipo").LastRowUsed ().RowNumber (), Is.EqualTo (8), "cabecera + 7 conceptos");
+					Assert.That (wb.Worksheet ("Equipo").Cell (3, 2).GetValue<int> (), Is.EqualTo (st.Rows.FirstOrDefault (r => r.Name == "Tiro a puerta")?.Count ?? 0), "tiros a puerta nuestros");
 					Assert.That (wb.Worksheet ("Eventos").LastRowUsed ().RowNumber (), Is.EqualTo (4));
 					Assert.That (wb.Worksheet ("Eventos").Cell (2, 2).GetString (), Is.EqualTo ("Tiro a puerta"));
 					Assert.That (wb.Worksheet ("Eventos").Cell (3, 6).GetString (), Is.EqualTo ("2ª parte"));

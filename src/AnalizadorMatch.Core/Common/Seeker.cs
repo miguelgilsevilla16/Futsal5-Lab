@@ -11,7 +11,6 @@ namespace AnalizadorMatch.Core.Common
 		public event SeekHandler SeekEvent;
 
 		uint timeout;
-		bool pendingSeek;
 		bool waiting;
 		bool disposed;
 		Time start;
@@ -24,7 +23,6 @@ namespace AnalizadorMatch.Core.Common
 		public Seeker (uint timeoutMS = 80)
 		{
 			timeout = timeoutMS;
-			pendingSeek = false;
 			disposed = false;
 			seekType = SeekType.None;
 			timer = new Timer (HandleSeekTimeout);

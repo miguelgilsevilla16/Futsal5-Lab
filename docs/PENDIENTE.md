@@ -35,8 +35,8 @@
 
 ### Varios
 - Icono del botón «Marcador…» (`MainWindow.axaml`): hoy es solo texto. Confirmar si se quería un icono.
-- Avisos de licencia MIT de `ClockReader` y `TenthsDetector`: falta el autor y el año de copyright.
 - Instalador firmado de Windows: sin decidir.
+- Plataforma: solo Windows x64. No hay AppImage ni `.deb`.
 - Modelo propio e inventario, pasos 3–7 (~23–32 h, requiere decidir la licencia antes).
 - Pendientes de antes: detección de la segunda parte con vídeo real, propuestas de gol y falta desde el marcador, listas de reproducción y exportación de clips, informe en PDF, estadísticas de temporada.
 - Tests en este entorno: ejecutar con `ALSOFT_DRIVERS=null`; sin esa variable el host se cae por audio.
@@ -47,24 +47,29 @@ Comprobado en el código de `desarrollo` (búsqueda de módulos, paquetes y func
 
 ### Fase 3 — Interfaz Avalonia
 - Hecho: bienvenida y gestor de proyectos (`ProjectsView`), editores de dashboard y equipo (`DashboardsView`, `TeamsView`), vista de análisis con línea de tiempo (`MainWindow`, `TimelineControl`), búsqueda (`SearchViewModel`), estadísticas (`StatisticsView`), preferencias (botón y panel en `MainWindow.axaml`), zoom de la línea de tiempo con Ctrl+rueda.
-- Parcial: atajos de teclado (hay manejo en la línea de tiempo y en la búsqueda; falta un inventario completo). Idiomas: existe `locale/es/LC_MESSAGES/longomatch.mo` y NGettext está conectado, pero las cadenas de la interfaz no pasan por `_()` (el recuento da 0), así que la traducción casi no se aplica.
+- Hecho: atajos de teclado, inventario en `docs/ATAJOS.md`. Idiomas: existe `locale/es/LC_MESSAGES/longomatch.mo` y NGettext está conectado, pero las cadenas de la interfaz no pasan por `_()` (el recuento da 0), así que la traducción casi no se aplica.
 - Parcial: herramienta de dibujo. `PitchControl` dibuja la pista, pero no hay dibujo sobre el vídeo.
 - Parcial: editor de eventos (hay edición en `TimelineControl` y `MainWindowViewModel`; no revisé el flujo completo).
 - No empezado: listas de reproducción en la interfaz (el modelo `Playlist` está en `LongoMatch.Core`, sin UI en la app).
 
 ### Fase 4 — Funciones avanzadas
-- Parcial: exportación a Excel (`ClosedXML`, solo en `StatisticsViewModel`). Faltan las hojas de línea de tiempo, equipo y jugadores.
-- Parcial: botones enlazados. El modelo `ActionLink` está en `LongoMatch.Core`; la app no lo usa todavía.
+- Parcial: exportación a Excel (`ClosedXML`, en `StatisticsViewModel`). Hojas actuales: Resumen, Categorías, Partes, Jugadores, Equipo, Eventos (la línea temporal está en «Eventos»), Minutos local y Quintetos local. «Equipo» es propuesta nueva pendiente de revisión.- Parcial: botones enlazados. El modelo `ActionLink` está en `LongoMatch.Core`; la app no lo usa todavía.
 - No empezado: multicámara, reproductor desacoplable, presentaciones, dibujo avanzado (sin curvas Bézier), SportsCode XML, cámara IP en directo (RTSP), marca de agua (solo aparecen placeholders `Watermark=` en los XAML).
 - No empezado: zoom del reproductor. El zoom que existe es de la línea de tiempo.
 
 ### Fase 6 — Empaquetado
 - Hecho en primera versión: instalador NSIS para Windows (`installer/AnalizadorMatch.nsi`, `build.sh`, versión 0.1.0).
 - Parcial: GStreamer no va incluido en el instalador. Si falta, el instalador descarga el runtime oficial (versión fijada en `GST_VER`).
-- No empezado: AppImage y `.deb` para Linux, y actualizaciones con NetSparkle.
+- Fuera de alcance por ahora: AppImage y `.deb` (solo Windows x64). Actualizaciones con NetSparkle: no empezado.
 
 ### Fase 7 — Calidad y entrega
-- Hecho: pruebas automatizadas (66 pruebas `[Test]`/`[AvaloniaTest]` en `tests/AnalizadorMatch.App.Tests`) e historial de versiones (`docs/CHANGELOG.md`).
+- Hecho: pruebas automatizadas e historial de versiones (`docs/CHANGELOG.md`).
+  Conteo real de `dotnet test AnalizadorMatch.sln` en este entorno (sandbox Linux, comprobado el 16/12/2026):
+  - `Tests/AnalizadorMatch.App.Tests`: 74 correctas, 8 omitidas (requieren GStreamer o vídeo real).
+  - `Tests/AnalizadorMatch.Core.Tests`: 160 correctas, 13 omitidas.
+  - `Tests/AnalizadorMatch.Multimedia.GStreamer.Tests`: 33 correctas, 1 fallida, 1 omitida. La fallida es `AudioAndVideoStayInSyncOverManyClips`, que usa GStreamer real; el fallo ocurre en el montaje de clips (`GstVideoEditor.Concat`). No se ha investigado la causa; el módulo no se ha tocado en esta fase.
+  - Total: 290 pruebas en las tres suites. El entorno de Windows x64 de referencia no se ha vuelto a ejecutar tras estos cambios.
+- Pruebas omitidas por `[Ignore("Not implemented")]`: 12 métodos vacíos en `Tests/AnalizadorMatch.Core.Tests/Store/TestProject.cs` (10) y `TestProjectDescription.cs` (2). Se han eliminado 7 métodos vacíos que apuntaban a API que no existe (`GetLineup`, `GetPenaltyCards`, `GetPenaltyCardEvents`, `GetScores`, `GetScoreEvents`, `GetSubstitutionEventType`, `SubstituePlayer`) y las dos clases vacías de `Drawables` (`TestCircle`, `TestCounter`). `TestConsolidateDescription` ya tiene una prueba real.
 - Parcial: licencias. `docs/DEPENDENCIAS.md` tiene la tabla; falta un `THIRD-PARTY-NOTICES` en la raíz.
 - No empezado: manual de usuario, informe de pruebas, revisión de seguridad y pruebas de rendimiento (partidos de 90 minutos y más de 2.000 eventos).
 

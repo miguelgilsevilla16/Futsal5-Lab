@@ -113,8 +113,8 @@ namespace AnalizadorMatch.App.ViewModels
 		[ObservableProperty] List<PeriodStatRow> periodRows;
 		public bool HasPlayers => PlayerRows?.Count > 0;
 		public bool HasPeriods => PeriodRows?.Count > 0;
-		partial void OnPlayerRowsChanged (List<PlayerStatRow> v) => OnPropertyChanged (nameof (HasPlayers));
-		partial void OnPeriodRowsChanged (List<PeriodStatRow> v) => OnPropertyChanged (nameof (HasPeriods));
+		partial void OnPlayerRowsChanged (List<PlayerStatRow> value) => OnPropertyChanged (nameof (HasPlayers));
+		partial void OnPeriodRowsChanged (List<PeriodStatRow> value) => OnPropertyChanged (nameof (HasPeriods));
 
 		static readonly string[] shotNames = { "Tiro", "Tiro a puerta", "Tiro bloqueado" };
 
@@ -256,7 +256,7 @@ namespace AnalizadorMatch.App.ViewModels
 		}
 
 		/// <summary>
-		/// Libro Excel con hojas Resumen, Categorías, Partes, Jugadores y Eventos.
+		/// Libro Excel con hojas Resumen, Categorías, Partes, Jugadores, Equipo, Eventos y, con quinteto, Minutos y Quintetos.
 		/// </summary>
 		public void SaveExcel (System.IO.Stream output)
 		{
@@ -293,6 +293,17 @@ namespace AnalizadorMatch.App.ViewModels
 				PeriodRows.Select (x => new object[] { x.Name, x.Events, x.Goals, x.Shots, x.FoulsCommitted, x.FoulsReceived }));
 			Sheet ("Jugadores", new[] { "Jugador", "Eventos", "Tiros", "A puerta", "Goles", "Pérdidas", "Recuperaciones", "Faltas cometidas", "Faltas recibidas", "Paradas" },
 				PlayerRows.Select (x => new object[] { x.Label, x.Events, x.Shots, x.OnTarget, x.Goals, x.Losses, x.Recoveries, x.FoulsCommitted, x.FoulsReceived, x.Saves }));
+			// Nuestro equipo frente al rival, con los conceptos que se registran. Las paradas y pérdidas del rival no se marcan: celda vacía.
+			int N (params string[] names) => names.Sum (n => Rows.FirstOrDefault (r => r.Name == n)?.Count ?? 0);
+			Sheet ("Equipo", new[] { "Concepto", "Nuestro equipo", "Rival" }, new object[][] {
+				new object[] { "Goles", N ("Gol a favor"), N ("Gol en contra") },
+				new object[] { "Tiros", N ("Tiro", "Tiro a puerta", "Tiro bloqueado"), N ("Tiro rival", "Tiro a puerta rival") },
+				new object[] { "Tiros a puerta", N ("Tiro a puerta"), N ("Tiro a puerta rival") },
+				new object[] { "Paradas", N ("Parada", "Parada de tiro a puerta"), "" },
+				new object[] { "Pérdidas", N ("Pérdida"), "" },
+				new object[] { "Recuperaciones", N ("Recuperación"), "" },
+				new object[] { "Faltas (cometidas por cada equipo)", N ("Falta cometida"), N ("Falta recibida") },
+			});
 			// Minuto de partido ascendente (0–20 la 1ª parte, 20–40 la 2ª) aunque el marcador cuente hacia atrás
 			Sheet ("Eventos", new[] { "Minuto", "Categoría", "Inicio en vídeo (s)", "Fin en vídeo (s)", "Duración (s)", "Parte", "Jugadores", "Vídeo", "Zona" },
 				Items ().Select (x => {

@@ -1,5 +1,6 @@
 #nullable enable
 // SPDX-License-Identifier: MIT
+// Copyright (c) 2026 AnalizadorMatch contributors
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -101,42 +101,6 @@ namespace Tests.Core.Store
 
 
 		[Test ()]
-		[Ignore ("Not implemented")]
-		public void TestGetScores ()
-		{
-		}
-
-		[Test ()]
-		[Ignore ("Not implemented")]
-		public void TestGetPenaltyCards ()
-		{
-		}
-
-		[Test ()]
-		[Ignore ("Not implemented")]
-		public void TestGetScoreEvents ()
-		{
-		}
-
-		[Test ()]
-		[Ignore ("Not implemented")]
-		public void TestGetPenaltyCardEvents ()
-		{
-		}
-
-		[Test ()]
-		[Ignore ("Not implemented")]
-		public void TestGetSubstitutionEventType ()
-		{
-		}
-
-		[Test ()]
-		[Ignore ("Not implemented")]
-		public void TestGetLineup ()
-		{
-		}
-
-		[Test ()]
 		public void TestEventsGroupedByEventType ()
 		{
 			Project p = CreateProject ();
@@ -223,12 +187,6 @@ namespace Tests.Core.Store
 
 		[Test ()] 
 		[Ignore ("Not implemented")]
-		public void TestSubstituePlayer ()
-		{
-		}
-
-		[Test ()] 
-		[Ignore ("Not implemented")]
 		public void TestCurrentLineup ()
 		{
 		}
@@ -256,10 +214,18 @@ namespace Tests.Core.Store
 		{
 		}
 
-		[Test ()] 
-		[Ignore ("Not implemented")]
+		[Test ()]
 		public void TestConsolidateDescription ()
 		{
+			var p = new Project {
+				Description = new ProjectDescription (), Timeline = new List<TimelineEvent> (), Periods = new List<Period> (),
+				Timers = new List<Timer> (), LocalTeamTemplate = new Team { Name = "Local" }, VisitorTeamTemplate = new Team { Name = "Visitante" }
+			};
+			p.ConsolidateDescription ();
+			Assert.That (p.Description.LocalName, Is.EqualTo ("Local"));
+			Assert.That (p.Description.VisitorName, Is.EqualTo ("Visitante"));
+			Assert.That (p.Description.LocalGoals, Is.EqualTo (0), "sin eventos de gol, cero");
+			Assert.That (p.Description.LastModified, Is.GreaterThan (DateTime.MinValue));
 		}
 
 		[Test ()] 

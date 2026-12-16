@@ -140,7 +140,6 @@ namespace Tests.Core.Store
 		[Test()]
 		public void TestIntersect ()
 		{
-			TimeNode tn;
 			TimeNode tn1 = new TimeNode();
 			TimeNode tn2 = new TimeNode();
 			tn1.Start = new Time (1000);

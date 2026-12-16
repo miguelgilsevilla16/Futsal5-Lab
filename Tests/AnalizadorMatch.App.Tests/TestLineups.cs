@@ -75,6 +75,32 @@ namespace Tests.App
 			Assert.That (fives [1].Against, Is.EqualTo (1));
 		}
 
+		[Test]
+		public void ClockConfiguredButNotReadCountsNoMinutes ()
+		{
+			var (p, pl) = Make ();
+			foreach (var x in pl.Take (5))
+				Lineups.Toggle (p, false, x, 10000);
+			// Crono configurado, sin cambios de segundo leídos: no se cuenta tiempo de vídeo como minutos
+			p.Scoreboard = new ScoreboardInfo { StartMs = 10000, Ticks = new List<int> () };
+			Assert.That (MatchTime.ClockPending (p), Is.True);
+			Assert.That (Lineups.Players (new [] { (p, 10000 + 300000) }, false), Is.Empty);
+			Assert.That (Lineups.Fives (new [] { (p, 10000 + 300000) }, false), Is.Empty);
+		}
+
+		[Test]
+		public void ClockReadingsDriveMinutes ()
+		{
+			var (p, pl) = Make ();
+			foreach (var x in pl.Take (5))
+				Lineups.Toggle (p, false, x, 10000);
+			// El reloj del pabellón cuenta un segundo por cada cambio leído: 5 min de crono = 300 cambios
+			p.Scoreboard = new ScoreboardInfo { StartMs = 10000, Ticks = Enumerable.Range (0, 300).Select (i => 10001 + 1000 * i).ToList () };
+			Assert.That (MatchTime.ClockPending (p), Is.False);
+			var rows = Lineups.Players (new [] { (p, 10000 + 300000) }, false);
+			Assert.That (rows.Single (r => r.Label.StartsWith ("1 ·")).Minutes, Is.EqualTo ("5:00"));
+		}
+
 		[AvaloniaTest]
 		public void CourtModeMarksChangesAndStatisticsShowMinutes ()
 		{

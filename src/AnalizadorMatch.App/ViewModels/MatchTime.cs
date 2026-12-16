@@ -26,7 +26,8 @@ namespace AnalizadorMatch.App.ViewModels
 		/// <param name="Period">Número de parte del partido (1, 2…), contando la parte con la que empieza el vídeo.</param>
 		/// <param name="Name">Nombre de la parte marcada a mano, o null si se ha detectado en el marcador.</param>
 		/// <param name="ElapsedMs">Tiempo jugado en la parte hasta ese instante (0…duración de la parte).</param>
-		public record Moment (int Period, string Name, int Start, int? Stop, int ElapsedMs);
+		/// <param name="RawMs">Tiempo leído del reloj o del vídeo, sin el ajuste del minuto de partido (lo usa el marcador).</param>
+		public record Moment (int Period, string Name, int Start, int? Stop, int ElapsedMs, int? RawMs = null);
 
 		/// <summary>Duración de cada parte en ms (20 min si no se ha indicado otra).</summary>
 		public static int PeriodMs (Project p)
@@ -74,6 +75,10 @@ namespace AnalizadorMatch.App.ViewModels
 			return Math.Max (0, Count (t) - Count (start - LATE_MARK_MS));
 		}
 
+		/// <summary>Hay crono configurado pero no se han leído sus cambios de segundo: el minutaje no se puede calcular.</summary>
+		public static bool ClockPending (Project p) =>
+			p?.Scoreboard is ScoreboardInfo sb && !sb.NoClock && (sb.Ticks == null || sb.Ticks.Count == 0);
+
 		/// <summary>Seguimiento del último minuto de la parte que empieza en periodStart, si se analizó.</summary>
 		public static LastMinuteTrack Track (Project p, int periodStart) =>
 			p.Scoreboard?.LastMinutes?.FirstOrDefault (m => m != null && Math.Abs ((long)m.PeriodStartMs - periodStart) <= LATE_MARK_MS);
@@ -110,9 +115,14 @@ namespace AnalizadorMatch.App.ViewModels
 				: PlayTime (v.Start, upto, Stops (project, t));
 			// Último minuto medido en décimas
 			var track = clock ? Track (project, v.Start) : null;
+			int raw = ms;
+			bool readings = clock && ticks != null && ticks.Count > 0;
 			if (track != null && upto >= track.MinuteMs && track.RemainingMs (upto) is int rem)
 				ms = periodMs - rem;
-			return new Moment (v.Number, v.Name, v.Start, v.Stop, Math.Clamp (ms, 0, periodMs));
+			else if (readings && track?.ClipInitialSeconds is int initial && initial >= 60 && initial * 1000 <= periodMs)
+				// Mismo valor que muestra el marcador: el crono empieza en «initial» y baja con el tiempo leído
+				ms = periodMs - (initial * 1000 - ms);
+			return new Moment (v.Number, v.Name, v.Start, v.Stop, Math.Clamp (ms, 0, periodMs), Math.Clamp (raw, 0, periodMs));
 		}
 
 		/// <summary>Minuto de partido ascendente (p. ej. 23:15 en la 2ª parte), o "" si el instante es anterior al inicio.</summary>

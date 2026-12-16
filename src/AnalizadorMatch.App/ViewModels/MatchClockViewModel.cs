@@ -101,7 +101,7 @@ namespace AnalizadorMatch.App.ViewModels
 				FoulsLocal = FoulsVisitor = 0;
 			} else {
 				int upto = m.Stop.HasValue ? Math.Min (t, m.Stop.Value) : t;
-				Clock = countdown ? DisplayTime (project.Scoreboard, m.Start, upto, m.ElapsedMs, periodMs) : StatRow.Fmt (m.ElapsedMs);
+				Clock = countdown ? DisplayTime (project.Scoreboard, m.Start, upto, m.RawMs ?? m.ElapsedMs, periodMs) : StatRow.Fmt (m.ElapsedMs);
 				PeriodText = m.Period + "ª parte";
 				// Faltas acumuladas de la parte actual hasta este momento
 				bool auto = m.Name == null;
