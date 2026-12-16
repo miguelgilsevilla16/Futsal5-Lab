@@ -48,6 +48,61 @@ namespace Tests.App
 		}
 
 		[Test]
+		public void BarChartsHaveFixedWidthAndOneRowPerBar ()
+		{
+			byte[] png = ChartRenderer.Bars ("Distribución", new[] { new ChartBar ("Tiro", 3, "#1E293B"), new ChartBar ("Falta", 1, "#C2410C") });
+			using var bmp = SKBitmap.Decode (png);
+			Assert.That (bmp.Width, Is.EqualTo (ChartRenderer.WIDTH));
+			Assert.That (bmp.Height, Is.EqualTo (64 + 2 * 36 + 24));
+		}
+
+		[Test]
+		public void ComparisonChartDrawsOursAndTheirs ()
+		{
+			byte[] png = ChartRenderer.Compare ("Equipo", new[] { "Tiros", "Pérdidas" }, new double?[] { 4, 2 }, new double?[] { 3, null }, "Local", "Visitante");
+			Assert.That (png.Take (4).ToArray (), Is.EqualTo (PNG_SIGNATURE));
+			using var bmp = SKBitmap.Decode (png);
+			Assert.That (bmp.Width, Is.EqualTo (ChartRenderer.WIDTH));
+		}
+
+		[Test]
+		public void SummaryHasBannerAndKpiCards ()
+		{
+			var p = new Project {
+				Description = new ProjectDescription { LocalName = "Local", VisitorName = "Visitante", Competition = "Liga" },
+				Periods = new List<Period> (), Timers = new List<Timer> (), Timeline = new List<TimelineEvent> (),
+				LocalTeamTemplate = new Team (), VisitorTeamTemplate = new Team ()
+			};
+			var st = new StatisticsViewModel (p, new List<TagButtonViewModel> ());
+			using var ms = new MemoryStream ();
+			st.SaveExcel (ms);
+			ms.Position = 0;
+			using var wb = new ClosedXML.Excel.XLWorkbook (ms);
+			var rs = wb.Worksheet ("Resumen y Equipo");
+			Assert.That (rs.Cell (1, 1).GetString (), Is.EqualTo ("Local – Visitante"));
+			Assert.That (rs.Cell (1, 1).Style.Font.Bold, Is.True, "banner en negrita");
+			Assert.That (rs.Cell (4, 1).GetString (), Is.EqualTo ("GOLES · LOCAL – VISITANTE"));
+			Assert.That (rs.Cell (5, 3).GetString (), Is.EqualTo ("0 · 0"), "tiros · a puerta");
+			Assert.That (rs.MergedRanges.Count (), Is.GreaterThan (5), "banner y tarjetas combinadas");
+			Assert.That (rs.Pictures.Count (), Is.EqualTo (1), "con partido vacío solo la comparativa (sin categorías activas)");
+		}
+
+		[Test]
+		public void EverySheetHidesGridLines ()
+		{
+			var p = new Project {
+				Description = new ProjectDescription (), Periods = new List<Period> (), Timers = new List<Timer> (),
+				Timeline = new List<TimelineEvent> (), LocalTeamTemplate = new Team (), VisitorTeamTemplate = new Team ()
+			};
+			var st = new StatisticsViewModel (p, new List<TagButtonViewModel> ());
+			using var ms = new MemoryStream ();
+			st.SaveExcel (ms);
+			ms.Position = 0;
+			using var wb = new ClosedXML.Excel.XLWorkbook (ms);
+			Assert.That (wb.Worksheets.All (w => !w.ShowGridLines), Is.True);
+		}
+
+		[Test]
 		public void EmptyMatchStillExportsSixTabsWithThreePitches ()
 		{
 			var p = new Project {

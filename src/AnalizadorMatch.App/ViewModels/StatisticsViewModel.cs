@@ -257,7 +257,8 @@ namespace AnalizadorMatch.App.ViewModels
 		}
 
 		/// <summary>
-		/// Libro Excel con seis pestañas: Resumen y Equipo, Jugadores, Quintetos, Minutos, Línea Temporal y Mapas de Calor.
+		/// Libro Excel de informe: Resumen y Equipo (banner, tarjetas KPI, comparativa y gráficos), Jugadores,
+		/// Quintetos, Minutos (con gráfico de la plantilla), Línea Temporal y Mapas de Calor.
 		/// Minutos y quintetos siempre usan el minuto de partido (crono si hay, tiempo corrido si no).
 		/// </summary>
 		public void SaveExcel (System.IO.Stream output)
@@ -265,40 +266,68 @@ namespace AnalizadorMatch.App.ViewModels
 			using var wb = new ClosedXML.Excel.XLWorkbook ();
 			var desc = project.Description;
 			var items = Items ();
+			var lineups = LineupProjects ();
 			var streams = new List<System.IO.MemoryStream> ();
-
-			// 1. Resumen y Equipo: datos del partido, comparativa, categorías y partes
-			var rs = wb.Worksheets.Add ("Resumen y Equipo");
-			rs.Cell (1, 1).Value = (desc.LocalName ?? "Local") + " – " + (desc.VisitorName ?? "Visitante");
-			rs.Cell (1, 1).Style.Font.Bold = true;
-			rs.Cell (1, 1).Style.Font.FontSize = 14;
-			long videoMs = desc.FileSet?.Sum (f => f.Duration?.MSeconds ?? 0) ?? 0;
-			var meta = new[] {
-				new object[] { "Partido", (desc.LocalName ?? "") + " – " + (desc.VisitorName ?? "") },
-				new object[] { "Competición", desc.Competition ?? "" },
-				new object[] { "Fecha", desc.MatchDate.ToString ("dd/MM/yyyy") },
-				new object[] { "Tiempo analizado (vídeo)", TimeSpan.FromMilliseconds (videoMs).ToString (@"h\:mm\:ss") },
-				new object[] { "Eventos registrados", Rows.Sum (x => x.Count) },
-				new object[] { "Resumen de juego", Game ?? "" },
-			};
-			var metaRange = ExcelStyle.Table (rs, 3, new[] { "Dato", "Valor" }, meta, filter: false);
-
-			// Nuestro equipo frente al rival. Las paradas y pérdidas del rival no se marcan: celda vacía.
 			int N (params string[] names) => names.Sum (n => Rows.FirstOrDefault (r => r.Name == n)?.Count ?? 0);
-			int teamRow = metaRange.LastRow ().RowNumber () + 3;
+			string local = desc.LocalName ?? "Local", visitor = desc.VisitorName ?? "Visitante";
+
+			// Inserta un gráfico PNG a su tamaño natural y devuelve las filas que ocupa (para apilar gráficos sin solaparse)
+			int Place (ClosedXML.Excel.IXLWorksheet ws, byte[] png, int row, int col, string name)
+			{
+				var stream = new System.IO.MemoryStream (png);
+				streams.Add (stream);
+				ws.AddPicture (stream, name).MoveTo (ws.Cell (row, col));
+				using var bmp = SkiaSharp.SKBitmap.Decode (png);
+				return (int)Math.Ceiling (bmp.Height / 20.0) + 2;
+			}
+
+			// 1. Resumen y Equipo: banner del partido, tarjetas KPI, comparativa y gráficos a la derecha
+			var rs = wb.Worksheets.Add ("Resumen y Equipo");
+			long videoMs = desc.FileSet?.Sum (f => f.Duration?.MSeconds ?? 0) ?? 0;
+			ExcelStyle.Banner (rs, 1, 10, local + " – " + visitor, 18);
+			var subtitle = new[] { desc.Competition, desc.MatchDate.ToString ("dd/MM/yyyy"), "Tiempo analizado " + TimeSpan.FromMilliseconds (videoMs).ToString (@"h\:mm\:ss") };
+			ExcelStyle.Banner (rs, 2, 10, string.Join ("   ·   ", subtitle.Where (x => !string.IsNullOrWhiteSpace (x))), 11, bold: false);
+
+			int goalsFor = N ("Gol a favor"), goalsAgainst = N ("Gol en contra");
+			int shots = N ("Tiro", "Tiro a puerta", "Tiro bloqueado"), onTarget = N ("Tiro a puerta");
+			int losses = N ("Pérdida"), recoveries = N ("Recuperación");
+			int fouls = N ("Falta cometida"), foulsReceived = N ("Falta recibida");
+			int rivalShots = N ("Tiro rival", "Tiro a puerta rival"), rivalOnTarget = N ("Tiro a puerta rival");
+			int pct = shots == 0 ? 0 : (int)Math.Round (100.0 * onTarget / shots);
+			ExcelStyle.Cards (rs, 4, new (string, string, string)[] {
+				("GOLES · LOCAL – VISITANTE", goalsFor + " – " + goalsAgainst, local + " – " + visitor),
+				("TIROS · A PUERTA", shots + " · " + onTarget, onTarget + " a puerta (" + pct + " %)"),
+				("PÉRDIDAS", losses.ToString (), "Recuperaciones: " + recoveries),
+				("RECUPERACIONES", recoveries.ToString (), "Balance: " + (recoveries - losses).ToString ("+0;-0;0")),
+				("FALTAS COMETIDAS · RECIBIDAS", fouls + " · " + foulsReceived, "Recibidas: " + foulsReceived),
+			});
+
+			// Nuestro equipo frente al rival. Las pérdidas y recuperaciones del rival no se registran: celda vacía.
+			int teamRow = 8;
 			var teamRange = ExcelStyle.Table (rs, teamRow, new[] { "Concepto", "Nuestro equipo", "Rival" }, new object[][] {
-				new object[] { "Goles", N ("Gol a favor"), N ("Gol en contra") },
-				new object[] { "Tiros", N ("Tiro", "Tiro a puerta", "Tiro bloqueado"), N ("Tiro rival", "Tiro a puerta rival") },
-				new object[] { "Tiros a puerta", N ("Tiro a puerta"), N ("Tiro a puerta rival") },
+				new object[] { "Goles", goalsFor, goalsAgainst },
+				new object[] { "Tiros", shots, rivalShots },
+				new object[] { "Tiros a puerta", onTarget, rivalOnTarget },
 				new object[] { "Paradas", N ("Parada", "Parada de tiro a puerta"), null },
-				new object[] { "Pérdidas", N ("Pérdida"), null },
-				new object[] { "Recuperaciones", N ("Recuperación"), null },
-				new object[] { "Faltas (cometidas por cada equipo)", N ("Falta cometida"), N ("Falta recibida") },
+				new object[] { "Pérdidas", losses, null },
+				new object[] { "Recuperaciones", recoveries, null },
+				new object[] { "Faltas (cometidas por cada equipo)", fouls, foulsReceived },
 			}, filter: false);
+
+			// Gráficos a la derecha de las tablas, apilados: comparativa y distribución de categorías
+			int next = teamRow;
+			next += Place (rs, AnalizadorMatch.App.Export.ChartRenderer.Compare ("Nuestro equipo frente al rival",
+				new[] { "Tiros", "Tiros a puerta", "Pérdidas", "Recuperaciones", "Faltas" },
+				new double?[] { shots, onTarget, losses, recoveries, fouls },
+				new double?[] { rivalShots, rivalOnTarget, null, null, foulsReceived }, local, visitor), next, 8, "Comparativa");
+			var bars = Rows.Where (r => r.Count > 0).OrderByDescending (r => r.Count)
+				.Select (r => new AnalizadorMatch.App.Export.ChartBar (r.Name, r.Count, r.Color)).ToList ();
+			if (bars.Count > 0)
+				next += Place (rs, AnalizadorMatch.App.Export.ChartRenderer.Bars ("Distribución de acciones del partido", bars), next, 8, "Categorías");
 
 			int catRow = teamRange.LastRow ().RowNumber () + 3;
 			var catRange = ExcelStyle.Table (rs, catRow, new[] { "Categoría", "Eventos", "Porcentaje", "Tiempo total (s)", "Duración media (s)" },
-				Rows.Select (x => new object[] { x.Name, x.Count, x.Count == 0 ? 0 : Math.Round (100.0 * x.Count / Math.Max (1, Rows.Sum (y => y.Count)), 1),
+				Rows.OrderByDescending (x => x.Count).ThenBy (x => x.Name).Select (x => new object[] { x.Name, x.Count, x.Count == 0 ? 0 : Math.Round (100.0 * x.Count / Math.Max (1, Rows.Sum (y => y.Count)), 1),
 					Math.Round (x.TotalMs / 1000.0, 1), x.Count == 0 ? 0 : Math.Round (x.TotalMs / 1000.0 / x.Count, 1) }), filter: false);
 			if (Rows.Count > 0)
 				ExcelStyle.SumRow (rs, catRange.LastRow ().RowNumber () + 1, catRow + 1, catRange.LastRow ().RowNumber (), 5, new[] { 2, 4 });
@@ -310,25 +339,35 @@ namespace AnalizadorMatch.App.ViewModels
 				ExcelStyle.SumRow (rs, partRange.LastRow ().RowNumber () + 1, partRow + 1, partRange.LastRow ().RowNumber (), 6, new[] { 2, 3, 4, 5, 6 });
 			ExcelStyle.Fit (rs);
 
-			// 2. Jugadores
+			// 2. Jugadores: toda la plantilla que ha estado en pista (aunque no tenga eventos) con sus minutos
 			var js = wb.Worksheets.Add ("Jugadores");
-			var jRange = ExcelStyle.Table (js, 1, new[] { "Jugador", "Eventos", "Tiros", "A puerta", "Goles", "Pérdidas", "Recuperaciones", "Faltas cometidas", "Faltas recibidas", "Paradas" },
-				PlayerRows.Select (x => new object[] { x.Label, x.Events, x.Shots, x.OnTarget, x.Goals, x.Losses, x.Recoveries, x.FoulsCommitted, x.FoulsReceived, x.Saves }), freeze: true);
-			if (PlayerRows.Count > 0)
-				ExcelStyle.SumRow (js, jRange.LastRow ().RowNumber () + 1, 2, jRange.LastRow ().RowNumber (), 10, new[] { 2, 3, 4, 5, 6, 7, 8, 9, 10 });
+			var localMinutes = Lineups.Players (lineups, false);
+			var minutesOf = localMinutes.ToDictionary (x => x.Label, x => x.Ms);
+			var jRows = PlayerRows.Select (x => new object[] { x.Label, ExcelStyle.Days (minutesOf.GetValueOrDefault (x.Label)), x.Events, x.Shots, x.OnTarget,
+				x.Goals, x.Losses, x.Recoveries, x.FoulsCommitted, x.FoulsReceived, x.Saves }).ToList ();
+			var withEvents = new HashSet<string> (PlayerRows.Select (x => x.Label));
+			foreach (var m in localMinutes.Where (m => !withEvents.Contains (m.Label)))
+				jRows.Add (new object[] { m.Label, ExcelStyle.Days (m.Ms), 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+			var jFormats = new Dictionary<int, string> { { 1, ExcelStyle.Clock } };
+			var jRange = ExcelStyle.Table (js, 1, new[] { "Jugador", "Minutos", "Eventos", "Tiros", "A puerta", "Goles", "Pérdidas", "Recuperaciones", "Faltas cometidas", "Faltas recibidas", "Paradas" },
+				jRows, jFormats, freeze: true);
+			if (jRows.Count > 0) {
+				int total = jRange.LastRow ().RowNumber () + 1;
+				ExcelStyle.SumRow (js, total, 2, jRange.LastRow ().RowNumber (), 11, new[] { 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 });
+				js.Cell (total, 2).Style.NumberFormat.Format = ExcelStyle.Clock;
+			}
 			ExcelStyle.Fit (js);
 
 			// 3. Quintetos y 4. Minutos: local y visitante en la misma hoja, con columna «Equipo»
-			var lineups = LineupProjects ();
 			var qs = wb.Worksheets.Add ("Quintetos");
 			var qRows = new List<object[]> ();
 			var ms = wb.Worksheets.Add ("Minutos");
 			var mRows = new List<object[]> ();
-			foreach (bool visitor in new[] { false, true }) {
-				string team = visitor ? "Visitante" : "Local";
-				foreach (var x in Lineups.Fives (lineups, visitor))
+			foreach (bool visitorTeam in new[] { false, true }) {
+				string team = visitorTeam ? "Visitante" : "Local";
+				foreach (var x in Lineups.Fives (lineups, visitorTeam))
 					qRows.Add (new object[] { team, x.Label, ExcelStyle.Days (x.Ms), x.Ms / 1000, x.For, x.Against, x.For - x.Against });
-				foreach (var x in Lineups.Players (lineups, visitor))
+				foreach (var x in Lineups.Players (lineups, visitorTeam))
 					mRows.Add (new object[] { team, x.Label, ExcelStyle.Days (x.Ms), x.Ms / 1000, x.For, x.Against, x.For - x.Against });
 			}
 			var qFormats = new Dictionary<int, string> { { 2, ExcelStyle.Clock } };
@@ -344,6 +383,10 @@ namespace AnalizadorMatch.App.ViewModels
 			if (mRows.Count > 0)
 				ExcelStyle.Balance (ms.Range (2, 7, mRange.LastRow ().RowNumber (), 7));
 			ExcelStyle.Fit (ms);
+			// Gráfico de minutos de la plantilla local (las barras muestran mm:ss)
+			var squadBars = localMinutes.Select (x => new AnalizadorMatch.App.Export.ChartBar (x.Label, x.Ms / 60000.0, "#1E293B", x.Minutes)).ToList ();
+			if (squadBars.Count > 0)
+				Place (ms, AnalizadorMatch.App.Export.ChartRenderer.Bars ("Minutos jugados · " + local, squadBars), 1, 9, "Minutos");
 
 			// 5. Línea Temporal: un evento por fila; el minuto de partido queda en blanco con crono sin lecturas
 			var ls = wb.Worksheets.Add ("Línea Temporal");
@@ -392,6 +435,8 @@ namespace AnalizadorMatch.App.ViewModels
 				row += 26;
 			}
 
+			foreach (var ws in wb.Worksheets)
+				ws.ShowGridLines = false;
 			wb.SaveAs (output);
 			foreach (var s in streams)
 				s.Dispose ();

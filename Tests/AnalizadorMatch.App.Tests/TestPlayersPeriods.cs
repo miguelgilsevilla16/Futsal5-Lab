@@ -94,8 +94,11 @@ namespace Tests.App
 					Assert.That (wb.Worksheet ("Línea Temporal").LastRowUsed ().RowNumber (), Is.EqualTo (4));
 					Assert.That (wb.Worksheet ("Línea Temporal").Cell (2, 2).GetString (), Is.EqualTo ("Tiro a puerta"));
 					Assert.That (wb.Worksheet ("Línea Temporal").Cell (3, 6).GetString (), Is.EqualTo ("2ª parte"));
-					Assert.That (wb.Worksheet ("Jugadores").Cell (2, 2).GetValue<int> (), Is.EqualTo (2));
-					Assert.That (wb.Worksheet ("Jugadores").Cell (4, 2).FormulaA1, Is.EqualTo ("SUM(B2:B3)"), "fila de totales con fórmula real");
+					var js = wb.Worksheet ("Jugadores");
+					Assert.That (js.Cell (1, 3).GetString (), Is.EqualTo ("Eventos"));
+					Assert.That (js.Cell (2, 3).GetValue<int> (), Is.EqualTo (2), "el jugador con más eventos va primero");
+					int total = Enumerable.Range (2, 30).First (r => js.Cell (r, 1).GetString () == "Total");
+					Assert.That (js.Cell (total, 3).FormulaA1, Is.EqualTo ("SUM(C2:C" + (total - 1) + ")"), "fila de totales con fórmula real");
 				}
 
 				// Búsqueda global: por dorsal/jugador y sin tildes; Intro va al evento

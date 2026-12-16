@@ -20,6 +20,8 @@ namespace AnalizadorMatch.App.Export
 		public static readonly XLColor Line = XLColor.FromHtml ("#CBD5E1");
 		public static readonly XLColor Good = XLColor.FromHtml ("#DCFCE7");
 		public static readonly XLColor Bad = XLColor.FromHtml ("#FEE2E2");
+		public static readonly XLColor BannerFill = XLColor.FromHtml ("#0F172A");
+		public static readonly XLColor CardFill = XLColor.FromHtml ("#F1F5F9");
 
 		/// <summary>Formato de duración: minutos que pueden pasar de 59, y segundos. Hay que guardar el valor como fracción de día.</summary>
 		public const string Clock = "[mm]:ss";
@@ -89,6 +91,50 @@ namespace AnalizadorMatch.App.Export
 		{
 			range.AddConditionalFormat ().WhenGreaterThan (0).Fill.SetBackgroundColor (Good);
 			range.AddConditionalFormat ().WhenLessThan (0).Fill.SetBackgroundColor (Bad);
+		}
+
+		/// <summary>Banner oscuro de una fila combinada, con el texto en blanco.</summary>
+		public static void Banner (IXLWorksheet ws, int row, int lastCol, string text, double size, bool bold = true)
+		{
+			var r = ws.Range (row, 1, row, lastCol);
+			r.Merge ();
+			r.Style.Fill.BackgroundColor = BannerFill;
+			r.Style.Font.FontColor = XLColor.White;
+			r.Style.Font.Bold = bold;
+			r.Style.Font.FontSize = size;
+			r.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+			r.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+			r.Style.Alignment.Indent = 1;
+			ws.Cell (row, 1).Value = text;
+			ws.Row (row).Height = size > 14 ? 40 : 24;
+		}
+
+		/// <summary>Tarjetas KPI: cada una ocupa dos columnas combinadas en tres filas (etiqueta, valor y detalle).</summary>
+		public static void Cards (IXLWorksheet ws, int row, IList<(string Label, string Value, string Detail)> cards)
+		{
+			for (int i = 0; i < cards.Count; i++) {
+				int c1 = i * 2 + 1, c2 = c1 + 1;
+				var box = ws.Range (row, c1, row + 2, c2);
+				box.Style.Fill.BackgroundColor = CardFill;
+				box.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+				box.Style.Border.OutsideBorderColor = Line;
+				CardLine (ws, row, c1, c2, cards [i].Label, 9, true, "#64748B");
+				CardLine (ws, row + 1, c1, c2, cards [i].Value, 20, true, "#0F172A");
+				CardLine (ws, row + 2, c1, c2, cards [i].Detail, 10, false, "#475569");
+			}
+			ws.Row (row + 1).Height = 36;
+		}
+
+		static void CardLine (IXLWorksheet ws, int row, int c1, int c2, string text, double size, bool bold, string color)
+		{
+			var r = ws.Range (row, c1, row, c2);
+			r.Merge ();
+			ws.Cell (row, c1).Value = text;
+			r.Style.Font.FontSize = size;
+			r.Style.Font.Bold = bold;
+			r.Style.Font.FontColor = XLColor.FromHtml (color);
+			r.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+			r.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
 		}
 
 		/// <summary>Ajusta el ancho a su contenido con un margen cómodo.</summary>
