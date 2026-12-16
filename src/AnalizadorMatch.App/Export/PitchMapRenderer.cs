@@ -51,8 +51,12 @@ namespace AnalizadorMatch.App.Export
 
 			DrawParquet (c, field, m);
 			DrawLines (c, field, m);
+			// Recorte al interior de la pista: un halo junto a la banda no debe salirse de las líneas
+			c.Save ();
+			c.ClipRect (field);
 			foreach (var d in list)
 				DrawEvent (c, new SKPoint (field.Left + (float)d.X * field.Width, field.Top + (float)d.Y * field.Height), d.Color, m);
+			c.Restore ();
 
 			using var text = new SKFont (SKTypeface.Default, 22);
 			using var ink = new SKPaint { Color = SKColors.White, IsAntialias = true };

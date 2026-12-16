@@ -31,11 +31,12 @@ namespace AnalizadorMatch.App.Export
 
 		/// <summary>Escribe una tabla con cabecera y devuelve su rango. Las columnas (desde la 2.ª) van centradas.</summary>
 		public static IXLRange Table (IXLWorksheet ws, int row, string[] head, IEnumerable<object[]> rows,
-			IDictionary<int, string> formats = null, bool freeze = false, bool filter = true)
+			IDictionary<int, string> formats = null, bool freeze = false, bool filter = true, int col0 = 1)
 		{
+			int last = col0 + head.Length - 1;
 			for (int c = 0; c < head.Length; c++)
-				ws.Cell (row, c + 1).Value = head [c];
-			var hr = ws.Range (row, 1, row, head.Length);
+				ws.Cell (row, col0 + c).Value = head [c];
+			var hr = ws.Range (row, col0, row, last);
 			hr.Style.Font.Bold = true;
 			hr.Style.Font.FontColor = XLColor.White;
 			hr.Style.Fill.BackgroundColor = Header;
@@ -46,7 +47,7 @@ namespace AnalizadorMatch.App.Export
 				for (int c = 0; c < data.Length && c < head.Length; c++) {
 					if (data [c] == null)
 						continue;
-					var cell = ws.Cell (r, c + 1);
+					var cell = ws.Cell (r, col0 + c);
 					cell.Value = XLCellValue.FromObject (data [c]);
 					if (c > 0)
 						cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
@@ -54,11 +55,11 @@ namespace AnalizadorMatch.App.Export
 						cell.Style.NumberFormat.Format = f;
 				}
 				if ((r - row) % 2 == 0)
-					ws.Range (r, 1, r, head.Length).Style.Fill.BackgroundColor = Band;
+					ws.Range (r, col0, r, last).Style.Fill.BackgroundColor = Band;
 				r++;
 			}
 
-			var all = ws.Range (row, 1, Math.Max (row, r - 1), head.Length);
+			var all = ws.Range (row, col0, Math.Max (row, r - 1), last);
 			all.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
 			all.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
 			all.Style.Border.OutsideBorderColor = Line;
@@ -135,6 +136,20 @@ namespace AnalizadorMatch.App.Export
 			r.Style.Font.FontColor = XLColor.FromHtml (color);
 			r.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 			r.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+		}
+
+		/// <summary>Texto explicativo: fila combinada con ajuste de línea y fondo suave.</summary>
+		public static void Note (IXLWorksheet ws, int row, int col0, int lastCol, string text, double height = 30)
+		{
+			var r = ws.Range (row, col0, row, lastCol);
+			r.Merge ();
+			r.Style.Fill.BackgroundColor = CardFill;
+			r.Style.Font.FontSize = 10;
+			r.Style.Font.FontColor = XLColor.FromHtml ("#334155");
+			r.Style.Alignment.WrapText = true;
+			r.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+			ws.Cell (row, col0).Value = text;
+			ws.Row (row).Height = height;
 		}
 
 		/// <summary>Ajusta el ancho a su contenido con un margen cómodo.</summary>

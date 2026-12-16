@@ -96,9 +96,9 @@ namespace AnalizadorMatch.App.ViewModels
 			p.Timeline.Where (e => !(e is StatEvent) && (e.EventType?.Name == GOAL_FOR || e.EventType?.Name == GOAL_AGAINST));
 
 		/// <summary>Tramos con el mismo quinteto: jugadores, tiempo jugado y goles a favor y en contra del equipo.</summary>
-		public static List<(List<Player> Court, int Ms, int For, int Against)> Stints (Project p, bool visitor, int endMs)
+		public static List<(List<Player> Court, int Ms, int For, int Against, int From, int To)> Stints (Project p, bool visitor, int endMs)
 		{
-			var res = new List<(List<Player>, int, int, int)> ();
+			var res = new List<(List<Player>, int, int, int, int, int)> ();
 			// Con crono sin lecturas no hay minutos fiables: no se cuenta nada en lugar de contar tiempo de vídeo
 			if (MatchTime.ClockPending (p))
 				return res;
@@ -113,7 +113,7 @@ namespace AnalizadorMatch.App.ViewModels
 				// Gol en (a, b]: el cambio en el mismo instante del gol cuenta para el quinteto que estaba en pista
 				var g = goals.Where (e => (e.EventTime ?? e.Start).MSeconds > a && (e.EventTime ?? e.Start).MSeconds <= b).ToList ();
 				int favor = g.Count (e => e.EventType.Name == GOAL_FOR), contra = g.Count (e => e.EventType.Name == GOAL_AGAINST);
-				res.Add ((court, ms, visitor ? contra : favor, visitor ? favor : contra));
+				res.Add ((court, ms, visitor ? contra : favor, visitor ? favor : contra, a, b));
 			}
 			return res;
 		}
