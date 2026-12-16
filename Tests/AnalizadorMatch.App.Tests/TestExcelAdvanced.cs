@@ -99,6 +99,10 @@ namespace Tests.App
 				Assert.That (rs.Cell (lr + 1, 2).FormulaA1, Does.StartWith ("IFERROR(INDEX("));
 				Assert.That (rs.Cell (lr + 3, 2).FormulaA1, Does.StartWith ("IFERROR(INDEX("));
 
+				// Leyenda: el orden no se reordena solo; se indica cómo hacerlo con el autofiltro
+				Assert.That (Enumerable.Range (1, 80).Any (r => js.Cell (r, 1).GetString ().Contains ("autofiltro")), "nota de reordenación en Jugadores");
+				Assert.That (Enumerable.Range (1, 40).Any (r => qs.Cell (r, 1).GetString ().Contains ("autofiltro")), "nota de reordenación en Quintetos");
+
 				// Resumen: subtítulo y filas de acciones personalizadas
 				int sub = Enumerable.Range (1, 60).First (r => rs.Cell (r, 1).GetString () == "Acciones personalizadas / tácticas");
 				Assert.That (rs.Cell (sub + 1, 1).GetString (), Is.EqualTo ("Asistencia jugada"));

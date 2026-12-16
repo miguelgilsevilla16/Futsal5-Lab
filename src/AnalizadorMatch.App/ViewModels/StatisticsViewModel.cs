@@ -516,7 +516,7 @@ namespace AnalizadorMatch.App.ViewModels
 					"Valoración (PIR futsal): índice global de impacto, calculado con la tabla de pesos amarilla situada a la derecha.",
 					"Val. / 20 min: valoración proyectada a 20 minutos, para comparar titulares y suplentes. Solo se calcula con al menos 3 minutos. En la fila Total: PIR total por cada 20 minutos de jugador.",
 					"Categorías personalizadas: cada categoría creada en la plantilla aparece como columna y como fila de pesos (por defecto 0; asistencia = +2, robo = +1,5, error o fallo = −1,5).",
-					"Orden: la lista sale ordenada por valoración con los pesos de partida. Si cambias un peso, los valores se recalculan al instante, pero el orden no se reordena solo.",
+					"Orden: la lista sale ordenada por valoración con los pesos de partida. Si cambias un peso, los valores se recalculan al instante, pero Excel no reordena la lista sola: para reordenar, pulsa la flecha del autofiltro de «Valoración (PIR)» y elige «Ordenar de mayor a menor».",
 				};
 				for (int i = 0; i < legend.Length; i++)
 					ExcelStyle.Note (js, leg + i, 1, cV20, legend [i], 30);
@@ -555,7 +555,7 @@ namespace AnalizadorMatch.App.ViewModels
 				ExcelStyle.Balance (qs.Range (2, 14, qRange.LastRow ().RowNumber (), 15));
 				int leg = qRange.LastRow ().RowNumber () + 2;
 				ExcelStyle.Note (qs, leg, 1, 15, "Índice de dominio: diferencia de tiros a favor y en contra, más recuperaciones menos pérdidas, más faltas recibidas menos faltas cometidas. Mide si el quinteto somete al rival aunque no haya goles.", 30);
-				ExcelStyle.Note (qs, leg + 1, 1, 15, "Rendimiento / 20 min: goles a favor menos en contra (× 4) más el índice de dominio, llevado a 20 minutos. Solo se muestra con al menos 2 minutos juntos. Los dominios y rendimientos son del equipo local; los quintetos del visitante muestran minutos y goles.", 30);
+				ExcelStyle.Note (qs, leg + 1, 1, 15, "Rendimiento / 20 min: goles a favor menos en contra (× 4) más el índice de dominio, llevado a 20 minutos. Solo se muestra con al menos 2 minutos juntos. Los dominios y rendimientos son del equipo local; los quintetos del visitante muestran minutos y goles. Para reordenar tras cambiar pesos, usa la flecha del autofiltro de «Rendimiento / 20 min» y ordena de mayor a menor (Excel no reordena solo).", 30);
 			}
 			ExcelStyle.Fit (qs);
 
