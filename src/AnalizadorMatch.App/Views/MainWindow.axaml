@@ -164,7 +164,11 @@
             <TextBlock Classes="secondary" Text="{Binding Clock.PeriodText}" VerticalAlignment="Center" MinWidth="110"/>
             <TextBlock Classes="secondary" FontSize="11" Text="{Binding Setup.ScanText}" VerticalAlignment="Center"/>
             <Button Command="{Binding Setup.RedoCommand}" ToolTip.Tip="Volver a buscar el marcador del vídeo">
-              <TextBlock Text="Marcador…" FontSize="11"/>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <!-- Icono propio: marco de escaneo (cuatro esquinas) -->
+                <Path Data="M0,4 L0,0 L4,0 M10,0 L14,0 L14,4 M14,10 L14,14 L10,14 M4,14 L0,14 L0,10" Stroke="{StaticResource AmTextBrush}" StrokeThickness="1.6" Width="14" Height="14" VerticalAlignment="Center"/>
+                <TextBlock Text="Marcador…" FontSize="11" VerticalAlignment="Center"/>
+              </StackPanel>
             </Button>
             <Button Command="{Binding Clock.ToggleStopCommand}" ToolTip.Tip="Parar / reanudar el reloj del partido en este punto del vídeo (Ctrl+P)">
               <TextBlock Text="{Binding Clock.StopLabel}" FontSize="11"/>
