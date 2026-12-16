@@ -11,7 +11,7 @@ AnalizadorMatch se distribuye bajo **GPL v3 o posterior** (obra derivada de Long
 | NUnit 3.14 / NUnit3TestAdapter | Pruebas | MIT | Sí (solo desarrollo) |
 | Moq 4.20.72 | Pruebas | BSD-3-Clause | Sí (solo desarrollo) |
 | Microsoft.NET.Test.Sdk | Pruebas | MIT | Sí (solo desarrollo) |
+| ClosedXML 0.105.1 | Exportación de estadísticas a Excel (.xlsx) | MIT | Sí |
 
 Recursos reutilizados del Programa A (GPL): código fuente de `longomatch-core` (commit `1c2a578`),
 catálogos de traducción `.po/.mo`. **No** se usa ningún fichero, recurso ni texto del Programa B.
-| ClosedXML 0.105 | MIT | Exportación de estadísticas a Excel (.xlsx) |
