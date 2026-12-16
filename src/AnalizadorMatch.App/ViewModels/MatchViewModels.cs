@@ -37,8 +37,8 @@ namespace AnalizadorMatch.App.ViewModels
 	}
 
 	/// <summary>
-	/// Jugadores del evento: se asignan al evento seleccionado en la línea temporal
-	/// o, si no hay ninguno, al último creado. Se guardan en TimelineEvent.Players (formato del Programa A).
+	/// Jugadores en pista (panel lateral: quinteto según la posición del vídeo) y jugadores del evento (capa del campo:
+	/// solo los que estaban en pista en el momento del evento). Los del evento se guardan en TimelineEvent.Players.
 	/// </summary>
 	public partial class PlayersViewModel : ObservableObject
 	{
@@ -46,8 +46,9 @@ namespace AnalizadorMatch.App.ViewModels
 		readonly Func<TimelineEvent> target;
 		readonly Action changed;
 		readonly Func<int> now;
+		string shown;
 
-		/// <param name="now">Posición del vídeo (ms), para el modo «En pista».</param>
+		/// <param name="now">Posición del vídeo (ms), para el quinteto en pista.</param>
 		public PlayersViewModel (Project project, Func<TimelineEvent> target, Action changed, Func<int> now = null)
 		{
 			this.project = project;
@@ -57,27 +58,17 @@ namespace AnalizadorMatch.App.ViewModels
 			Refresh ();
 		}
 
-		/// <summary>Modo «En pista»: los botones marcan quién entra o sale en la posición actual del vídeo, no los jugadores del evento.</summary>
-		[ObservableProperty] bool courtMode;
-		[ObservableProperty] bool courtWarning;
-
-		partial void OnCourtModeChanged (bool value) => Refresh ();
-
-		string shown;
-
-		/// <summary>Al moverse el vídeo en modo «En pista»: actualiza solo si cambia quién está en pista.</summary>
-		public void PositionChanged ()
-		{
-			if (CourtMode && Signature () != shown)
-				Refresh ();
-		}
-
-		string Signature () => string.Join (",", Lineups.OnCourt (project, Visitor, now ()).Select (x => x.ID));
-
 		/// <summary>false = equipo local, true = visitante.</summary>
 		[ObservableProperty] bool visitor;
+		/// <summary>Quinteto en pista en la posición del vídeo (panel lateral).</summary>
 		[ObservableProperty] List<PlayerChip> chips;
 		[ObservableProperty] string targetText;
+		[ObservableProperty] bool courtWarning;
+		/// <summary>Jugadores que se pueden asignar al evento: los que estaban en pista en su momento.</summary>
+		[ObservableProperty] List<PlayerChip> eventChips;
+		[ObservableProperty] string eventHeading;
+		/// <summary>false en eventos del rival: la capa del campo solo pide dónde ha ocurrido.</summary>
+		[ObservableProperty] bool eventPlayersVisible;
 
 		public string LocalName => project.LocalTeamTemplate?.TeamName ?? "Local";
 		public string VisitorName => project.VisitorTeamTemplate?.TeamName ?? "Visitante";
@@ -86,47 +77,67 @@ namespace AnalizadorMatch.App.ViewModels
 
 		public static bool Has (TimelineEvent e, Player p) => e.Players != null && e.Players.Any (x => x.ID == p.ID);
 
+		/// <summary>Al moverse el vídeo: actualiza el quinteto solo si cambia quién está en pista.</summary>
+		public void PositionChanged ()
+		{
+			if (Signature () != shown)
+				Refresh ();
+		}
+
+		string Signature () => string.Join (",", Lineups.OnCourt (project, Visitor, now ()).Select (x => x.ID));
+
 		public void Refresh ()
 		{
 			var team = Visitor ? project.VisitorTeamTemplate : project.LocalTeamTemplate;
-			if (CourtMode) {
-				var court = Lineups.OnCourt (project, Visitor, now ());
-				shown = Signature ();
-				Chips = (team?.List ?? new List<Player> ()).OrderBy (p => p.Number)
-					.Select (p => new PlayerChip { Player = p, IsOn = court.Any (x => x.ID == p.ID) }).ToList ();
-				CourtWarning = court.Count != Lineups.ON_COURT;
-				TargetText = "En pista: " + court.Count + "/" + Lineups.ON_COURT + " en " + StatRow.Fmt (now ()) +
-					" del vídeo. Clic en un jugador: entra o sale aquí (el quinteto inicial, en el saque).";
+			var roster = (team?.List ?? new List<Player> ()).OrderBy (p => p.Number).ToList ();
+
+			var court = Lineups.OnCourt (project, Visitor, now ());
+			shown = Signature ();
+			Chips = roster.Select (p => new PlayerChip { Player = p, IsOn = court.Any (x => x.ID == p.ID) }).ToList ();
+			CourtWarning = court.Count != Lineups.ON_COURT;
+			TargetText = "En pista: " + court.Count + "/" + Lineups.ON_COURT + " en " + StatRow.Fmt (now ()) +
+				" del vídeo. Clic en un jugador: entra o sale (el quinteto inicial, en el saque).";
+
+			var ev = target ();
+			if (ev == null) {
+				EventChips = new List<PlayerChip> ();
+				EventHeading = "Etiquete o seleccione un evento.";
+				EventPlayersVisible = false;
 				return;
 			}
-			CourtWarning = false;
-			var ev = target ();
-			// Solo los que estaban en pista en el momento del evento (más los ya asignados, para poder quitarlos)
-			var onCourt = ev == null ? new List<Player> () : Lineups.OnCourt (project, Visitor, (ev.EventTime ?? ev.Start).MSeconds);
-			if (ev != null && ev.Players != null)
-				onCourt = onCourt.Concat (ev.Players.Where (x => team?.List.Any (t => t.ID == x.ID) == true && !onCourt.Any (c => c.ID == x.ID))).ToList ();
-			Chips = onCourt.OrderBy (p => p.Number)
-				.Select (p => new PlayerChip { Player = p, IsOn = ev != null && Has (ev, p) }).ToList ();
-			TargetText = ev == null ? "Etiquete o seleccione un evento para asignar jugadores." :
-				onCourt.Count == 0 ? "No hay quinteto en pista en " + StatRow.Fmt ((ev.EventTime ?? ev.Start).MSeconds) +
-					". Marque antes los jugadores en el modo «En pista»." :
-				"Asignar a: " + ev.EventType.Name + " · " + StatRow.Fmt (ev.Start.MSeconds) + " · en pista";
+			if (Lineups.IsRival (ev)) {
+				EventChips = new List<PlayerChip> ();
+				EventHeading = "Evento del rival: marque en el campo dónde ha ocurrido.";
+				EventPlayersVisible = false;
+				return;
+			}
+			EventPlayersVisible = true;
+			int at = (ev.EventTime ?? ev.Start).MSeconds;
+			var onCourt = Lineups.OnCourt (project, Visitor, at);
+			var eligible = roster.Where (p => onCourt.Any (x => x.ID == p.ID) || Has (ev, p)).ToList ();
+			EventChips = eligible.Select (p => new PlayerChip { Player = p, IsOn = Has (ev, p) }).ToList ();
+			EventHeading = eligible.Count == 0
+				? "No hay quinteto en pista en " + StatRow.Fmt (at) + ". Marque antes los jugadores en el panel lateral."
+				: "¿Quiere asignar un jugador antes de marcar el evento en el mapa?";
 		}
 
+		/// <summary>Quinteto: entra o sale el jugador en la posición actual del vídeo (panel lateral).</summary>
 		[RelayCommand]
 		void Toggle (PlayerChip c)
 		{
-			if (CourtMode) {
-				Lineups.Toggle (project, Visitor, c.Player, now ());
-				changed ();
-				Refresh ();
-				return;
-			}
+			Lineups.Toggle (project, Visitor, c.Player, now ());
+			changed ();
+			Refresh ();
+		}
+
+		/// <summary>Asigna o quita un jugador del evento (capa del campo).</summary>
+		[RelayCommand]
+		void ToggleEvent (PlayerChip c)
+		{
 			var ev = target ();
 			if (ev == null)
 				return;
-			if (ev.Players == null)
-				ev.Players = new List<Player> ();
+			ev.Players ??= new List<Player> ();
 			if (Has (ev, c.Player))
 				ev.Players.RemoveAll (x => x.ID == c.Player.ID);
 			else

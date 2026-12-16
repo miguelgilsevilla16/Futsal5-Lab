@@ -183,10 +183,8 @@
                       <RadioButton Classes="tab" GroupName="team" Content="{Binding Players.LocalName}" IsChecked="{Binding !Players.Visitor}"/>
                       <RadioButton Classes="tab" GroupName="team" Content="{Binding Players.VisitorName}" IsChecked="{Binding Players.Visitor}"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="2">
-                      <RadioButton Classes="tab" GroupName="playersMode" Content="Evento" IsChecked="{Binding !Players.CourtMode}" ToolTip.Tip="Asignar jugadores al evento seleccionado o al último etiquetado"/>
-                      <RadioButton Name="CourtModeTab" Classes="tab" GroupName="playersMode" Content="En pista" IsChecked="{Binding Players.CourtMode}" ToolTip.Tip="Quinteto en pista: marcar quién entra o sale en la posición actual del vídeo"/>
-                    </StackPanel>
+                    <TextBlock Name="CourtModeTab" VerticalAlignment="Center" FontWeight="SemiBold" Text="Quinteto en pista"
+                               ToolTip.Tip="Marque quién entra o sale en la posición actual del vídeo. Los jugadores de cada evento se eligen al marcarlo en el campo."/>
                   </DockPanel>
                   <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Players.TargetText}"
                              Foreground="{Binding Players.CourtWarning, Converter={x:Static vm:Converters.CautionBrush}}"/>
@@ -328,6 +326,7 @@
       <Border VerticalAlignment="Center" HorizontalAlignment="Center" Background="{StaticResource AmPanelBrush}" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="16">
         <StackPanel Spacing="10">
           <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Zone.AskTitle}"/>
+          <TextBlock FontSize="22" FontWeight="Bold" TextWrapping="Wrap" Text="{Binding Players.EventHeading}"/>
           <DockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
               <ToggleButton Name="AttackLeftButton" Content="← Izquierda" IsChecked="{Binding Zone.AttacksLeft, Mode=OneWay}" Command="{Binding Zone.SetSideCommand}" CommandParameter="L"/>
@@ -337,20 +336,27 @@
                        Foreground="{Binding Zone.NeedsSide, Converter={x:Static vm:Converters.CautionBrush}}"/>
           </DockPanel>
           <DockPanel>
-            <!-- Jugadores del evento: mismo ViewModel que el panel lateral, para elegirlos sin cerrar esta ventana -->
-            <StackPanel DockPanel.Dock="Right" Width="170" Margin="12,0,0,0" Spacing="6">
-              <TextBlock Classes="secondary" FontSize="11" Text="Jugadores del evento"/>
-              <StackPanel Orientation="Horizontal" Spacing="2">
-                <RadioButton Classes="tab" GroupName="zoneTeam" Content="{Binding Players.LocalName}" IsChecked="{Binding !Players.Visitor}"/>
-                <RadioButton Classes="tab" GroupName="zoneTeam" Content="{Binding Players.VisitorName}" IsChecked="{Binding Players.Visitor}"/>
+            <!-- Jugadores del evento: solo los que estaban en pista en ese momento -->
+            <StackPanel DockPanel.Dock="Right" Width="290" Margin="16,0,0,0" Spacing="8" IsVisible="{Binding Players.EventPlayersVisible}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <RadioButton Classes="tab" GroupName="zoneTeam" FontSize="16" Content="{Binding Players.LocalName}" IsChecked="{Binding !Players.Visitor}"/>
+                <RadioButton Classes="tab" GroupName="zoneTeam" FontSize="16" Content="{Binding Players.VisitorName}" IsChecked="{Binding Players.Visitor}"/>
               </StackPanel>
-              <ScrollViewer MaxHeight="360">
-                <ItemsControl ItemsSource="{Binding Players.Chips}">
+              <ScrollViewer MaxHeight="380">
+                <ItemsControl ItemsSource="{Binding Players.EventChips}">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PlayerChip">
-                      <ToggleButton Margin="0,0,3,3" MinWidth="36" Padding="4,2" Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=OneWay}"
-                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Players.ToggleCommand}" CommandParameter="{Binding}"/>
+                      <ToggleButton Margin="0,0,6,6" MinWidth="64" MinHeight="52" Padding="8,6" FontSize="20" FontWeight="SemiBold"
+                                    Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=OneWay}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Players.ToggleEventCommand}" CommandParameter="{Binding}">
+                        <ToolTip.Tip>
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Image Source="{Binding Photo}" Width="56" Height="56" Stretch="UniformToFill" IsVisible="{Binding Photo, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                            <TextBlock Text="{Binding Tip}" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </ToolTip.Tip>
+                      </ToggleButton>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>

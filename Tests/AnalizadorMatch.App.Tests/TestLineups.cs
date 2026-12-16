@@ -92,8 +92,7 @@ namespace Tests.App
 				player.Position = 10000;
 				vm.Periods.Items [0].Mark.Execute (null);
 				var pv = vm.Players;
-				pv.CourtMode = true;
-				Assert.That (pv.CourtWarning, "sin quinteto todavía");
+								Assert.That (pv.CourtWarning, "sin quinteto todavía");
 				foreach (var c in pv.Chips.Take (5).ToList ())
 					pv.ToggleCommand.Execute (pv.Chips.First (x => x.Player.ID == c.Player.ID));
 				Assert.That (pv.CourtWarning, Is.False);
@@ -109,8 +108,7 @@ namespace Tests.App
 				player.Position = 400000;
 				Assert.That (pv.Chips.Where (x => x.IsOn).Select (x => x.Player.Number), Is.EquivalentTo (new [] { 1, 2, 3, 4, 6 }));
 				// Gol a favor con el 6 en pista
-				pv.CourtMode = false;
-				var gol = vm.Tagging.Buttons.First (b => b.Name == Lineups.GOAL_FOR);
+								var gol = vm.Tagging.Buttons.First (b => b.Name == Lineups.GOAL_FOR);
 				gol.Tag.Execute (gol);
 				Assert.That (vm.Timeline.Tracks.SelectMany (t => t.Events).Count (), Is.EqualTo (1), "los cambios no aparecen como eventos");
 				player.Position = 610000;
@@ -134,8 +132,7 @@ namespace Tests.App
 
 				string shots = Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR");
 				if (!string.IsNullOrEmpty (shots)) {
-					pv.CourtMode = true;
-					Dispatcher.UIThread.RunJobs ();
+										Dispatcher.UIThread.RunJobs ();
 					w.CaptureRenderedFrame ().Save (Path.Combine (shots, "en-pista.png"));
 					vm.ShowSectionCommand.Execute (Section.Statistics);
 					Dispatcher.UIThread.RunJobs ();
@@ -160,14 +157,12 @@ namespace Tests.App
 				projects.VideoPath = "/videos/a.mp4";
 				projects.CreateCommand.Execute (null);
 				vm.ShowSectionCommand.Execute (Section.Analysis);
-				vm.Players.CourtMode = true;
-				vm.Players.Visitor = true;
+								vm.Players.Visitor = true;
 				vm.Statistics.LineupTeam = 1;
 				Dispatcher.UIThread.RunJobs ();
 				projects.VideoPath = "/videos/b.mp4";
 				projects.CreateCommand.Execute (null);
 				Dispatcher.UIThread.RunJobs ();
-				Assert.That (vm.Players.CourtMode, Is.False, "proyecto nuevo, modo por defecto");
 				Assert.That (vm.Statistics.LineupTeam, Is.EqualTo (0));
 			} finally {
 				try { Directory.Delete (dir, true); } catch { }

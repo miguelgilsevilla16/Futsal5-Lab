@@ -35,6 +35,10 @@ namespace AnalizadorMatch.App.ViewModels
 		public const string GOAL_FOR = "Gol a favor", GOAL_AGAINST = "Gol en contra";
 		public const int ON_COURT = 5;
 
+		/// <summary>Eventos del rival: no los protagoniza ningún jugador nuestro, así que no se asignan jugadores.</summary>
+		public static bool IsRival (TimelineEvent e) =>
+			e?.EventType?.Name is "Tiro rival" or "Tiro a puerta rival" or GOAL_AGAINST;
+
 		static TeamType Side (bool visitor) => visitor ? TeamType.VISITOR : TeamType.LOCAL;
 
 		public static List<SubstitutionEvent> Changes (Project p, bool visitor) =>

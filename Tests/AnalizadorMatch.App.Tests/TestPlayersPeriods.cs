@@ -53,23 +53,23 @@ namespace Tests.App
 				Assert.That (vm.Project.Periods.Count, Is.EqualTo (2));
 
 				// Jugadores: sin evento no hace nada; tras etiquetar se asignan al último
-				Assert.That (vm.Players.TargetText, Does.StartWith ("Etiquete"));
+				Assert.That (vm.Players.EventHeading, Does.StartWith ("Etiquete"));
 				var tiro = vm.Tagging.Buttons.First (b => b.Name == "Tiro a puerta");
 				var falta = vm.Tagging.Buttons.First (b => b.Name == "Falta cometida");
 				player.Position = 600000;
 				tiro.Tag.Execute (tiro);
-				var ten = vm.Players.Chips.First ();
-				vm.Players.ToggleCommand.Execute (ten);
+				var ten = vm.Players.EventChips.First ();
+				vm.Players.ToggleEventCommand.Execute (ten);
 				Assert.That (ten.IsOn);
 				Assert.That (vm.Timeline.Tracks [0].Labels.Values.Any (l => l.Name.EndsWith (" · " + ten.Player.Number)), "dorsal on the timeline");
 				player.Position = 1500000;
 				falta.Tag.Execute (falta);
-				vm.Players.ToggleCommand.Execute (vm.Players.Chips.First ());
+				vm.Players.ToggleEventCommand.Execute (vm.Players.EventChips.First ());
 				player.Position = 1600000;
 				falta.Tag.Execute (falta);
 				// Quitar y volver a poner en el evento seleccionado
 				vm.Timeline.Selected = vm.Project.Timeline.Last ();
-				vm.Players.ToggleCommand.Execute (vm.Players.Chips [1]);
+				vm.Players.ToggleEventCommand.Execute (vm.Players.EventChips [1]);
 
 				vm.ShowSectionCommand.Execute (Section.Statistics);
 				Dispatcher.UIThread.RunJobs ();

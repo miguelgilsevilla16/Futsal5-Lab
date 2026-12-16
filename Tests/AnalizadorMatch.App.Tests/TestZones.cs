@@ -146,7 +146,7 @@ namespace Tests.App
 						b.Tag.Execute (b);
 						vm.Zone.PickCommand.Execute (new Point (x0 + 0.25 * rnd.NextDouble (), rnd.NextDouble ()));
 						if (i % 2 == 0)
-							vm.Players.ToggleCommand.Execute (vm.Players.Chips [0]);
+							vm.Players.ToggleEventCommand.Execute (vm.Players.EventChips [0]);
 					}
 				}
 				var st = vm.Statistics;

@@ -23,7 +23,7 @@ namespace Tests.App
 		{
 			var team = new Team ();
 			for (int i = 0; i < 8; i++)
-				team.List.Add (team.AddDefaultItem (i));
+				team.AddDefaultItem (i);
 			var p = new Project {
 				Description = new ProjectDescription (), Periods = new List<Period> (), Timers = new List<Timer> (),
 				Timeline = new List<TimelineEvent> (), LocalTeamTemplate = team, VisitorTeamTemplate = new Team ()
@@ -40,7 +40,34 @@ namespace Tests.App
 			p.Timeline.Add (ev);
 			var vm = new PlayersViewModel (p, () => ev, () => { });
 
-			Assert.That (vm.Chips.Select (c => c.Player.Number), Is.EquivalentTo (new [] { 1, 2, 3, 4, 5 }));
+			Assert.That (vm.EventChips.Select (c => c.Player.Number), Is.EquivalentTo (new [] { 1, 2, 3, 4, 5 }));
+		}
+
+		[Test]
+		public void RivalEventsAssignNoPlayers ()
+		{
+			var team = new Team ();
+			for (int i = 0; i < 3; i++)
+				team.AddDefaultItem (i);
+			var p = new Project {
+				Description = new ProjectDescription (), Periods = new List<Period> (), Timers = new List<Timer> (),
+				Timeline = new List<TimelineEvent> (), LocalTeamTemplate = team, VisitorTeamTemplate = new Team ()
+			};
+			p.Periods.Add (new Period { Name = "1", Nodes = new List<TimeNode> { new TimeNode { Start = new Time (10000) } } });
+			Lineups.Toggle (p, false, team.List [0], 10000);
+			var rival = new TimelineEvent { EventType = new AnalysisEventType { Name = "Tiro a puerta rival" },
+				Start = new Time (100000), Stop = new Time (105000), EventTime = new Time (100000) };
+			p.Timeline.Add (rival);
+			var vm = new PlayersViewModel (p, () => rival, () => { });
+
+			Assert.That (vm.EventChips, Is.Empty);
+			Assert.That (vm.EventPlayersVisible, Is.False);
+			Assert.That (vm.EventHeading, Does.StartWith ("Evento del rival"));
+
+			rival.EventType = new AnalysisEventType { Name = "Tiro a puerta" };
+			vm.Refresh ();
+			Assert.That (vm.EventPlayersVisible, Is.True);
+			Assert.That (vm.EventChips.Select (c => c.Player.Number), Is.EquivalentTo (new [] { 1 }));
 		}
 	}
 }
