@@ -239,7 +239,7 @@ namespace AnalizadorMatch.Multimedia.GStreamer
 			}
 		}
 
-		string VideoTail (uint width, uint height, double rate = 1)
+		string VideoTail (uint width, uint height)
 		{
 			EncodingQuality q = settings.EncodingQuality ?? EncodingQualities.Medium;
 			return string.Format (
@@ -248,8 +248,9 @@ namespace AnalizadorMatch.Multimedia.GStreamer
 				"textoverlay name=title valignment=top halignment=left shaded-background=true wait-text=false ! " +
 				"videoconvert ! video/x-raw,format=I420 ! {4} ! queue ! mux. ",
 				width, height,
-				// videorate trabaja en tiempo del origen; la velocidad se aplica después.
-				FpsN * 1000L, FpsD * (long)Math.Round (rate * 1000), Encoders.Video (settings.EncodingProfile.VideoEncoder, q.VideoQuality));
+				// Framerate fijo en todos los fragmentos: la cámara lenta ya estira la línea temporal al buscar.
+				// Con fps distintos por fragmento (fps/rate), matroskamux rechaza el cambio de caps al concatenar.
+				FpsN, FpsD, Encoders.Video (settings.EncodingProfile.VideoEncoder, q.VideoQuality));
 		}
 
 		string AudioEncoder ()
@@ -325,7 +326,7 @@ namespace AnalizadorMatch.Multimedia.GStreamer
 				// La rama «seek» (tee → fakesink) permite buscar en el decodificador:
 				// los muxers no aceptan eventos de búsqueda.
 				"in. ! video/x-raw ! tee name=t t. ! queue ! fakesink name=seek sync=false " +
-				"t. ! queue name=vq ! valve name=vv drop=true ! videoconvert ! videocrop name=crop ! " + VideoTail (width, height, s.Rate);
+				"t. ! queue name=vq ! valve name=vv drop=true ! videoconvert ! videocrop name=crop ! " + VideoTail (width, height);
 				if (!realAudio && sourceHasAudio)
 					// El audio original no se usa (velocidad != 1 o audio desactivado): se descarta.
 					desc += "in. ! audio/x-raw ! queue ! fakesink sync=false async=false ";
@@ -433,7 +434,8 @@ namespace AnalizadorMatch.Multimedia.GStreamer
 			for (int i = 0; i < chunks.Count; i++) {
 				sb.AppendFormat ("filesrc name=f{0} ! matroskademux name=d{0} d{0}.video_0 ! queue ! cv. ", i);
 				if (chunks [i].HasAudio) {
-					sb.AppendFormat ("d{0}.audio_0 ! queue ! ca. ", i);
+					// El audio de cada fragmento va codificado: hay que decodificarlo antes de concat, o el pipeline se bloquea
+					sb.AppendFormat ("d{0}.audio_0 ! queue ! decodebin ! audioconvert ! audioresample ! ca. ", i);
 				} else {
 					long samples = Math.Max (1, (long)Math.Round (chunks [i].VideoNs * (double)AUDIO_RATE / 1e9));
 					sb.AppendFormat ("audiotestsrc wave=silence num-buffers=1 samplesperbuffer={0} ! " +
