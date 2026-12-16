@@ -190,6 +190,16 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 		public IntPtr[] _gst_reserved;
 	}
 
+	/// <summary>Cabecera de GstPadProbeInfo. «id» es un gulong: 32 bits en Windows y 64 en Linux,
+	/// por lo que la posición de «data» depende de la plataforma.</summary>
+	[StructLayout (LayoutKind.Sequential)]
+	internal struct GstPadProbeInfo
+	{
+		public int type;
+		public CULong id;
+		public IntPtr data;
+	}
+
 	internal static class Native
 	{
 		public const ulong CLOCK_TIME_NONE = ulong.MaxValue;
@@ -247,11 +257,11 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 		/// <summary>BLOCK | BUFFER | BUFFER_LIST: bloquea datos, deja pasar eventos (flush).</summary>
 		public const int PROBE_BLOCK_BUFFERS = (1 << 1) | (1 << 4) | (1 << 5);
 		public const int PROBE_OK = 1;
-		[DllImport (Lib.Gst)] public static extern ulong gst_pad_add_probe (IntPtr pad, int mask, PadProbeCallback callback, IntPtr userData, IntPtr destroy);
-		[DllImport (Lib.Gst)] public static extern void gst_pad_remove_probe (IntPtr pad, ulong id);
+		[DllImport (Lib.Gst)] public static extern CULong gst_pad_add_probe (IntPtr pad, int mask, PadProbeCallback callback, IntPtr userData, IntPtr destroy);
+		[DllImport (Lib.Gst)] public static extern void gst_pad_remove_probe (IntPtr pad, CULong id);
 		[UnmanagedFunctionPointer (CallingConvention.Cdecl)]
 		public delegate void PadAddedCallback (IntPtr element, IntPtr pad, IntPtr userData);
-		[DllImport (Lib.GObject)] public static extern ulong g_signal_connect_data (IntPtr instance, [MarshalAs (UnmanagedType.LPUTF8Str)] string signal, PadAddedCallback handler, IntPtr data, IntPtr destroy, int flags);
+		[DllImport (Lib.GObject)] public static extern CULong g_signal_connect_data (IntPtr instance, [MarshalAs (UnmanagedType.LPUTF8Str)] string signal, PadAddedCallback handler, IntPtr data, IntPtr destroy, int flags);
 		[DllImport (Lib.Gst)] public static extern bool gst_bin_add (IntPtr bin, IntPtr element);
 		[DllImport (Lib.Gst)] public static extern bool gst_element_sync_state_with_parent (IntPtr element);
 		[DllImport (Lib.Gst)] public static extern int gst_pad_link (IntPtr src, IntPtr sink);

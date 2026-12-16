@@ -1,5 +1,9 @@
 # Historial de versiones — AnalizadorMatch
 
+### Exportación de vídeo en Windows
+- Corregido el cierre inesperado (`AccessViolationException`) al exportar: la sonda de GStreamer leía el búfer con el diseño de memoria de Linux (`gulong` de 64 bits; en Windows es de 32).
+- Corregida la cámara lenta/rápida: el vídeo quedaba a menos fotogramas por segundo (a 0,5× faltaba la mitad en ese tramo). Ahora la salida mantiene los 25 fps.
+
 ### Reloj: inicio de cada parte e iconos de ±5 s
 - Al empezar una parte, los primeros cambios del reloj (20:00→19:59 y, en marcadores de vídeo, 19:59→19:58: un solo trazo) a veces no se detectaban y la app iba 2 s por detrás (19:57 en la app con 19:55 en pantalla). Ahora, tras una espera larga (≥2 min), se buscan hacia atrás los cambios a 1 s exacto del primero detectado, comparándolos con el ruido de alrededor, y solo se aceptan si se llega a 20:00→19:59 (cambian también los minutos). Las reanudaciones tras paradas y los extractos a mitad de parte no cambian. Partido largo: resultados idénticos.
 - Botones de retroceder y avanzar 5 s con flecha circular y un «5».

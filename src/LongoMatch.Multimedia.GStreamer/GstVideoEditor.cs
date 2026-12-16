@@ -9,6 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using LongoMatch.Core.Common;
 using LongoMatch.Core.Handlers;
@@ -238,7 +239,7 @@ namespace LongoMatch.Multimedia.GStreamer
 			}
 		}
 
-		string VideoTail (uint width, uint height)
+		string VideoTail (uint width, uint height, double rate = 1)
 		{
 			EncodingQuality q = settings.EncodingQuality ?? EncodingQualities.Medium;
 			return string.Format (
@@ -246,7 +247,9 @@ namespace LongoMatch.Multimedia.GStreamer
 				"video/x-raw,width={0},height={1},pixel-aspect-ratio=1/1,framerate={2}/{3} ! " +
 				"textoverlay name=title valignment=top halignment=left shaded-background=true wait-text=false ! " +
 				"videoconvert ! video/x-raw,format=I420 ! {4} ! queue ! mux. ",
-				width, height, FpsN, FpsD, Encoders.Video (settings.EncodingProfile.VideoEncoder, q.VideoQuality));
+				width, height,
+				// videorate trabaja en tiempo del origen; la velocidad se aplica después.
+				FpsN * 1000L, FpsD * (long)Math.Round (rate * 1000), Encoders.Video (settings.EncodingProfile.VideoEncoder, q.VideoQuality));
 		}
 
 		string AudioEncoder ()
@@ -266,8 +269,8 @@ namespace LongoMatch.Multimedia.GStreamer
 		static readonly System.Collections.Concurrent.ConcurrentDictionary<IntPtr, long> videoEnds =
 			new System.Collections.Concurrent.ConcurrentDictionary<IntPtr, long> ();
 		static readonly Native.PadProbeCallback trackEnd = (pad, info, data) => {
-			// GstPadProbeInfo->data (offset 16) es el GstBuffer; pts en 72 y duration en 88 (ABI 1.x x64)
-			IntPtr buf = System.Runtime.InteropServices.Marshal.ReadIntPtr (info, 16);
+			// «data» es el GstBuffer; en él, pts está en 72 y duration en 88 (ABI 1.x x64)
+			IntPtr buf = System.Runtime.InteropServices.Marshal.PtrToStructure<GstPadProbeInfo> (info).data;
 			long pts = System.Runtime.InteropServices.Marshal.ReadInt64 (buf, 72);
 			long dur = System.Runtime.InteropServices.Marshal.ReadInt64 (buf, 88);
 			if (pts >= 0 && dur > 0)
@@ -322,7 +325,7 @@ namespace LongoMatch.Multimedia.GStreamer
 				// La rama «seek» (tee → fakesink) permite buscar en el decodificador:
 				// los muxers no aceptan eventos de búsqueda.
 				"in. ! video/x-raw ! tee name=t t. ! queue ! fakesink name=seek sync=false " +
-				"t. ! queue name=vq ! valve name=vv drop=true ! videoconvert ! videocrop name=crop ! " + VideoTail (width, height);
+				"t. ! queue name=vq ! valve name=vv drop=true ! videoconvert ! videocrop name=crop ! " + VideoTail (width, height, s.Rate);
 				if (!realAudio && sourceHasAudio)
 					// El audio original no se usa (velocidad != 1 o audio desactivado): se descarta.
 					desc += "in. ! audio/x-raw ! queue ! fakesink sync=false async=false ";
@@ -358,7 +361,7 @@ namespace LongoMatch.Multimedia.GStreamer
 					// Bloquea las ramas de codificación hasta haber buscado: si el muxer
 					// recibiera datos anteriores a la búsqueda, el flush lo reiniciaría y el
 					// fragmento quedaría corrupto.
-					var blocks = new List<Tuple<IntPtr, ulong>> ();
+					var blocks = new List<Tuple<IntPtr, CULong>> ();
 					foreach (string q in realAudio ? new[] { "vq", "aq" } : new[] { "vq" })
 						blocks.Add (Block (pipeline, q));
 					Native.gst_element_set_state (pipeline, GstState.Paused);
@@ -396,12 +399,12 @@ namespace LongoMatch.Multimedia.GStreamer
 		// Referencia estática: el delegado no debe ser recolectado mientras GStreamer lo use.
 		static readonly Native.PadProbeCallback blockCallback = (pad, info, data) => Native.PROBE_OK;
 
-		static Tuple<IntPtr, ulong> Block (IntPtr pipeline, string element)
+		static Tuple<IntPtr, CULong> Block (IntPtr pipeline, string element)
 		{
 			IntPtr e = Native.gst_bin_get_by_name (pipeline, element);
 			IntPtr pad = Native.gst_element_get_static_pad (e, "sink");
 			Native.gst_object_unref (e);
-			ulong id = Native.gst_pad_add_probe (pad, Native.PROBE_BLOCK_BUFFERS, blockCallback, IntPtr.Zero, IntPtr.Zero);
+			CULong id = Native.gst_pad_add_probe (pad, Native.PROBE_BLOCK_BUFFERS, blockCallback, IntPtr.Zero, IntPtr.Zero);
 			return Tuple.Create (pad, id);
 		}
 

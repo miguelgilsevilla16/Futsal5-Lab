@@ -78,6 +78,24 @@ namespace Tests.Multimedia
 		}
 
 		[Test]
+		public void ExportsClipsFromRealVideo ()
+		{
+			string source = Environment.GetEnvironmentVariable ("AM_SAMPLE_VIDEO");
+			Assume.That (source != null && File.Exists (source), "AM_SAMPLE_VIDEO not set");
+			string output = Out ("real.mp4");
+			var editor = new GstVideoEditor ();
+			editor.EncodingSettings = Settings (output);
+			editor.AddSegment (source, 1000, 3000, 1.0, "Normal", true, new Area ());   // 3 s
+			editor.AddSegment (source, 5000, 2000, 0.5, "Lenta", true, new Area ());    // 4 s
+			editor.AddSegment (source, 9000, 4000, 2.0, "Rápida", true, new Area ());   // 2 s
+			Render (editor);
+			MediaFile mf = new GstDiscoverer ().DiscoverFile (output, false);
+			Assert.AreEqual (9000, mf.Duration.MSeconds, 150);
+			Assert.AreEqual (25, mf.Fps);
+			Assert.Less (Probe.StreamDurationDifferenceMs (output), 80, "audio/video sync");
+		}
+
+		[Test]
 		public void AudioAndVideoStayInSyncOverManyClips ()
 		{
 			string output = Out ("muchos.mkv");

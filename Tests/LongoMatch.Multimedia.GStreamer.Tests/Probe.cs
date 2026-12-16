@@ -47,8 +47,7 @@ namespace Tests.Multimedia
 		static readonly System.Collections.Concurrent.ConcurrentDictionary<IntPtr, long> ends =
 			new System.Collections.Concurrent.ConcurrentDictionary<IntPtr, long> ();
 		static readonly Native.PadProbeCallback track = (pad, info, data) => {
-			// GstPadProbeInfo: type(4)+pad(4), id(8), data(8) -> buffer en offset 16
-			IntPtr buf = System.Runtime.InteropServices.Marshal.ReadIntPtr (info, 16);
+			IntPtr buf = System.Runtime.InteropServices.Marshal.PtrToStructure<GstPadProbeInfo> (info).data;
 			// GstBuffer: GstMiniObject(64), pool(8), pts(72), dts(80), duration(88)
 			long pts = System.Runtime.InteropServices.Marshal.ReadInt64 (buf, 72);
 			long dur = System.Runtime.InteropServices.Marshal.ReadInt64 (buf, 88);
