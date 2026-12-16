@@ -163,7 +163,8 @@ namespace Tests.App
 					st.SaveExcel (ms);
 					ms.Position = 0;
 					using var wb = new ClosedXML.Excel.XLWorkbook (ms);
-					Assert.That (wb.Worksheet ("Eventos").Cell (2, 9).GetString (), Does.StartWith ("Campo"));
+					Assert.That (wb.Worksheet ("Línea Temporal").Cell (2, 9).GetString (), Does.StartWith ("Campo"));
+					Assert.That (wb.Worksheet ("Mapas de Calor").Pictures.Count, Is.EqualTo (3), "tres mapas incrustados con eventos con posición");
 				}
 				st.HeatPlayer = StatisticsViewModel.ALL_PLAYERS;
 				st.HeatCategory = StatisticsViewModel.ALL_CATEGORIES;

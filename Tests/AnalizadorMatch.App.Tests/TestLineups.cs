@@ -150,7 +150,7 @@ namespace Tests.App
 					st.SaveExcel (ms);
 					ms.Position = 0;
 					using var wb = new ClosedXML.Excel.XLWorkbook (ms);
-					Assert.That (wb.Worksheets.Select (x => x.Name), Does.Contain ("Minutos local").And.Contain ("Quintetos local"));
+					Assert.That (wb.Worksheets.Select (x => x.Name), Does.Contain ("Minutos").And.Contain ("Quintetos"));
 				}
 				// Se guarda y se recupera
 				var re = new AppServices (dir).DB.GetProject (vm.Project.ID);

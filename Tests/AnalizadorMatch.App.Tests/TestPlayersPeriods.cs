@@ -81,19 +81,21 @@ namespace Tests.App
 				Assert.That (r0.FoulsCommitted, Is.EqualTo (1));
 				Assert.That (st.PlayerRows.Count, Is.EqualTo (2));
 
-				// Excel: 5 hojas base y, con quinteto del local, sus hojas de minutos y quintetos
+				// Excel: seis pestañas fijas; Equipo va dentro de «Resumen y Equipo» junto a categorías y partes
 				var ms = new MemoryStream ();
 				st.SaveExcel (ms);
 				ms.Position = 0;
 				using (var wb = new ClosedXML.Excel.XLWorkbook (ms)) {
-					Assert.That (wb.Worksheets.Select (x => x.Name), Is.EqualTo (new[] { "Resumen", "Categorías", "Partes", "Jugadores", "Equipo", "Eventos", "Minutos local", "Quintetos local" }));
-					Assert.That (wb.Worksheet ("Equipo").Cell (1, 1).GetString (), Is.EqualTo ("Concepto"));
-					Assert.That (wb.Worksheet ("Equipo").LastRowUsed ().RowNumber (), Is.EqualTo (8), "cabecera + 7 conceptos");
-					Assert.That (wb.Worksheet ("Equipo").Cell (3, 2).GetValue<int> (), Is.EqualTo (st.Rows.FirstOrDefault (r => r.Name == "Tiro a puerta")?.Count ?? 0), "tiros a puerta nuestros");
-					Assert.That (wb.Worksheet ("Eventos").LastRowUsed ().RowNumber (), Is.EqualTo (4));
-					Assert.That (wb.Worksheet ("Eventos").Cell (2, 2).GetString (), Is.EqualTo ("Tiro a puerta"));
-					Assert.That (wb.Worksheet ("Eventos").Cell (3, 6).GetString (), Is.EqualTo ("2ª parte"));
+					Assert.That (wb.Worksheets.Select (x => x.Name), Is.EqualTo (new[] { "Resumen y Equipo", "Jugadores", "Quintetos", "Minutos", "Línea Temporal", "Mapas de Calor" }));
+					var rs = wb.Worksheet ("Resumen y Equipo");
+					int hr = Enumerable.Range (1, 40).First (r => rs.Cell (r, 1).GetString () == "Concepto");
+					Assert.That (rs.Cell (hr + 3, 1).GetString (), Is.EqualTo ("Tiros a puerta"));
+					Assert.That (rs.Cell (hr + 3, 2).GetValue<int> (), Is.EqualTo (st.Rows.FirstOrDefault (r => r.Name == "Tiro a puerta")?.Count ?? 0), "tiros a puerta nuestros");
+					Assert.That (wb.Worksheet ("Línea Temporal").LastRowUsed ().RowNumber (), Is.EqualTo (4));
+					Assert.That (wb.Worksheet ("Línea Temporal").Cell (2, 2).GetString (), Is.EqualTo ("Tiro a puerta"));
+					Assert.That (wb.Worksheet ("Línea Temporal").Cell (3, 6).GetString (), Is.EqualTo ("2ª parte"));
 					Assert.That (wb.Worksheet ("Jugadores").Cell (2, 2).GetValue<int> (), Is.EqualTo (2));
+					Assert.That (wb.Worksheet ("Jugadores").Cell (4, 2).FormulaA1, Is.EqualTo ("SUM(B2:B3)"), "fila de totales con fórmula real");
 				}
 
 				// Búsqueda global: por dorsal/jugador y sin tildes; Intro va al evento

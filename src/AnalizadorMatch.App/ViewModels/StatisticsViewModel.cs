@@ -12,6 +12,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
+using AnalizadorMatch.App.Export;
 using AnalizadorMatch.Core.Store;
 
 namespace AnalizadorMatch.App.ViewModels
@@ -256,79 +257,136 @@ namespace AnalizadorMatch.App.ViewModels
 		}
 
 		/// <summary>
-		/// Libro Excel con hojas Resumen, Categorías, Partes, Jugadores, Equipo, Eventos y, con quinteto, Minutos y Quintetos.
+		/// Libro Excel con seis pestañas: Resumen y Equipo, Jugadores, Quintetos, Minutos, Línea Temporal y Mapas de Calor.
+		/// Minutos y quintetos siempre usan el minuto de partido (crono si hay, tiempo corrido si no).
 		/// </summary>
 		public void SaveExcel (System.IO.Stream output)
 		{
 			using var wb = new ClosedXML.Excel.XLWorkbook ();
-			void Sheet (string name, string[] head, IEnumerable<object[]> rows)
-			{
-				var ws = wb.Worksheets.Add (name);
-				for (int c = 0; c < head.Length; c++)
-					ws.Cell (1, c + 1).Value = head [c];
-				var hr = ws.Range (1, 1, 1, head.Length);
-				hr.Style.Font.Bold = true;
-				hr.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml ("#DDE6F3");
-				int r = 2;
-				foreach (var row in rows) {
-					for (int c = 0; c < row.Length; c++)
-						ws.Cell (r, c + 1).Value = ClosedXML.Excel.XLCellValue.FromObject (row [c]);
-					r++;
-				}
-				ws.SheetView.FreezeRows (1);
-				ws.Columns ().AdjustToContents ();
-			}
 			var desc = project.Description;
-			Sheet ("Resumen", new[] { "Dato", "Valor" }, new[] {
-				new object[] { "Partido", desc.LocalName + " – " + desc.VisitorName },
+			var items = Items ();
+			var streams = new List<System.IO.MemoryStream> ();
+
+			// 1. Resumen y Equipo: datos del partido, comparativa, categorías y partes
+			var rs = wb.Worksheets.Add ("Resumen y Equipo");
+			rs.Cell (1, 1).Value = (desc.LocalName ?? "Local") + " – " + (desc.VisitorName ?? "Visitante");
+			rs.Cell (1, 1).Style.Font.Bold = true;
+			rs.Cell (1, 1).Style.Font.FontSize = 14;
+			long videoMs = desc.FileSet?.Sum (f => f.Duration?.MSeconds ?? 0) ?? 0;
+			var meta = new[] {
+				new object[] { "Partido", (desc.LocalName ?? "") + " – " + (desc.VisitorName ?? "") },
 				new object[] { "Competición", desc.Competition ?? "" },
 				new object[] { "Fecha", desc.MatchDate.ToString ("dd/MM/yyyy") },
-				new object[] { "Eventos", Rows.Sum (x => x.Count) },
+				new object[] { "Tiempo analizado (vídeo)", TimeSpan.FromMilliseconds (videoMs).ToString (@"h\:mm\:ss") },
+				new object[] { "Eventos registrados", Rows.Sum (x => x.Count) },
 				new object[] { "Resumen de juego", Game ?? "" },
-			});
-			Sheet ("Categorías", new[] { "Categoría", "Eventos", "Porcentaje", "Tiempo total (s)", "Duración media (s)" },
-				Rows.Select (x => new object[] { x.Name, x.Count, x.Count == 0 ? 0 : Math.Round (100.0 * x.Count / Math.Max (1, Rows.Sum (y => y.Count)), 1),
-					Math.Round (x.TotalMs / 1000, 1), x.Count == 0 ? 0 : Math.Round (x.TotalMs / 1000 / x.Count, 1) }));
-			Sheet ("Partes", new[] { "Parte", "Eventos", "Goles", "Tiros", "Faltas cometidas", "Faltas recibidas" },
-				PeriodRows.Select (x => new object[] { x.Name, x.Events, x.Goals, x.Shots, x.FoulsCommitted, x.FoulsReceived }));
-			Sheet ("Jugadores", new[] { "Jugador", "Eventos", "Tiros", "A puerta", "Goles", "Pérdidas", "Recuperaciones", "Faltas cometidas", "Faltas recibidas", "Paradas" },
-				PlayerRows.Select (x => new object[] { x.Label, x.Events, x.Shots, x.OnTarget, x.Goals, x.Losses, x.Recoveries, x.FoulsCommitted, x.FoulsReceived, x.Saves }));
-			// Nuestro equipo frente al rival, con los conceptos que se registran. Las paradas y pérdidas del rival no se marcan: celda vacía.
+			};
+			var metaRange = ExcelStyle.Table (rs, 3, new[] { "Dato", "Valor" }, meta, filter: false);
+
+			// Nuestro equipo frente al rival. Las paradas y pérdidas del rival no se marcan: celda vacía.
 			int N (params string[] names) => names.Sum (n => Rows.FirstOrDefault (r => r.Name == n)?.Count ?? 0);
-			Sheet ("Equipo", new[] { "Concepto", "Nuestro equipo", "Rival" }, new object[][] {
+			int teamRow = metaRange.LastRow ().RowNumber () + 3;
+			var teamRange = ExcelStyle.Table (rs, teamRow, new[] { "Concepto", "Nuestro equipo", "Rival" }, new object[][] {
 				new object[] { "Goles", N ("Gol a favor"), N ("Gol en contra") },
 				new object[] { "Tiros", N ("Tiro", "Tiro a puerta", "Tiro bloqueado"), N ("Tiro rival", "Tiro a puerta rival") },
 				new object[] { "Tiros a puerta", N ("Tiro a puerta"), N ("Tiro a puerta rival") },
-				new object[] { "Paradas", N ("Parada", "Parada de tiro a puerta"), "" },
-				new object[] { "Pérdidas", N ("Pérdida"), "" },
-				new object[] { "Recuperaciones", N ("Recuperación"), "" },
+				new object[] { "Paradas", N ("Parada", "Parada de tiro a puerta"), null },
+				new object[] { "Pérdidas", N ("Pérdida"), null },
+				new object[] { "Recuperaciones", N ("Recuperación"), null },
 				new object[] { "Faltas (cometidas por cada equipo)", N ("Falta cometida"), N ("Falta recibida") },
-			});
-			// Minuto de partido ascendente (0–20 la 1ª parte, 20–40 la 2ª) aunque el marcador cuente hacia atrás
-			Sheet ("Eventos", new[] { "Minuto", "Categoría", "Inicio en vídeo (s)", "Fin en vídeo (s)", "Duración (s)", "Parte", "Jugadores", "Vídeo", "Zona" },
-				Items ().Select (x => {
+			}, filter: false);
+
+			int catRow = teamRange.LastRow ().RowNumber () + 3;
+			var catRange = ExcelStyle.Table (rs, catRow, new[] { "Categoría", "Eventos", "Porcentaje", "Tiempo total (s)", "Duración media (s)" },
+				Rows.Select (x => new object[] { x.Name, x.Count, x.Count == 0 ? 0 : Math.Round (100.0 * x.Count / Math.Max (1, Rows.Sum (y => y.Count)), 1),
+					Math.Round (x.TotalMs / 1000.0, 1), x.Count == 0 ? 0 : Math.Round (x.TotalMs / 1000.0 / x.Count, 1) }), filter: false);
+			if (Rows.Count > 0)
+				ExcelStyle.SumRow (rs, catRange.LastRow ().RowNumber () + 1, catRow + 1, catRange.LastRow ().RowNumber (), 5, new[] { 2, 4 });
+
+			int partRow = catRange.LastRow ().RowNumber () + 4;
+			var partRange = ExcelStyle.Table (rs, partRow, new[] { "Parte", "Eventos", "Goles", "Tiros", "Faltas cometidas", "Faltas recibidas" },
+				PeriodRows.Select (x => new object[] { x.Name, x.Events, x.Goals, x.Shots, x.FoulsCommitted, x.FoulsReceived }), filter: false);
+			if (PeriodRows.Count > 0)
+				ExcelStyle.SumRow (rs, partRange.LastRow ().RowNumber () + 1, partRow + 1, partRange.LastRow ().RowNumber (), 6, new[] { 2, 3, 4, 5, 6 });
+			ExcelStyle.Fit (rs);
+
+			// 2. Jugadores
+			var js = wb.Worksheets.Add ("Jugadores");
+			var jRange = ExcelStyle.Table (js, 1, new[] { "Jugador", "Eventos", "Tiros", "A puerta", "Goles", "Pérdidas", "Recuperaciones", "Faltas cometidas", "Faltas recibidas", "Paradas" },
+				PlayerRows.Select (x => new object[] { x.Label, x.Events, x.Shots, x.OnTarget, x.Goals, x.Losses, x.Recoveries, x.FoulsCommitted, x.FoulsReceived, x.Saves }), freeze: true);
+			if (PlayerRows.Count > 0)
+				ExcelStyle.SumRow (js, jRange.LastRow ().RowNumber () + 1, 2, jRange.LastRow ().RowNumber (), 10, new[] { 2, 3, 4, 5, 6, 7, 8, 9, 10 });
+			ExcelStyle.Fit (js);
+
+			// 3. Quintetos y 4. Minutos: local y visitante en la misma hoja, con columna «Equipo»
+			var lineups = LineupProjects ();
+			var qs = wb.Worksheets.Add ("Quintetos");
+			var qRows = new List<object[]> ();
+			var ms = wb.Worksheets.Add ("Minutos");
+			var mRows = new List<object[]> ();
+			foreach (bool visitor in new[] { false, true }) {
+				string team = visitor ? "Visitante" : "Local";
+				foreach (var x in Lineups.Fives (lineups, visitor))
+					qRows.Add (new object[] { team, x.Label, ExcelStyle.Days (x.Ms), x.Ms / 1000, x.For, x.Against, x.For - x.Against });
+				foreach (var x in Lineups.Players (lineups, visitor))
+					mRows.Add (new object[] { team, x.Label, ExcelStyle.Days (x.Ms), x.Ms / 1000, x.For, x.Against, x.For - x.Against });
+			}
+			var qFormats = new Dictionary<int, string> { { 2, ExcelStyle.Clock } };
+			var qRange = ExcelStyle.Table (qs, 1, new[] { "Equipo", "Quinteto (dorsales)", "Minutos", "Segundos juntos", "Goles a favor", "Goles en contra", "+/−" },
+				qRows.Count > 0 ? qRows : new List<object[]> { new object[] { null, "Sin quinteto registrado en el partido" } }, qFormats, freeze: true);
+			if (qRows.Count > 0)
+				ExcelStyle.Balance (qs.Range (2, 7, qRange.LastRow ().RowNumber (), 7));
+			ExcelStyle.Fit (qs);
+
+			var mFormats = new Dictionary<int, string> { { 2, ExcelStyle.Clock } };
+			var mRange = ExcelStyle.Table (ms, 1, new[] { "Equipo", "Jugador", "Minutos", "Segundos jugados", "Goles a favor en pista", "Goles en contra en pista", "+/−" },
+				mRows.Count > 0 ? mRows : new List<object[]> { new object[] { null, "Sin quinteto registrado en el partido" } }, mFormats, freeze: true);
+			if (mRows.Count > 0)
+				ExcelStyle.Balance (ms.Range (2, 7, mRange.LastRow ().RowNumber (), 7));
+			ExcelStyle.Fit (ms);
+
+			// 5. Línea Temporal: un evento por fila; el minuto de partido queda en blanco con crono sin lecturas
+			var ls = wb.Worksheets.Add ("Línea Temporal");
+			var lFormats = new Dictionary<int, string> { { 2, ExcelStyle.Clock }, { 3, ExcelStyle.Clock }, { 4, ExcelStyle.Clock } };
+			ExcelStyle.Table (ls, 1, new[] { "Minuto", "Categoría", "Inicio en vídeo", "Fin en vídeo", "Duración", "Parte", "Jugadores", "Vídeo", "Zona" },
+				items.Select (x => {
 					var e = x.E;
 					var mt = MatchTime.At (x.P, (e.EventTime ?? e.Start).MSeconds);
+					string minute = MatchTime.ClockPending (x.P) ? "" : MatchTime.Minute (x.P, e);
 					return new object[] {
-						MatchTime.Minute (x.P, e), e.EventType.Name,
-						Math.Round (e.Start.MSeconds / 1000.0, 1), Math.Round (e.Stop.MSeconds / 1000.0, 1),
-						Math.Round ((e.Stop.MSeconds - e.Start.MSeconds) / 1000.0, 1), mt == null ? "" : mt.Period + "ª parte",
+						minute, e.EventType.Name,
+						ExcelStyle.Days (e.Start.MSeconds), ExcelStyle.Days (e.Stop.MSeconds),
+						ExcelStyle.Days (Math.Max (0, e.Stop.MSeconds - e.Start.MSeconds)), mt == null ? "" : mt.Period + "ª parte",
 						string.Join (", ", (e.Players ?? new List<Player> ()).Select (pl => (pl.Number + " " + pl.Name).Trim ())),
 						System.IO.Path.GetFileName (x.P.Description?.FileSet?.FirstOrDefault ()?.FilePath ?? ""),
 						ZoneViewModel.Of (e) is AnalizadorMatch.Core.Common.Point z ? ZoneViewModel.Label (z.X, z.Y) : "" };
-				}));
-			if (HasLineups)
-				foreach (bool visitor in new [] { false, true }) {
-					string team = visitor ? "visitante" : "local";
-					var players = Lineups.Players (LineupProjects (), visitor);
-					if (players.Count == 0)
-						continue;
-					Sheet ("Minutos " + team, new[] { "Jugador", "Minutos", "Segundos jugados", "Goles a favor en pista", "Goles en contra en pista", "+/−" },
-						players.Select (x => new object[] { x.Label, x.Minutes, x.Ms / 1000, x.For, x.Against, x.For - x.Against }));
-					Sheet ("Quintetos " + team, new[] { "Quinteto (dorsales)", "Minutos", "Segundos juntos", "Goles a favor", "Goles en contra", "+/−" },
-						Lineups.Fives (LineupProjects (), visitor).Select (x => new object[] { x.Label, x.Minutes, x.Ms / 1000, x.For, x.Against, x.For - x.Against }));
-				}
+				}), lFormats, freeze: true);
+			ExcelStyle.Fit (ls);
+
+			// 6. Mapas de Calor: tres pistas en PNG (SkiaSharp), con la posición de cada evento
+			var hs = wb.Worksheets.Add ("Mapas de Calor");
+			hs.Cell (1, 1).Value = "Mapas de calor sobre la pista (40×20 m). Cada punto es un evento con posición.";
+			hs.Cell (1, 1).Style.Font.Bold = true;
+			var located = items.Select (x => (x.E, Pt: ZoneViewModel.Of (x.E))).Where (x => x.Pt != null).ToList ();
+			var maps = new (string Title, Func<TimelineEvent, bool> Pick)[] {
+				("Actividad general del equipo", e => true),
+				("Tiros y finalización", e => shotNames.Contains (e.EventType?.Name) || e.EventType?.Name == "Gol a favor"),
+				("Pérdidas y recuperaciones", e => e.EventType?.Name == "Pérdida" || e.EventType?.Name == "Recuperación"),
+			};
+			int row = 3;
+			foreach (var (title, pick) in maps) {
+				var pts = located.Where (x => pick (x.E)).Select (x => (x.Pt.X, x.Pt.Y)).ToList ();
+				hs.Cell (row, 1).Value = title + " (" + pts.Count + " eventos)";
+				hs.Cell (row, 1).Style.Font.Bold = true;
+				var stream = new System.IO.MemoryStream (AnalizadorMatch.App.Export.HeatMapRenderer.Render (pts));
+				streams.Add (stream);
+				hs.AddPicture (stream, title).MoveTo (hs.Cell (row + 1, 1)).Scale (0.6);
+				row += 22;
+			}
+
 			wb.SaveAs (output);
+			foreach (var s in streams)
+				s.Dispose ();
 		}
 
 		/// <summary>CSV con separador «;» (Excel en español lo abre directamente).</summary>
