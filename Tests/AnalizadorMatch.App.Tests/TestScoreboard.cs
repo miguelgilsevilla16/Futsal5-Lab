@@ -10,7 +10,7 @@ using System;
 using System.IO;
 using System.Linq;
 using AnalizadorMatch.App.Scoreboard;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Store;
 using NUnit.Framework;
 using SkiaSharp;
 
@@ -167,7 +167,7 @@ namespace Tests.App
 			if (path == null || !File.Exists (path) || Environment.GetEnvironmentVariable ("GSTREAMER_1_0_ROOT_MSVC_X86_64") == null && !File.Exists ("/usr/lib/x86_64-linux-gnu/libgstreamer-1.0.so.0"))
 				Assert.Ignore ("sin muestra o GStreamer");
 			using var src = new GstFrameSource (path);
-			var info = new LongoMatch.Core.Store.ScoreboardInfo { PulseX = 1120.0 / 1920, PulseY = 264.0 / 1080, PulseW = 32.0 / 1920, PulseH = 32.0 / 1080 };
+			var info = new AnalizadorMatch.Core.Store.ScoreboardInfo { PulseX = 1120.0 / 1920, PulseY = 264.0 / 1080, PulseW = 32.0 / 1920, PulseH = 32.0 / 1080 };
 			ScoreboardDetector.Log = m => TestContext.Progress.WriteLine ("   " + m);
 			var clock = ScoreboardDetector.ScanClock (() => src, false, info, 32000, 1);
 			var stops = clock.Stops;
@@ -189,7 +189,7 @@ namespace Tests.App
 			string path = d == null ? null : Path.Combine (d, "docs", "muestras", "pilaristas-inicio.mp4");
 			if (path == null || !File.Exists (path) || Environment.GetEnvironmentVariable ("GSTREAMER_1_0_ROOT_MSVC_X86_64") == null && !File.Exists ("/usr/lib/x86_64-linux-gnu/libgstreamer-1.0.so.0"))
 				Assert.Ignore ("sin muestra o GStreamer");
-			var info = new LongoMatch.Core.Store.ScoreboardInfo { X = 1091.0 / 1910, Y = 268.0 / 1080, W = 46.0 / 1910, H = 18.0 / 1080 };
+			var info = new AnalizadorMatch.Core.Store.ScoreboardInfo { X = 1091.0 / 1910, Y = 268.0 / 1080, W = 46.0 / 1910, H = 18.0 / 1080 };
 			var clock = ScoreboardDetector.ScanClockNative (() => new GstFrameSource (path), true, info, 1910, 1080, 187500, 2);
 			// En pantalla: 20:00 hasta ~89,9 s y 19:59 a los 90,0 s; parado en 19:55 desde ~94 s
 			Assert.That (clock.Ticks [0].Ms, Is.InRange (89500, 90100), "primer cambio = 20:00→19:59");
@@ -222,7 +222,7 @@ namespace Tests.App
 			string path = d == null ? null : Path.Combine (d, "docs", "muestras", "prueba-largo.mp4");
 			if (path == null || !File.Exists (path) || File.Exists ("/usr/lib/x86_64-linux-gnu/libgstreamer-1.0.so.0") == false && Environment.GetEnvironmentVariable ("GSTREAMER_1_0_ROOT_MSVC_X86_64") == null)
 				Assert.Ignore ("sin muestra o GStreamer");
-			var info = new LongoMatch.Core.Store.ScoreboardInfo { Manual = true, X = 0.129, Y = 0.399, W = 0.028, H = 0.022, PulseX = 0.129 + 0.028 * 0.7, PulseY = 0.399, PulseW = 0.028 * 0.3, PulseH = 0.022 };
+			var info = new AnalizadorMatch.Core.Store.ScoreboardInfo { Manual = true, X = 0.129, Y = 0.399, W = 0.028, H = 0.022, PulseX = 0.129 + 0.028 * 0.7, PulseY = 0.399, PulseW = 0.028 * 0.3, PulseH = 0.022 };
 			var clock = ScoreboardDetector.ScanClock (() => new GstFrameSource (path), true, info, 139000, 4);
 			Assert.That (clock.StartMs, Is.InRange (98000, 106000));
 		}

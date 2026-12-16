@@ -12,7 +12,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Store;
 
 namespace AnalizadorMatch.App.ViewModels
 {
@@ -304,7 +304,7 @@ namespace AnalizadorMatch.App.ViewModels
 						Math.Round ((e.Stop.MSeconds - e.Start.MSeconds) / 1000.0, 1), mt == null ? "" : mt.Period + "ª parte",
 						string.Join (", ", (e.Players ?? new List<Player> ()).Select (pl => (pl.Number + " " + pl.Name).Trim ())),
 						System.IO.Path.GetFileName (x.P.Description?.FileSet?.FirstOrDefault ()?.FilePath ?? ""),
-						ZoneViewModel.Of (e) is LongoMatch.Core.Common.Point z ? ZoneViewModel.Label (z.X, z.Y) : "" };
+						ZoneViewModel.Of (e) is AnalizadorMatch.Core.Common.Point z ? ZoneViewModel.Label (z.X, z.Y) : "" };
 				}));
 			if (HasLineups)
 				foreach (bool visitor in new [] { false, true }) {

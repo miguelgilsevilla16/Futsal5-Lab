@@ -9,7 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Store;
 
 namespace AnalizadorMatch.App.ViewModels
 {

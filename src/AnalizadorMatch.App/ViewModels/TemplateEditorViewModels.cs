@@ -14,11 +14,11 @@ using AnalizadorMatch.App.Templates;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LongoMatch.Core.Common;
-using LongoMatch.Core.Interfaces;
-using LongoMatch.Core.Store;
-using LongoMatch.Core.Store.Templates;
-using LColor = LongoMatch.Core.Common.Color;
+using AnalizadorMatch.Core.Common;
+using AnalizadorMatch.Core.Interfaces;
+using AnalizadorMatch.Core.Store;
+using AnalizadorMatch.Core.Store.Templates;
+using LColor = AnalizadorMatch.Core.Common.Color;
 
 namespace AnalizadorMatch.App.ViewModels
 {
@@ -302,8 +302,8 @@ namespace AnalizadorMatch.App.ViewModels
 		[ObservableProperty] string name;
 		[ObservableProperty] string lastName;
 		[ObservableProperty] string position;
-		/// <summary>Foto del jugador (LongoMatch.Core.Common.Image) y su vista previa.</summary>
-		public LongoMatch.Core.Common.Image PhotoImage { get; set; }
+		/// <summary>Foto del jugador (AnalizadorMatch.Core.Common.Image) y su vista previa.</summary>
+		public AnalizadorMatch.Core.Common.Image PhotoImage { get; set; }
 		[ObservableProperty] Avalonia.Media.Imaging.Bitmap photo;
 	}
 
@@ -313,7 +313,7 @@ namespace AnalizadorMatch.App.ViewModels
 		/// <summary>Lado máximo de fotos y escudos guardados: suficiente para la interfaz y no infla los proyectos.</summary>
 		public const int MAX_SIDE = 256;
 
-		public static Avalonia.Media.Imaging.Bitmap ToBitmap (LongoMatch.Core.Common.Image img)
+		public static Avalonia.Media.Imaging.Bitmap ToBitmap (AnalizadorMatch.Core.Common.Image img)
 		{
 			var png = img?.Serialize ();
 			if (png == null)
@@ -323,11 +323,11 @@ namespace AnalizadorMatch.App.ViewModels
 		}
 
 		/// <summary>Carga una imagen del disco reducida a MAX_SIDE; null y mensaje si no se puede leer.</summary>
-		public static LongoMatch.Core.Common.Image Load (string path, out string error)
+		public static AnalizadorMatch.Core.Common.Image Load (string path, out string error)
 		{
 			error = null;
 			try {
-				var img = LongoMatch.Core.Common.Image.LoadFromFile (path);
+				var img = AnalizadorMatch.Core.Common.Image.LoadFromFile (path);
 				if (img.Width > MAX_SIDE || img.Height > MAX_SIDE)
 					img.ScaleInplace (MAX_SIDE, MAX_SIDE);
 				return img;
@@ -354,7 +354,7 @@ namespace AnalizadorMatch.App.ViewModels
 
 		[ObservableProperty] string teamName;
 		[ObservableProperty] Avalonia.Media.Imaging.Bitmap shield;
-		LongoMatch.Core.Common.Image shieldImage;
+		AnalizadorMatch.Core.Common.Image shieldImage;
 
 		protected override void LoadTemplate (string name)
 		{

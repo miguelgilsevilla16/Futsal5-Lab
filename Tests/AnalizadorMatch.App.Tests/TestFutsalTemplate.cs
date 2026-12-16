@@ -12,8 +12,8 @@ using System.Linq;
 using AnalizadorMatch.App;
 using AnalizadorMatch.App.Templates;
 using AnalizadorMatch.App.ViewModels;
-using LongoMatch.Core.Common;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Common;
+using AnalizadorMatch.Core.Store;
 using NUnit.Framework;
 
 namespace Tests.App
@@ -42,7 +42,7 @@ namespace Tests.App
 			var ms = new MemoryStream ();
 			Serializer.Save (d, ms);
 			ms.Position = 0;
-			var back = Serializer.Load<LongoMatch.Core.Store.Templates.Dashboard> (ms);
+			var back = Serializer.Load<AnalizadorMatch.Core.Store.Templates.Dashboard> (ms);
 			Assert.That (back.List.OfType<AnalysisEventButton> ().Select (b => b.Name + b.Start.MSeconds + b.EventType.Color.ToRGBString (false)),
 				Is.EqualTo (buttons.Select (b => b.Name + b.Start.MSeconds + b.EventType.Color.ToRGBString (false))));
 		}

@@ -19,7 +19,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkiaSharp;
 using AnalizadorMatch.App.Scoreboard;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Store;
 
 namespace AnalizadorMatch.App.ViewModels
 {
@@ -292,7 +292,7 @@ namespace AnalizadorMatch.App.ViewModels
 		{
 			var timer = project.Timers.FirstOrDefault (t => t.Name == MatchClockViewModel.STOPS);
 			if (timer == null && stops.Count > 0)
-				project.Timers.Add (timer = new LongoMatch.Core.Store.Timer { Name = MatchClockViewModel.STOPS });
+				project.Timers.Add (timer = new AnalizadorMatch.Core.Store.Timer { Name = MatchClockViewModel.STOPS });
 			if (timer != null) {
 				timer.Nodes.RemoveAll (n => n.Name == AUTO);
 				foreach (var s in stops)

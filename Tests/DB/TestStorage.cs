@@ -1,4 +1,4 @@
-﻿//
+//
 //  Copyright (C) 2015 Andoni Morales Alastruey
 //
 //  This program is free software; you can redistribute it and/or modify
@@ -19,10 +19,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Couchbase.Lite;
-using LongoMatch.Core.Common;
-using LongoMatch.Core.Interfaces;
-using LongoMatch.Core.Store;
-using LongoMatch.Core.Store.Templates;
+using AnalizadorMatch.Core.Common;
+using AnalizadorMatch.Core.Interfaces;
+using AnalizadorMatch.Core.Store;
+using AnalizadorMatch.Core.Store.Templates;
 using LongoMatch.DB;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;

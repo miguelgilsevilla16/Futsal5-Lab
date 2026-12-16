@@ -13,7 +13,7 @@ using Avalonia.Headless.NUnit;
 using AnalizadorMatch.App;
 using System.Linq;
 using AnalizadorMatch.App.ViewModels;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Store;
 using NUnit.Framework;
 
 namespace Tests.App
@@ -100,7 +100,7 @@ namespace Tests.App
 				void Goal (Project p, string period, int start, int at)
 				{
 					Mark (p, period, start);
-					var type = p.Dashboard.List.OfType<LongoMatch.Core.Store.AnalysisEventButton> ().First (b => b.EventType.Name == "Gol a favor").EventType;
+					var type = p.Dashboard.List.OfType<AnalizadorMatch.Core.Store.AnalysisEventButton> ().First (b => b.EventType.Name == "Gol a favor").EventType;
 					p.AddEvent (type, new Time (at - 5000), new Time (at + 5000), new Time (at), null, null, null, true);
 				}
 				Goal (first, "1", 10000, 10000 + 5 * 60000);
@@ -137,8 +137,8 @@ namespace Tests.App
 		{
 			var p = Make ();
 			using var bmp = new SkiaSharp.SKBitmap (64, 64);
-			p.LocalTeamTemplate = new LongoMatch.Core.Store.Templates.Team { TeamName = "A", Shield = new LongoMatch.Core.Common.Image (bmp.Copy ()) };
-			p.VisitorTeamTemplate = new LongoMatch.Core.Store.Templates.Team { TeamName = "B", Shield = null };
+			p.LocalTeamTemplate = new AnalizadorMatch.Core.Store.Templates.Team { TeamName = "A", Shield = new AnalizadorMatch.Core.Common.Image (bmp.Copy ()) };
+			p.VisitorTeamTemplate = new AnalizadorMatch.Core.Store.Templates.Team { TeamName = "B", Shield = null };
 			p.Timeline = new List<TimelineEvent> ();
 			var c = new MatchClockViewModel (p, () => 0, () => { });
 			Assert.That (c.LocalShield, Is.Not.Null);

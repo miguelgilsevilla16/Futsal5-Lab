@@ -10,8 +10,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LongoMatch.Core.Common;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Common;
+using AnalizadorMatch.Core.Store;
 
 namespace AnalizadorMatch.App.Storage
 {

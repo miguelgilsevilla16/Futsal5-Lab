@@ -25,8 +25,8 @@ namespace AnalizadorMatch.App
 		{
 			if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 				desktop.MainWindow = new MainWindow { DataContext = new MainWindowViewModel (
-					new ProjectsViewModel (new AppServices (), path => new LongoMatch.Multimedia.GStreamer.GstDiscoverer ().DiscoverFile (path)),
-					new PlayerViewModel (() => new LongoMatch.Multimedia.GStreamer.GstPlayer ())) { FrameSourceFactory = path => new AnalizadorMatch.App.Scoreboard.GstFrameSource (path) } };
+					new ProjectsViewModel (new AppServices (), path => new AnalizadorMatch.Multimedia.GStreamer.GstDiscoverer ().DiscoverFile (path)),
+					new PlayerViewModel (() => new AnalizadorMatch.Multimedia.GStreamer.GstPlayer ())) { FrameSourceFactory = path => new AnalizadorMatch.App.Scoreboard.GstFrameSource (path) } };
 			base.OnFrameworkInitializationCompleted ();
 		}
 	}

@@ -10,8 +10,8 @@ using System;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LongoMatch.Core.Interfaces.Multimedia;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Interfaces.Multimedia;
+using AnalizadorMatch.Core.Store;
 
 namespace AnalizadorMatch.App.ViewModels
 {

@@ -11,8 +11,8 @@ using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LongoMatch.Core.Store;
-using LongoMatch.Core.Store.Templates;
+using AnalizadorMatch.Core.Store;
+using AnalizadorMatch.Core.Store.Templates;
 
 namespace AnalizadorMatch.App.ViewModels
 {
@@ -307,7 +307,7 @@ namespace AnalizadorMatch.App.ViewModels
 			if (before.HasValue && before.Value != right)
 				foreach (var e in project.Timeline.Where (e => !(e is StatEvent) && Of (e) != null && PeriodOf (e) == period)) {
 					var p = Of (e);
-					e.FieldPosition.Points [0] = new LongoMatch.Core.Common.Point (1 - p.X, 1 - p.Y);
+					e.FieldPosition.Points [0] = new AnalizadorMatch.Core.Common.Point (1 - p.X, 1 - p.Y);
 				}
 			changed ();
 			Refresh ();
@@ -330,7 +330,7 @@ namespace AnalizadorMatch.App.ViewModels
 		static string Hex (EventType t) => t?.Color == null ? null : "#" + t.Color.ToRGBString (false).TrimStart ('#');
 
 		/// <summary>Punto guardado del evento (normalizado: X = 1 portería rival), o null.</summary>
-		public static LongoMatch.Core.Common.Point Of (TimelineEvent e) => e?.FieldPosition?.Points?.FirstOrDefault ();
+		public static AnalizadorMatch.Core.Common.Point Of (TimelineEvent e) => e?.FieldPosition?.Points?.FirstOrDefault ();
 
 		/// <summary>Zona legible: tercio del campo (propio, medio, rival) y banda (izquierda, centro, derecha según el ataque).</summary>
 		public static string Label (double x, double y)
@@ -373,8 +373,8 @@ namespace AnalizadorMatch.App.ViewModels
 			var right = AttacksRightIn (project, PeriodOf (ev));
 			if (ev == null || right == null)
 				return;   // primero hay que decir hacia dónde ataca
-			ev.FieldPosition = new LongoMatch.Core.Common.Coordinates ();
-			ev.FieldPosition.Points.Add (right.Value ? new LongoMatch.Core.Common.Point (at.X, at.Y) : new LongoMatch.Core.Common.Point (1 - at.X, 1 - at.Y));
+			ev.FieldPosition = new AnalizadorMatch.Core.Common.Coordinates ();
+			ev.FieldPosition.Points.Add (right.Value ? new AnalizadorMatch.Core.Common.Point (at.X, at.Y) : new AnalizadorMatch.Core.Common.Point (1 - at.X, 1 - at.Y));
 			changed ();
 			Refresh ();
 			Asking = false;

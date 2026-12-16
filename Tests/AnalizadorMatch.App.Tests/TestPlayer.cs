@@ -9,10 +9,10 @@
 using System;
 using AnalizadorMatch.App.ViewModels;
 using Avalonia.Headless.NUnit;
-using LongoMatch.Core.Common;
-using LongoMatch.Core.Handlers;
-using LongoMatch.Core.Interfaces.Multimedia;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Common;
+using AnalizadorMatch.Core.Handlers;
+using AnalizadorMatch.Core.Interfaces.Multimedia;
+using AnalizadorMatch.Core.Store;
 using NUnit.Framework;
 
 namespace Tests.App

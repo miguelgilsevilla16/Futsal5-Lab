@@ -11,8 +11,8 @@ using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LongoMatch.Core.Common;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Common;
+using AnalizadorMatch.Core.Store;
 
 namespace AnalizadorMatch.App.ViewModels
 {
@@ -73,7 +73,7 @@ namespace AnalizadorMatch.App.ViewModels
 		public TimelineEvent LastAdded { get; private set; }
 
 		/// <summary>Se lanza tras crear un evento (la línea temporal se actualiza).</summary>
-		public event System.Action<LongoMatch.Core.Store.EventType, double> EventAdded;
+		public event System.Action<AnalizadorMatch.Core.Store.EventType, double> EventAdded;
 
 		/// <summary>Crea un evento en la posición actual: [pos - antes, pos + después].</summary>
 		[RelayCommand]

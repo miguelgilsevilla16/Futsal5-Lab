@@ -12,8 +12,8 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LongoMatch.Core.Store;
-using LongoMatch.Core.Store.Templates;
+using AnalizadorMatch.Core.Store;
+using AnalizadorMatch.Core.Store.Templates;
 
 namespace AnalizadorMatch.App.ViewModels
 {

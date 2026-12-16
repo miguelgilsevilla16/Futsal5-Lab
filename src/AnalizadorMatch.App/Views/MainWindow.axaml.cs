@@ -114,10 +114,10 @@ namespace AnalizadorMatch.App.Views
 				key = (uint)('0' + (e.Key - Avalonia.Input.Key.D0));
 			else
 				return; // shortcut: solo letras y números; ampliar con la tabla de Keyboard si hace falta
-			int mod = e.KeyModifiers.HasFlag (Avalonia.Input.KeyModifiers.Shift) ? (int)LongoMatch.Core.Common.Keyboard.KeyvalFromName ("Shift_L") :
-				e.KeyModifiers.HasFlag (Avalonia.Input.KeyModifiers.Control) ? (int)LongoMatch.Core.Common.Keyboard.KeyvalFromName ("Control_L") :
-				e.KeyModifiers.HasFlag (Avalonia.Input.KeyModifiers.Alt) ? (int)LongoMatch.Core.Common.Keyboard.KeyvalFromName ("Alt_L") : -1;
-			if (vm.Tagging.TryTagByKey (new LongoMatch.Core.Store.HotKey { Key = (int)key, Modifier = mod }))
+			int mod = e.KeyModifiers.HasFlag (Avalonia.Input.KeyModifiers.Shift) ? (int)AnalizadorMatch.Core.Common.Keyboard.KeyvalFromName ("Shift_L") :
+				e.KeyModifiers.HasFlag (Avalonia.Input.KeyModifiers.Control) ? (int)AnalizadorMatch.Core.Common.Keyboard.KeyvalFromName ("Control_L") :
+				e.KeyModifiers.HasFlag (Avalonia.Input.KeyModifiers.Alt) ? (int)AnalizadorMatch.Core.Common.Keyboard.KeyvalFromName ("Alt_L") : -1;
+			if (vm.Tagging.TryTagByKey (new AnalizadorMatch.Core.Store.HotKey { Key = (int)key, Modifier = mod }))
 				e.Handled = true;
 		}
 

@@ -33,7 +33,7 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.1" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../LongoMatch.Core/LongoMatch.Core.csproj" />
-    <ProjectReference Include="../LongoMatch.Multimedia.GStreamer/LongoMatch.Multimedia.GStreamer.csproj" />
+    <ProjectReference Include="../AnalizadorMatch.Core/AnalizadorMatch.Core.csproj" />
+    <ProjectReference Include="../AnalizadorMatch.Multimedia.GStreamer/AnalizadorMatch.Multimedia.GStreamer.csproj" />
   </ItemGroup>
 </Project>

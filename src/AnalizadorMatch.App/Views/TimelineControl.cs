@@ -15,7 +15,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 using AnalizadorMatch.App.ViewModels;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Store;
 
 namespace AnalizadorMatch.App.Views
 {
@@ -224,8 +224,8 @@ namespace AnalizadorMatch.App.Views
 				t = Math.Min (duration, Math.Max (start + MIN_MS, stop + delta));
 				break;
 			}
-			e.Start = new LongoMatch.Core.Store.Time ((int)s);
-			e.Stop = new LongoMatch.Core.Store.Time ((int)t);
+			e.Start = new AnalizadorMatch.Core.Store.Time ((int)s);
+			e.Stop = new AnalizadorMatch.Core.Store.Time ((int)t);
 		}
 
 		protected override void OnPointerReleased (PointerReleasedEventArgs e)

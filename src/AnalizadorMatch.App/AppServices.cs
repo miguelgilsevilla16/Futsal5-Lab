@@ -8,10 +8,10 @@
 //
 using System;
 using System.IO;
-using LongoMatch;
-using LongoMatch.Core.Common;
-using LongoMatch.Core.Interfaces;
-using LongoMatch.Core.Store.Templates;
+using AnalizadorMatch;
+using AnalizadorMatch.Core.Common;
+using AnalizadorMatch.Core.Interfaces;
+using AnalizadorMatch.Core.Store.Templates;
 using AnalizadorMatch.App.Storage;
 
 namespace AnalizadorMatch.App

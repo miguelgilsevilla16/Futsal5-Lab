@@ -8,9 +8,9 @@
 //
 using System.Linq;
 using AnalizadorMatch.App.ViewModels;
-using LongoMatch.Core.Common;
-using LongoMatch.Core.Store;
-using LongoMatch.Core.Store.Templates;
+using AnalizadorMatch.Core.Common;
+using AnalizadorMatch.Core.Store;
+using AnalizadorMatch.Core.Store.Templates;
 using NUnit.Framework;
 
 namespace Tests.App

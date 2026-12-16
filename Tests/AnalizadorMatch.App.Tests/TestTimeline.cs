@@ -17,7 +17,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Store;
 using NUnit.Framework;
 
 namespace Tests.App

@@ -9,7 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Store;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using AnalizadorMatch.App.ViewModels;
@@ -98,7 +98,7 @@ namespace AnalizadorMatch.App.ViewModels
 
 		public PlayerViewModel Player { get; }
 
-		[ObservableProperty] LongoMatch.Core.Store.Project project;
+		[ObservableProperty] AnalizadorMatch.Core.Store.Project project;
 
 		[ObservableProperty] TaggingViewModel tagging;
 
@@ -116,10 +116,10 @@ namespace AnalizadorMatch.App.ViewModels
 				Statistics?.Refresh ();
 		}
 
-		void OnProjectOpened (LongoMatch.Core.Store.Project p)
+		void OnProjectOpened (AnalizadorMatch.Core.Store.Project p)
 		{
 			Project = p;
-			Tagging = new TaggingViewModel (p, () => new LongoMatch.Core.Store.Time ((int)(Player?.Position ?? 0)), Projects.Save);
+			Tagging = new TaggingViewModel (p, () => new AnalizadorMatch.Core.Store.Time ((int)(Player?.Position ?? 0)), Projects.Save);
 			Timeline = new TimelineViewModel (p, Tagging.Buttons, Projects.Save);
 			Timeline.Zoom = Prefs.DefaultZoom;
 			Tagging.EventAdded += (t, ms) => {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Store;
 using AnalizadorMatch.App.ViewModels;
 using AnalizadorMatch.App.Scoreboard;
 namespace Tests.App;

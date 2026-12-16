@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AnalizadorMatch.App.ViewModels"
-             xmlns:store="using:LongoMatch.Core.Store"
+             xmlns:store="using:AnalizadorMatch.Core.Store"
              xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
              x:Class="AnalizadorMatch.App.Views.ProjectsView"
              x:DataType="vm:ProjectsViewModel">

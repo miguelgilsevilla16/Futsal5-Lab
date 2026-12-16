@@ -10,7 +10,7 @@ using System;
 using System.IO;
 using AnalizadorMatch.App;
 using AnalizadorMatch.App.ViewModels;
-using LongoMatch.Core.Store;
+using AnalizadorMatch.Core.Store;
 using NUnit.Framework;
 
 namespace Tests.App

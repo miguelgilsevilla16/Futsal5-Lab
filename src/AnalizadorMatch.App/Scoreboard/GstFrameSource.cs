@@ -9,9 +9,9 @@
 using System;
 using System.Collections.Generic;
 using SkiaSharp;
-using LongoMatch.Core.Common;
-using LongoMatch.Core.Store;
-using LongoMatch.Multimedia.GStreamer;
+using AnalizadorMatch.Core.Common;
+using AnalizadorMatch.Core.Store;
+using AnalizadorMatch.Multimedia.GStreamer;
 
 namespace AnalizadorMatch.App.Scoreboard
 {
