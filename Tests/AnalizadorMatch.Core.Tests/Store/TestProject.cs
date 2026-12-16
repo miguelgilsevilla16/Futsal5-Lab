@@ -123,18 +123,6 @@ namespace Tests.Core.Store
 			Assert.AreEqual (1, gr.Count ());
 		}
 
-		[Test ()]
-		[Ignore ("Not implemented")]
-		public void Clear ()
-		{
-		}
-
-		[Test ()]
-		[Ignore ("Not implemented")]
-		public void UpdateScore ()
-		{
-		}
-
 
 		[Test ()]
 		public void TestAddEvent ()
@@ -173,25 +161,7 @@ namespace Tests.Core.Store
 			Assert.AreEqual (p.Timeline [0], p3);
 		}
 
-		[Test ()] 
-		[Ignore ("Not implemented")]
-		public void TestCleanupTimers ()
-		{
-		}
-
-		[Test ()] 
-		[Ignore ("Not implemented")]
-		public void TestUpdateEventTypesAndTimers ()
-		{
-		}
-
-		[Test ()] 
-		[Ignore ("Not implemented")]
-		public void TestCurrentLineup ()
-		{
-		}
-
-		[Test ()] 
+		[Test ()]
 		public void TestEventsByType ()
 		{
 			Project p = CreateProject ();
@@ -200,18 +170,6 @@ namespace Tests.Core.Store
 			Assert.AreEqual (3, p.EventsByType (p.EventTypes [2]).Count);
 			Assert.AreEqual (0, p.EventsByType (p.EventTypes [3]).Count);
 			Assert.AreEqual (1, p.EventsByType (p.EventTypes [6]).Count);
-		}
-
-		[Test ()] 
-		[Ignore ("Not implemented")]
-		public void TestGetScore ()
-		{
-		}
-
-		[Test ()] 
-		[Ignore ("Not implemented")]
-		public void TestEventTaggedTeam ()
-		{
 		}
 
 		[Test ()]
@@ -229,7 +187,6 @@ namespace Tests.Core.Store
 		}
 
 		[Test ()] 
-		[Ignore ("Not implemented")]
 		public void TestEquals ()
 		{
 			Project p1 = CreateProject ();
@@ -238,18 +195,6 @@ namespace Tests.Core.Store
 			
 			Assert.IsTrue (p1.Equals (p2));
 			Assert.IsFalse (p1.Equals (p3));
-		}
-
-		[Test ()] 
-		[Ignore ("Not implemented")]
-		public void TestExport ()
-		{
-		}
-
-		[Test ()] 
-		[Ignore ("Not implemented")]
-		public void TestImport ()
-		{
 		}
 
 		[Test ()]

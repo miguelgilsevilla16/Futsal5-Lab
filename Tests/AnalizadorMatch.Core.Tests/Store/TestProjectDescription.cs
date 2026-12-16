@@ -87,17 +87,6 @@ namespace Tests.Core.Store
 			Assert.AreEqual (Guid.Parse ("49bb0f28-506b-452a-8158-f3007d3b4910"), newobj.ProjectID);
 		}
 
-		[Test ()]
-		[Ignore ("Not implemented")]
-		public void TestSort ()
-		{
-		}
-
-		[Test ()]
-		[Ignore ("Not implemented")]
-		public void TestSearch ()
-		{
-		}
 	}
 }
 
