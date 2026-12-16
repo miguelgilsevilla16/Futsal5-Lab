@@ -133,6 +133,10 @@ namespace Tests.App
 				w.Show ();
 				projects.VideoPath = "/videos/partido.mp4";
 				projects.CreateCommand.Execute (null);
+				// Quinteto inicial 1-5 en pista desde el saque (los jugadores se asignan solo entre los que están en pista)
+				foreach (var x in vm.Project.LocalTeamTemplate.List.Take (5))
+					Lineups.Toggle (vm.Project, false, x, 0);
+
 				var rnd = new Random (3);
 				vm.Zone.SetSideCommand.Execute ("R");
 				foreach (var (name, n, x0) in new [] { ("Tiro a puerta", 8, 0.7), ("Pérdida", 6, 0.2), ("Recuperación", 5, 0.45) }) {

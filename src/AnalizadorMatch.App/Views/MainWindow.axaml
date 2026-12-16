@@ -336,13 +336,34 @@
             <TextBlock VerticalAlignment="Center" Text="{Binding Zone.SideQuestion}"
                        Foreground="{Binding Zone.NeedsSide, Converter={x:Static vm:Converters.CautionBrush}}"/>
           </DockPanel>
-          <Panel>
-            <v:PitchControl Name="ZoneAskPitch" Width="800" Height="410" Points="{Binding Zone.Marks}" Attack="{Binding Zone.Attack}"
-                            PickCommand="{Binding Zone.PickCommand}" Cursor="Hand" IsEnabled="{Binding !Zone.NeedsSide}"/>
-            <Border IsVisible="{Binding Zone.NeedsSide}" Background="#99000000" CornerRadius="3" Padding="16,10" HorizontalAlignment="Center" VerticalAlignment="Center">
-              <TextBlock FontSize="15" Text="Indique primero hacia dónde ataca (arriba a la derecha). En la otra parte se invierte solo."/>
-            </Border>
-          </Panel>
+          <DockPanel>
+            <!-- Jugadores del evento: mismo ViewModel que el panel lateral, para elegirlos sin cerrar esta ventana -->
+            <StackPanel DockPanel.Dock="Right" Width="170" Margin="12,0,0,0" Spacing="6">
+              <TextBlock Classes="secondary" FontSize="11" Text="Jugadores del evento"/>
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <RadioButton Classes="tab" GroupName="zoneTeam" Content="{Binding Players.LocalName}" IsChecked="{Binding !Players.Visitor}"/>
+                <RadioButton Classes="tab" GroupName="zoneTeam" Content="{Binding Players.VisitorName}" IsChecked="{Binding Players.Visitor}"/>
+              </StackPanel>
+              <ScrollViewer MaxHeight="360">
+                <ItemsControl ItemsSource="{Binding Players.Chips}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlayerChip">
+                      <ToggleButton Margin="0,0,3,3" MinWidth="36" Padding="4,2" Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=OneWay}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Players.ToggleCommand}" CommandParameter="{Binding}"/>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+            <Panel>
+              <v:PitchControl Name="ZoneAskPitch" Width="800" Height="410" Points="{Binding Zone.Marks}" Attack="{Binding Zone.Attack}"
+                              PickCommand="{Binding Zone.PickCommand}" Cursor="Hand" IsEnabled="{Binding !Zone.NeedsSide}"/>
+              <Border IsVisible="{Binding Zone.NeedsSide}" Background="#99000000" CornerRadius="3" Padding="16,10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock FontSize="15" Text="Indique primero hacia dónde ataca (arriba a la derecha). En la otra parte se invierte solo."/>
+              </Border>
+            </Panel>
+          </DockPanel>
           <TextBlock Classes="secondary" Text="Haga clic donde ha ocurrido la acción, tal como se ve en el vídeo."/>
           <DockPanel>
             <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Prefs.AskZone}" Content="Preguntar al etiquetar"/>

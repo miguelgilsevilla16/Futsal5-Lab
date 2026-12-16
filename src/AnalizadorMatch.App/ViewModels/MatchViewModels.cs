@@ -101,10 +101,16 @@ namespace AnalizadorMatch.App.ViewModels
 			}
 			CourtWarning = false;
 			var ev = target ();
-			Chips = (team?.List ?? new List<Player> ()).OrderBy (p => p.Number)
+			// Solo los que estaban en pista en el momento del evento (más los ya asignados, para poder quitarlos)
+			var onCourt = ev == null ? new List<Player> () : Lineups.OnCourt (project, Visitor, (ev.EventTime ?? ev.Start).MSeconds);
+			if (ev != null && ev.Players != null)
+				onCourt = onCourt.Concat (ev.Players.Where (x => team?.List.Any (t => t.ID == x.ID) == true && !onCourt.Any (c => c.ID == x.ID))).ToList ();
+			Chips = onCourt.OrderBy (p => p.Number)
 				.Select (p => new PlayerChip { Player = p, IsOn = ev != null && Has (ev, p) }).ToList ();
 			TargetText = ev == null ? "Etiquete o seleccione un evento para asignar jugadores." :
-				"Asignar a: " + ev.EventType.Name + " · " + StatRow.Fmt (ev.Start.MSeconds);
+				onCourt.Count == 0 ? "No hay quinteto en pista en " + StatRow.Fmt ((ev.EventTime ?? ev.Start).MSeconds) +
+					". Marque antes los jugadores en el modo «En pista»." :
+				"Asignar a: " + ev.EventType.Name + " · " + StatRow.Fmt (ev.Start.MSeconds) + " · en pista";
 		}
 
 		[RelayCommand]

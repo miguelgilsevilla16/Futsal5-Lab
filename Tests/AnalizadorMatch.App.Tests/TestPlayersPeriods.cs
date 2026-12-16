@@ -38,6 +38,10 @@ namespace Tests.App
 				projects.VideoPath = "/videos/partido.mp4";
 				projects.CreateCommand.Execute (null);
 
+				// Quinteto inicial 1-5 en pista desde el saque (los jugadores se asignan solo entre los que están en pista)
+				foreach (var x in vm.Project.LocalTeamTemplate.List.Take (5))
+					Lineups.Toggle (vm.Project, false, x, 0);
+
 				// Partes: 0–20 min y 21–40 min
 				var p1 = vm.Periods.Items [0];
 				var p2 = vm.Periods.Items [1];
@@ -77,12 +81,12 @@ namespace Tests.App
 				Assert.That (r0.FoulsCommitted, Is.EqualTo (1));
 				Assert.That (st.PlayerRows.Count, Is.EqualTo (2));
 
-				// Excel: 5 hojas con los datos
+				// Excel: 5 hojas base y, con quinteto del local, sus hojas de minutos y quintetos
 				var ms = new MemoryStream ();
 				st.SaveExcel (ms);
 				ms.Position = 0;
 				using (var wb = new ClosedXML.Excel.XLWorkbook (ms)) {
-					Assert.That (wb.Worksheets.Select (x => x.Name), Is.EqualTo (new[] { "Resumen", "Categorías", "Partes", "Jugadores", "Eventos" }));
+					Assert.That (wb.Worksheets.Select (x => x.Name), Is.EqualTo (new[] { "Resumen", "Categorías", "Partes", "Jugadores", "Eventos", "Minutos local", "Quintetos local" }));
 					Assert.That (wb.Worksheet ("Eventos").LastRowUsed ().RowNumber (), Is.EqualTo (4));
 					Assert.That (wb.Worksheet ("Eventos").Cell (2, 2).GetString (), Is.EqualTo ("Tiro a puerta"));
 					Assert.That (wb.Worksheet ("Eventos").Cell (3, 6).GetString (), Is.EqualTo ("2ª parte"));
