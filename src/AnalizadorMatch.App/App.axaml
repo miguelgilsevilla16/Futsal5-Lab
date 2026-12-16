@@ -1,0 +1,14 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AnalizadorMatch.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact"/>
+    <StyleInclude Source="avares://AnalizadorMatch/Theme/Graphite.axaml"/>
+    <!-- Los botones no se quedan con el foco: si no, la barra espaciadora (reproducir/pausa) vuelve a pulsar el último botón usado, p. ej. un evento -->
+    <Style Selector="Button"><Setter Property="Focusable" Value="False"/></Style>
+    <Style Selector="RepeatButton"><Setter Property="Focusable" Value="False"/></Style>
+    <Style Selector="CheckBox"><Setter Property="Focusable" Value="False"/></Style>
+    <Style Selector="ToggleButton"><Setter Property="Focusable" Value="False"/></Style>
+  </Application.Styles>
+</Application>

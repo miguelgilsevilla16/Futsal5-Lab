@@ -167,3 +167,27 @@ namespace Tests.Multimedia
 		}
 	}
 }
+
+namespace Tests.Multimedia
+{
+	[TestFixture]
+	public class TestInteropEncoding
+	{
+		/// <summary>
+		/// GStreamer espera UTF-8. En Windows el marshalling por defecto usa la página de códigos
+		/// ANSI y rompía rutas y títulos con acentos («SalidaPresión.mp4»).
+		/// </summary>
+		[Test]
+		public void AllNativeStringParametersAreUtf8 ()
+		{
+			var native = typeof (GstDiscoverer).Assembly.GetType ("LongoMatch.Multimedia.GStreamer.Interop.Native");
+			foreach (var m in native.GetMethods (System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public))
+				foreach (var p in m.GetParameters ())
+					if (p.ParameterType == typeof (string)) {
+						var attr = (System.Runtime.InteropServices.MarshalAsAttribute)Attribute.GetCustomAttribute (p, typeof (System.Runtime.InteropServices.MarshalAsAttribute));
+						Assert.IsNotNull (attr, m.Name + "." + p.Name);
+						Assert.AreEqual (System.Runtime.InteropServices.UnmanagedType.LPUTF8Str, attr.Value, m.Name + "." + p.Name);
+					}
+		}
+	}
+}

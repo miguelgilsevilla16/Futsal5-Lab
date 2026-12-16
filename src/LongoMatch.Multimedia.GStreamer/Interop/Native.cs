@@ -41,8 +41,46 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 			if (real == null)
 				return IntPtr.Zero;
 			IntPtr handle;
+			// Ruta completa: las dependencias (glib, etc.) se buscan en la misma carpeta.
+			string bin = WindowsBinDir;
+			if (bin != null && NativeLibrary.TryLoad (System.IO.Path.Combine (bin, real), out handle))
+				return handle;
 			NativeLibrary.TryLoad (real, assembly, path, out handle);
 			return handle;
+		}
+
+		static string windowsBinDir;
+		static bool windowsBinSearched;
+
+		/// <summary>
+		/// Carpeta bin del runtime de GStreamer en Windows. El instalador oficial no la añade
+		/// al PATH: se busca en su variable de entorno y en las rutas de instalación por defecto.
+		/// </summary>
+		internal static string WindowsBinDir {
+			get {
+				if (windowsBinSearched || !OperatingSystem.IsWindows ())
+					return windowsBinDir;
+				windowsBinSearched = true;
+				var candidates = new System.Collections.Generic.List<string> ();
+				foreach (string v in new[] { "GSTREAMER_1_0_ROOT_MSVC_X86_64", "GSTREAMER_1_0_ROOT_X86_64" }) {
+					string root = Environment.GetEnvironmentVariable (v);
+					if (!string.IsNullOrEmpty (root))
+						candidates.Add (System.IO.Path.Combine (root, "bin"));
+				}
+				candidates.Add (System.IO.Path.Combine (Environment.GetFolderPath (Environment.SpecialFolder.ProgramFiles), "gstreamer", "1.0", "msvc_x86_64", "bin"));
+				candidates.Add (System.IO.Path.Combine (Environment.GetFolderPath (Environment.SpecialFolder.LocalApplicationData), "Programs", "gstreamer", "1.0", "msvc_x86_64", "bin"));
+				candidates.Add (@"C:\gstreamer\1.0\msvc_x86_64\bin"); // ruta por defecto de instaladores anteriores
+				candidates.Add (System.IO.Path.Combine (AppContext.BaseDirectory, "gstreamer", "bin"));
+				foreach (string c in candidates) {
+					if (System.IO.File.Exists (System.IO.Path.Combine (c, "gstreamer-1.0-0.dll"))) {
+						windowsBinDir = c;
+						// Para los procesos auxiliares de GStreamer (gst-plugin-scanner) y sus DLL.
+						Environment.SetEnvironmentVariable ("PATH", c + ";" + Environment.GetEnvironmentVariable ("PATH"));
+						break;
+					}
+				}
+				return windowsBinDir;
+			}
 		}
 
 		internal static string MapName (string name)
@@ -164,25 +202,25 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 		[DllImport (Lib.GObject)] public static extern IntPtr g_object_ref (IntPtr obj);
 		[DllImport (Lib.GObject)] public static extern IntPtr g_object_ref_sink (IntPtr obj);
 		[DllImport (Lib.GObject)] public static extern void g_object_unref (IntPtr obj);
-		[DllImport (Lib.GObject)] public static extern void g_object_set_property (IntPtr obj, string name, IntPtr value);
-		[DllImport (Lib.GObject)] public static extern void g_object_get_property (IntPtr obj, string name, IntPtr value);
+		[DllImport (Lib.GObject)] public static extern void g_object_set_property (IntPtr obj, [MarshalAs (UnmanagedType.LPUTF8Str)] string name, IntPtr value);
+		[DllImport (Lib.GObject)] public static extern void g_object_get_property (IntPtr obj, [MarshalAs (UnmanagedType.LPUTF8Str)] string name, IntPtr value);
 		[DllImport (Lib.GObject)] public static extern IntPtr g_value_init (IntPtr value, IntPtr gtype);
 		[DllImport (Lib.GObject)] public static extern void g_value_unset (IntPtr value);
 		[DllImport (Lib.GObject)] public static extern void g_value_set_object (IntPtr value, IntPtr obj);
 		[DllImport (Lib.GObject)] public static extern void g_value_set_double (IntPtr value, double v);
 		[DllImport (Lib.GObject)] public static extern double g_value_get_double (IntPtr value);
 		[DllImport (Lib.GObject)] public static extern IntPtr g_type_name_from_instance (IntPtr instance);
-		[DllImport (Lib.GObject)] public static extern IntPtr g_type_from_name (string name);
-		[DllImport (Lib.GObject)] public static extern IntPtr g_object_class_find_property (IntPtr klass, string name);
+		[DllImport (Lib.GObject)] public static extern IntPtr g_type_from_name ([MarshalAs (UnmanagedType.LPUTF8Str)] string name);
+		[DllImport (Lib.GObject)] public static extern IntPtr g_object_class_find_property (IntPtr klass, [MarshalAs (UnmanagedType.LPUTF8Str)] string name);
 
 		// ---- GStreamer core ----
 		[DllImport (Lib.Gst)] public static extern bool gst_init_check (IntPtr argc, IntPtr argv, out IntPtr error);
 		[DllImport (Lib.Gst)] public static extern bool gst_is_initialized ();
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_version_string ();
-		[DllImport (Lib.Gst)] public static extern IntPtr gst_parse_launch (string description, out IntPtr error);
-		[DllImport (Lib.Gst)] public static extern IntPtr gst_element_factory_make (string factory, string name);
-		[DllImport (Lib.Gst)] public static extern IntPtr gst_parse_bin_from_description (string description, bool ghostUnlinkedPads, out IntPtr error);
-		[DllImport (Lib.Gst)] public static extern IntPtr gst_element_factory_find (string name);
+		[DllImport (Lib.Gst)] public static extern IntPtr gst_parse_launch ([MarshalAs (UnmanagedType.LPUTF8Str)] string description, out IntPtr error);
+		[DllImport (Lib.Gst)] public static extern IntPtr gst_element_factory_make ([MarshalAs (UnmanagedType.LPUTF8Str)] string factory, [MarshalAs (UnmanagedType.LPUTF8Str)] string name);
+		[DllImport (Lib.Gst)] public static extern IntPtr gst_parse_bin_from_description ([MarshalAs (UnmanagedType.LPUTF8Str)] string description, bool ghostUnlinkedPads, out IntPtr error);
+		[DllImport (Lib.Gst)] public static extern IntPtr gst_element_factory_find ([MarshalAs (UnmanagedType.LPUTF8Str)] string name);
 		[DllImport (Lib.Gst)] public static extern void gst_object_unref (IntPtr obj);
 		[DllImport (Lib.Gst)] public static extern GstStateChangeReturn gst_element_set_state (IntPtr element, GstState state);
 		[DllImport (Lib.Gst)] public static extern GstStateChangeReturn gst_element_get_state (IntPtr element, out GstState state, out GstState pending, ulong timeout);
@@ -193,7 +231,7 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 		[DllImport (Lib.Gst)] public static extern bool gst_element_send_event (IntPtr element, IntPtr evt);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_event_new_step (GstFormat format, ulong amount, double rate, bool flush, bool intermediate);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_element_get_bus (IntPtr element);
-		[DllImport (Lib.Gst)] public static extern IntPtr gst_bin_get_by_name (IntPtr bin, string name);
+		[DllImport (Lib.Gst)] public static extern IntPtr gst_bin_get_by_name (IntPtr bin, [MarshalAs (UnmanagedType.LPUTF8Str)] string name);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_bus_timed_pop_filtered (IntPtr bus, ulong timeout, GstMessageType types);
 		[DllImport (Lib.Gst)] public static extern void gst_bus_set_flushing (IntPtr bus, bool flushing);
 		[DllImport (Lib.Gst)] public static extern void gst_mini_object_unref (IntPtr obj);
@@ -202,23 +240,40 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 		[DllImport (Lib.Gst)] public static extern void gst_message_parse_warning (IntPtr msg, out IntPtr gerror, out IntPtr debug);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_message_get_structure (IntPtr msg);
 		[DllImport (Lib.Gst)] public static extern void gst_message_parse_state_changed (IntPtr msg, out GstState oldState, out GstState newState, out GstState pending);
-		[DllImport (Lib.Gst)] public static extern IntPtr gst_element_get_static_pad (IntPtr element, string name);
+		[DllImport (Lib.Gst)] public static extern IntPtr gst_element_get_static_pad (IntPtr element, [MarshalAs (UnmanagedType.LPUTF8Str)] string name);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_pad_get_current_caps (IntPtr pad);
-		[DllImport (Lib.Gst)] public static extern IntPtr gst_filename_to_uri (string filename, out IntPtr error);
-		[DllImport (Lib.Gst)] public static extern bool gst_uri_is_valid (string uri);
-		[DllImport (Lib.Gst)] public static extern void gst_util_set_object_arg (IntPtr obj, string name, string value);
+		[UnmanagedFunctionPointer (CallingConvention.Cdecl)]
+		public delegate int PadProbeCallback (IntPtr pad, IntPtr info, IntPtr userData);
+		/// <summary>BLOCK | BUFFER | BUFFER_LIST: bloquea datos, deja pasar eventos (flush).</summary>
+		public const int PROBE_BLOCK_BUFFERS = (1 << 1) | (1 << 4) | (1 << 5);
+		public const int PROBE_OK = 1;
+		[DllImport (Lib.Gst)] public static extern ulong gst_pad_add_probe (IntPtr pad, int mask, PadProbeCallback callback, IntPtr userData, IntPtr destroy);
+		[DllImport (Lib.Gst)] public static extern void gst_pad_remove_probe (IntPtr pad, ulong id);
+		[UnmanagedFunctionPointer (CallingConvention.Cdecl)]
+		public delegate void PadAddedCallback (IntPtr element, IntPtr pad, IntPtr userData);
+		[DllImport (Lib.GObject)] public static extern ulong g_signal_connect_data (IntPtr instance, [MarshalAs (UnmanagedType.LPUTF8Str)] string signal, PadAddedCallback handler, IntPtr data, IntPtr destroy, int flags);
+		[DllImport (Lib.Gst)] public static extern bool gst_bin_add (IntPtr bin, IntPtr element);
+		[DllImport (Lib.Gst)] public static extern bool gst_element_sync_state_with_parent (IntPtr element);
+		[DllImport (Lib.Gst)] public static extern int gst_pad_link (IntPtr src, IntPtr sink);
+		[DllImport (Lib.Gst)] public static extern bool gst_element_link (IntPtr src, IntPtr dest);
+		[DllImport (Lib.Gst)] public static extern IntPtr gst_pad_query_caps (IntPtr pad, IntPtr filter);
+		[DllImport (Lib.Gst)] public static extern IntPtr gst_filename_to_uri ([MarshalAs (UnmanagedType.LPUTF8Str)] string filename, out IntPtr error);
+		[DllImport (Lib.Gst)] public static extern bool gst_uri_is_valid ([MarshalAs (UnmanagedType.LPUTF8Str)] string uri);
+		[DllImport (Lib.Gst)] public static extern void gst_util_set_object_arg (IntPtr obj, [MarshalAs (UnmanagedType.LPUTF8Str)] string name, [MarshalAs (UnmanagedType.LPUTF8Str)] string value);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_sample_get_buffer (IntPtr sample);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_sample_get_caps (IntPtr sample);
 		[DllImport (Lib.Gst)] public static extern bool gst_buffer_map (IntPtr buffer, ref GstMapInfo info, GstMapFlags flags);
 		[DllImport (Lib.Gst)] public static extern void gst_buffer_unmap (IntPtr buffer, ref GstMapInfo info);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_caps_get_structure (IntPtr caps, uint index);
 		[DllImport (Lib.Gst)] public static extern uint gst_caps_get_size (IntPtr caps);
-		[DllImport (Lib.Gst)] public static extern bool gst_structure_get_int (IntPtr structure, string field, out int value);
-		[DllImport (Lib.Gst)] public static extern bool gst_structure_get_fraction (IntPtr structure, string field, out int num, out int den);
+		[DllImport (Lib.Gst)] public static extern bool gst_structure_get_int (IntPtr structure, [MarshalAs (UnmanagedType.LPUTF8Str)] string field, out int value);
+		[DllImport (Lib.Gst)] public static extern bool gst_structure_get_fraction (IntPtr structure, [MarshalAs (UnmanagedType.LPUTF8Str)] string field, out int num, out int den);
 		[DllImport (Lib.Gst)] public static extern IntPtr gst_structure_get_name (IntPtr structure);
 
 		// ---- App ----
 		[DllImport (Lib.App)] public static extern IntPtr gst_app_sink_try_pull_preroll (IntPtr appsink, ulong timeout);
+		[DllImport (Lib.App)] public static extern IntPtr gst_app_sink_try_pull_sample (IntPtr appsink, ulong timeout);
+		[DllImport (Lib.App)] [return: MarshalAs (UnmanagedType.Bool)] public static extern bool gst_app_sink_is_eos (IntPtr appsink);
 
 		// ---- Video ----
 		[DllImport (Lib.Video)] public static extern void gst_video_overlay_set_window_handle (IntPtr overlay, IntPtr handle);
@@ -227,7 +282,7 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 
 		// ---- PbUtils (discoverer) ----
 		[DllImport (Lib.PbUtils)] public static extern IntPtr gst_discoverer_new (ulong timeout, out IntPtr error);
-		[DllImport (Lib.PbUtils)] public static extern IntPtr gst_discoverer_discover_uri (IntPtr discoverer, string uri, out IntPtr error);
+		[DllImport (Lib.PbUtils)] public static extern IntPtr gst_discoverer_discover_uri (IntPtr discoverer, [MarshalAs (UnmanagedType.LPUTF8Str)] string uri, out IntPtr error);
 		[DllImport (Lib.PbUtils)] public static extern int gst_discoverer_info_get_result (IntPtr info);
 		[DllImport (Lib.PbUtils)] public static extern ulong gst_discoverer_info_get_duration (IntPtr info);
 		[DllImport (Lib.PbUtils)] public static extern IntPtr gst_discoverer_info_get_stream_info (IntPtr info);

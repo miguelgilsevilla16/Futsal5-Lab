@@ -94,7 +94,7 @@ namespace LongoMatch.Core.Common
 		static bool IsApplicationAssembly (Assembly assembly)
 		{
 			string name = assembly.GetName ().Name;
-			return name.StartsWith ("LongoMatch.", StringComparison.Ordinal) ||
+			return name == "AnalizadorMatch" || name.StartsWith ("LongoMatch.", StringComparison.Ordinal) ||
 			name.StartsWith ("AnalizadorMatch.", StringComparison.Ordinal);
 		}
 	}

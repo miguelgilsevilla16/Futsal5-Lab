@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- AnalizadorMatch: interfaz de escritorio (Avalonia). GPL v3 o posterior. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Diagnóstico: dotnet publish -p:AmConsole=true abre una consola con los mensajes -->
+    <OutputType Condition="'$(AmConsole)' == 'true'">Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>AnalizadorMatch</AssemblyName>
+    <RootNamespace>AnalizadorMatch.App</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AnalizadorMatch.App.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+    <!-- Traducciones gettext del Programa A (GPL) -->
+    <None Include="locale/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.*" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.*" />
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.*" />
+    <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="11.3.*" />
+    <!-- Una sola versión de Skia nativa en toda la solución (Avalonia 11.3 traería la 2.88) -->
+    <PackageReference Include="SkiaSharp" Version="3.119.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LongoMatch.Core/LongoMatch.Core.csproj" />
+    <ProjectReference Include="../LongoMatch.Multimedia.GStreamer/LongoMatch.Multimedia.GStreamer.csproj" />
+  </ItemGroup>
+</Project>

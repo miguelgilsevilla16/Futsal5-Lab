@@ -1,8 +1,60 @@
 # Historial de versiones — AnalizadorMatch
 
+### Reloj: inicio de cada parte e iconos de ±5 s
+- Al empezar una parte, los primeros cambios del reloj (20:00→19:59 y, en marcadores de vídeo, 19:59→19:58: un solo trazo) a veces no se detectaban y la app iba 2 s por detrás (19:57 en la app con 19:55 en pantalla). Ahora, tras una espera larga (≥2 min), se buscan hacia atrás los cambios a 1 s exacto del primero detectado, comparándolos con el ruido de alrededor, y solo se aceptan si se llega a 20:00→19:59 (cambian también los minutos). Las reanudaciones tras paradas y los extractos a mitad de parte no cambian. Partido largo: resultados idénticos.
+- Botones de retroceder y avanzar 5 s con flecha circular y un «5».
+
+### Instalador de Windows y marcador LED blanco
+- Instalador `AnalizadorMatch-<versión>-setup-win64.exe` (NSIS; se genera con `installer/build.sh`): instala en Archivos de programa, accesos en el menú Inicio y el escritorio, desinstalador en «Aplicaciones». Si falta GStreamer, ofrece descargar el instalador oficial (1.28.9, solo runtime) e instalarlo; si no se puede, avisa con el enlace. Al desinstalar se conservan los proyectos y GStreamer.
+- Marcador LED blanco y borroso: si la zona amplia del reloj no muestra cambios cada segundo, se verifica solo la zona de los segundos. Un cambio tenue pero aislado cuenta, y un segundo sin detectar ya no corta el tramo. Sin cambios en el partido largo (los mismos 1.200 cambios y las mismas 98 paradas).
+- Corregido: el índice de proyectos no se podía volver a leer (tipo no permitido): se reconstruía y se hacía copia de seguridad en cada arranque.
+
+### Código heredado: almacenamiento propio (pasos 1 y 2 del inventario)
+- Eliminado LongoMatch.Drawing (unas 9.500 líneas heredadas que la app no usaba).
+- Eliminado LongoMatch.Services y sus pruebas: proyectos y plantillas se guardan ahora con código propio (`Storage/ProjectStore`, `Storage/TemplateStore`).
+- Formato en disco compatible: misma carpeta `db/Principal.ldb`, un fichero por proyecto con su id, plantillas `.lct`/`.ltt` en `templates/analysis` y `templates/teams`. El índice antiguo se ignora y se reconstruye a partir de los proyectos (`indice.json`).
+- El proyecto se guarda en un temporal y luego sustituye al anterior: un fallo a mitad ya no deja el fichero a medias.
+- Copia de seguridad de la carpeta cada 5 días, como antes.
+
+### Ajustes tras las pruebas
+- Lectura del vídeo por tramos seguidos (sin buscar cada fotograma): el análisis del marcador es mucho más rápido en vídeos largos.
+- Con marcador leído del vídeo, el reloj arranca en 20:00 y baja cuando el reloj del pabellón empieza a correr (respeta las paradas).
+- Barra del marcador: faltas del visitante junto al resultado y el tiempo a la derecha.
+- Botones de ±5 s (Mayús+←/→).
+- Corregido: tras pulsar un evento, la barra espaciadora volvía a crearlo (el botón conservaba el foco).
+
+### Marcador físico del vídeo
+- Al abrir un vídeo sin marcador configurado se busca el reloj automáticamente (zona que cambia una vez por segundo, sin OCR; se ignora el sello de fecha/hora de la cámara), con pantalla de progreso.
+- Si lo encuentra: se muestra el fotograma con la zona y una ampliación para confirmar. Si no: se pide dibujar la zona con el ratón. En ambos casos hay «Partido sin crono».
+- Tras confirmar se recorre el vídeo y se marcan las paradas del reloj (Timer «Reloj parado», nodos «auto»; se reemplazan al reanalizar y se conservan las manuales). Botón «Marcador…» en la barra para repetirlo.
+- El resultado se guarda en `Project.Scoreboard` (campo nuevo, compatible con proyectos anteriores).
+
 ## [Sin publicar] — rama `desarrollo`
 
-### Fase 2 (en curso): motor multimedia GStreamer 1.x
+### Fase 3 (en curso): interfaz Avalonia
+#### Bloque 2 — gestor de proyectos
+- Datos en `Documentos/AnalizadorMatch` (base de datos en formato FileDB del Programa A, plantillas
+  y preferencias).
+- Pantalla Proyectos: lista, abrir (doble clic), eliminar con confirmación y nuevo proyecto a partir
+  de un vídeo (análisis con GStreamer, panel y equipos de plantilla, competición, temporada y fecha).
+  Al crearlo o abrirlo pasa a Análisis con el título del partido.
+- Textos del núcleo en español con el catálogo gettext del Programa A.
+- 5 pruebas nuevas (base de datos real en disco, interfaz sin pantalla).
+
+#### Bloque 1 — estructura, tema y ventana principal
+- Nuevo proyecto `src/AnalizadorMatch.App` (Avalonia 11.3, MVVM con CommunityToolkit.Mvvm).
+- Tema «Professional Graphite» (`Theme/Graphite.axaml`): tokens de diseño centralizados (colores,
+  tipografía Inter + monoespaciada, radio 3 px, bordes 1 px, espaciado de 4 px) y estilos de botones,
+  botones de icono, pestañas, paneles, separadores y tooltips con estados hover/active/focus/disabled.
+- Iconos Lucide (ISC) incluidos en la aplicación, monocromos, sin dependencia de internet.
+- Ventana principal: barra superior compacta con navegación (Ctrl+1…5), espacio de análisis con
+  paneles redimensionables y plegables (F1, F3, F4) que recuerdan su tamaño, reproductor central
+  con fondo #101010, línea temporal inferior y barra de estado. Sin proyecto abierto no muestra datos
+  ficticios y Exportar/Renderizar quedan deshabilitados.
+- Una sola versión de SkiaSharp nativa (3.119) en toda la solución.
+- 5 pruebas de interfaz sin pantalla (Avalonia.Headless) + captura en `docs/diseno/`.
+
+### Fase 2 (completada, alcance reducido): motor multimedia GStreamer 1.x
 - Nueva capa propia de P/Invoke sobre la API C de GStreamer 1.x (`src/LongoMatch.Multimedia.GStreamer`),
   sin bindings de terceros; sustituye a libcesarplayer + GStreamer 0.10. Comprueba el ABI
   (estructura de GstMessage) al iniciar en lugar de suponerlo.
@@ -15,6 +67,22 @@
   saltos de posición, desfase por ángulo (`MediaFile.Offset`), volumen, fin de vídeo,
   errores y ventana nativa (`d3d11videosink` en Windows).
 - 22 pruebas con vídeos generados al vuelo (estables en 6 ejecuciones consecutivas).
+- **Renderizador de listas de reproducción y conversor** (`GstVideoEditor`, implementa `IVideoEditor`
+  e `IVideoConverter`): clips con velocidad (cámara lenta/rápida), región de interés (zoom), títulos
+  e imágenes fijas (dibujos); MP4/H.264+AAC, Matroska y WebM/VP8+Vorbis. Cada segmento se codifica
+  en un fragmento y se concatenan sin recodificar el vídeo; el audio se codifica una sola vez.
+  Audio y vídeo quedan sincronizados (≤ 40 ms tras 12 clips con velocidades mezcladas), porque el
+  silencio de los clips sin audio se mide sobre la duración real de su vídeo.
+- Seguridad: títulos y rutas nunca se insertan en la descripción del pipeline (se asignan como
+  propiedades); probado con un título malicioso.
+- Diagnóstico: `AM_DEBUG_PIPELINE=1` muestra los pipelines; `AM_KEEP_TEMP=1` conserva los fragmentos.
+- **Remultiplexor** (`GstRemuxer`): cambia el contenedor sin recodificar (MPEG-TS/PS, FLV, ASF →
+  Matroska) para tener búsquedas precisas, como el original. Probado con un MPEG-TS de videocámara.
+- **`MultimediaToolkit`**: punto de entrada para los servicios (reproductor, renderizador, conversor,
+  capturador de fotogramas, descubridor, remultiplexor). La captura en directo y el multicámara
+  lanzan `NotSupportedException` explícita hasta la fase 4 (no se finge que funcionan).
+- Fase 2 reducida por decisión del usuario: la captura en directo y el multicámara pasan a la fase 4.
+- Total del proyecto: 256 pruebas superadas, 0 fallos (22 omitidas: 21 heredadas + 1 opcional).
 
 ### Fase 1 (completada): núcleo, servicios y motor de lienzo
 
@@ -66,3 +134,88 @@
 ### Fase 0
 - Repositorio con el código exacto del Programa A (etiqueta `original-1.1.1`), rama
   `desarrollo`, diagnóstico y plan (`docs/01-ANALISIS-Y-PLAN.md`).
+
+## Fase 3 (bloque 4a): editores de paneles y equipos
+- Paneles: lista de plantillas (crear, duplicar, eliminar con confirmación); edición de categorías: nombre, color, tecla (⇧ opcional), segundos antes/después; validación de teclas repetidas, colores y nombres.
+- Equipos: nombre del equipo y jugadores (dorsal, nombre, apellidos, posición); dorsales repetidos se rechazan.
+- Las plantillas del sistema (Fútbol sala, por defecto) son de solo lectura: se duplican para modificarlas.
+- Corregido (heredado del Programa A): al duplicar una plantilla la copia recibía un ID vacío y las copias se pisaban entre sí.
+- Pendiente: fotos de jugadores y escudo.
+
+## Fase 3 (bloque 4b): estadísticas y acciones de juego
+- Estadísticas del proyecto: por categoría, nº de eventos con barra, %, tiempo total y duración media; resumen de juego (tiros y % a puerta, goles, pérdidas y recuperaciones); exportar a CSV (Excel).
+- Plantilla Fútbol sala: nuevas categorías Pérdida (P), Recuperación (R), Tiro (A), Tiro a puerta (D), Gol a favor (G), Gol en contra (⇧G).
+
+## Fase 3 (cierre)
+- Deshacer/rehacer (Ctrl+Z / Ctrl+Y) de crear, mover/redimensionar y borrar eventos.
+- Guardado automático: cada cambio (etiquetar, editar, borrar, jugadores, partes) se guarda al momento.
+- Jugadores en los eventos (local/visitante) y partes del partido; dorsales en la línea temporal.
+- Estadísticas por parte y por jugador; exportación a Excel (5 hojas) y CSV.
+- Búsqueda global (Ctrl+K): eventos por categoría, dorsal, jugador o parte, secciones y acciones; sin distinguir tildes.
+- Preferencias (engranaje): pausar al etiquetar, seguir el cabezal, zoom inicial; se guardan en preferencias.json.
+- Retirados los botones «Exportar» y «Renderizar» de la barra superior hasta la fase 4 (no tenían función).
+
+## Marcador del partido (base del minutaje)
+- Zona «Marcador» sobre el vídeo (fuera de la imagen): goles, reloj de juego, parte, faltas acumuladas de cada equipo (rojo desde la 5ª).
+- Reloj de partido sincronizado con el vídeo; botón «Parar/Reanudar reloj» (Ctrl+P) marca paradas (Project.Timers «Reloj parado») y el reloj las descuenta (tiempo efectivo). Sin marcar paradas = tiempo corrido (partidos sin crono).
+- Pendiente: detección automática del marcador físico (ver CLAUDE.md).
+
+## Reloj del marcador: lectura nativa a 10 Hz (fase 2 del plan del reloj)
+- Lectura de la zona del reloj a resolución original con `videocrop` en GStreamer (con PTS real) y detector de cambios de segundo de `ClockReader` (a 10 Hz, error típico < 0,1 s).
+- `ScanClockNative` obtiene inicio del partido y paradas; la configuración del marcador lo usa cuando el lector lo permite y conserva el método anterior en el resto de casos.
+- Con el vídeo de prueba largo el inicio sale a ~100,9–101,8 s (reloj real 101,4 s).
+- Pendiente: lectura de dígitos, ajuste automático del rectángulo, modelo temporal de partido completo, confianza en la interfaz, propuestas de goles y faltas.
+
+## Reloj del marcador: precisión en partidos completos
+- Se aceptan las reanudaciones cortas del reloj (1–2 s entre dos paradas), que el detector descartaba.
+- El recuento se ancla leyendo los dígitos MM:SS al inicio de cada tramo (solo ±20 s alrededor del valor esperado); por debajo de 10:00 no se exige el cero inicial.
+- La zona encontrada automáticamente se ajusta sola a los dígitos del tiempo.
+- Pipeline de recorte con `videoconvert` previo (más compatible con decodificadores por hardware) y registro `reloj.log` en la carpeta de datos de la app.
+- Con el partido del usuario (47 min): 21 puntos de control, 15 exactos y el resto con 1–2 s pasajeros (antes hasta 8 s acumulados).
+- Pendiente: último minuto (el marcador pasa a segundos y décimas) y descanso/2ª parte.
+
+## Reloj del marcador: último minuto y fin de la parte
+- En el último minuto (el marcador muestra segundos y décimas) se mide el tiempo en marcha por la cifra de las décimas.
+- La parte termina en 0:00 y el reloj del descanso ya no cuenta; la 2ª parte se detecta cuando el marcador vuelve a leerse en 20:00 y baja (`ScoreboardInfo.PeriodStarts`).
+- Validado con el partido del usuario: 12 puntos de control entre 15:06 y 0:02 coinciden con el marcador real.
+- Sin vídeo de una 2ª parte para probar su detección automática.
+
+## Reloj del marcador: último minuto en décimas (SS.d), aportación de Astra revisada
+- Por debajo de 1:00 la app muestra 59.9 → 00.0 como el marcador. Se guardan los tramos en marcha del último minuto (`ScoreboardInfo.LastMinutes`), así que al reproducir, retroceder o saltar se calcula el valor exacto de ese instante.
+- Lectura de 7 segmentos de las cifras SS.d para anclar los tramos; si no se puede verificar, la app muestra `--.-` en lugar de un valor falso.
+- `TenthsDetector.cs` nuevo; pruebas `TestDecimas.cs` con una muestra real (`tests/.../data/muestra.rgb.gz`).
+- Validado con el partido completo del usuario: 58.2, 54.1, 47.9, 41.1, 17.7 y 02.7 frente a 58.2, 54.1, 47.9, 41.1, 17.6 y 02.3 del marcador real; final verificado en 2577,7 s.
+
+## Partidos de dos vídeos, minuto 0–40 y búsqueda del reloj
+- Proyecto: «El vídeo es» (partido completo, solo 1ª parte, solo 2ª parte) y minutos por parte (20 por defecto; 15, 25…), al crear y en el panel «Partido del proyecto seleccionado».
+- Partido: un proyecto se puede unir al de la otra parte. Las estadísticas y el Excel pueden mostrar el partido completo (casilla «Partido completo»).
+- `MatchTime`: minuto de partido ascendente con segundos (1ª parte 00:00–20:00, 2ª 20:00–40:00) aunque el marcador cuente hacia atrás; se usa en el reloj, la búsqueda, las estadísticas por parte y la hoja Eventos del Excel (nueva columna «Vídeo»).
+- Detector del reloj con duración de parte configurable.
+- Búsqueda automática del reloj: suma la puntuación de la misma zona en las distintas ventanas y verifica los mejores candidatos leyéndolos a resolución nativa; si ninguno cambia cada segundo, pide dibujar la zona en vez de proponer una equivocada. Ahora encuentra el marcador verde de ejemplo.
+- Correcciones: recortes de GStreamer siempre dentro del fotograma; los botones +/− de los campos numéricos no se quedan con el foco (la barra espaciadora no repite eventos).
+- Pendiente: pantalla LED blanca.
+
+## Análisis en el campo, alineaciones, fotos y escudos
+- Jugadores por defecto «Jugador N».
+- Zona del campo: minicampo de fútbol sala en el panel de etiquetado; un clic guarda dónde ocurrió el evento (`TimelineEvent.FieldPosition`, formato del Programa A). Etiqueta por tercio y banda.
+- Mapa de calor en Estadísticas por categoría y jugador (también del partido completo), con recuento por tercio; columna «Zona» en la hoja Eventos.
+- Alineaciones: modo «En pista» en el panel de jugadores para marcar quién entra o sale en la posición del vídeo (`SubstitutionEvent` del Programa A, con solo «entra» o solo «sale»). Estadísticas de minutos jugados (con el minuto de partido, sin contar las paradas), +/− de goles y quintetos; hojas «Minutos» y «Quintetos» en el Excel. Los cambios no aparecen como eventos en la línea temporal ni en las estadísticas de juego.
+- Fotos de jugadores y escudo del equipo en el editor de equipos (reducidos a 256 px); escudos en el marcador y foto en la ayuda de cada dorsal.
+- Corregido un bucle infinito al cambiar de proyecto (botones de opción enlazados en Estadísticas, sustituidos por un desplegable).
+
+## Campo de parqué y ventana grande para la zona
+- El campo se dibuja como parqué (tablas de madera, líneas blancas), dibujo propio sin imágenes de terceros.
+- Al etiquetar se abre un campo grande para marcar dónde ha ocurrido; se cierra al elegir, con «Sin zona» o Esc. Si el vídeo estaba en marcha, se pausa mientras se elige y sigue después. El minicampo del panel refleja la zona y, al pulsarlo, abre el campo grande. Se puede desactivar («Pedir la zona del campo al etiquetar» en los ajustes o en la propia ventana). No se pide para «Reloj parado».
+- Las casillas tampoco se quedan con el foco (la barra espaciadora sigue controlando el vídeo).
+
+## Sentido de ataque por parte
+- La ventana del campo pregunta hacia dónde ataca el equipo local en cada parte (← Izquierda / Derecha →); en la otra parte se invierte solo, también si el vídeo es del partido entero. Se puede corregir en cualquier momento: las zonas ya marcadas en esa parte se giran.
+- Las zonas se marcan tal como se ven en el vídeo y se guardan normalizadas hacia la portería rival (`ProjectDescription.AttackRight`), así el mapa de calor junta las dos partes.
+- Los botones de alternar tampoco se quedan con el foco.
+
+## Mapa de todos los registros, eventos de campo y plantillas
+- El minicampo y la ventana grande muestran todos los eventos con zona, cada uno con el color de su categoría; el evento actual, más grande.
+- Solo se pide la zona en los eventos marcados como «de campo» (`AnalysisEventType.TagFieldPosition` del Programa A): balón parado, pérdidas, recuperaciones, tiros, goles, paradas y faltas. Paneles antiguos: se usa esa misma lista por nombre.
+- Plantilla de fútbol sala: «Tiro a puerta rival» (B) y «Parada de tiro a puerta» (N); las defensas de banda, córner y falta, antes de las ABP ofensivas.
+- Editor de paneles: columna «Campo»; «Añadir evento predefinido…» con los eventos de fútbol sala listos (color, tecla y campo); una categoría propia pregunta «¿Campo? Sí / No» y no se guarda sin responder.
+- Estadísticas: mapa con leyenda, puntos o manchas de calor, y «Exportar imagen…» (PNG grande con leyenda).

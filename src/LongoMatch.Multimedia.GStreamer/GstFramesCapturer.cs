@@ -33,8 +33,18 @@ namespace LongoMatch.Multimedia.GStreamer
 			Gst.Init ();
 		}
 
-		public bool Open (string uri)
+		/// <summary>Cada cuántos ms se entrega un fotograma en <see cref="Sequence"/> (0: sin submuestreo).</summary>
+		public int SampleStepMs { get; private set; }
+
+		public bool Open (string uri) => Open (uri, 0);
+
+		/// <summary>
+		/// Abre el vídeo. Con sampleStepMs > 0 se descartan antes de convertirlos los fotogramas que sobran, de modo que
+		/// <see cref="Sequence"/> lee un tramo seguido sin buscar cada fotograma (buscar es lo más lento en vídeos largos).
+		/// </summary>
+		public bool Open (string uri, int sampleStepMs)
 		{
+			SampleStepMs = sampleStepMs;
 			Close ();
 			IntPtr error;
 			pipeline = Native.gst_element_factory_make ("playbin", "frames-capturer");
@@ -45,6 +55,7 @@ namespace LongoMatch.Multimedia.GStreamer
 			Native.gst_util_set_object_arg (pipeline, "flags", "video");
 
 			IntPtr sinkBin = Native.gst_parse_bin_from_description (
+				                 (sampleStepMs > 0 ? "videorate drop-only=true ! video/x-raw,framerate=" + (sampleStepMs >= 1000 ? "1/" + sampleStepMs / 1000 : (1000 / sampleStepMs) + "/1") + " ! " : "") +
 				                 "videoconvert ! videoscale ! video/x-raw,format=RGBA,pixel-aspect-ratio=1/1 ! " +
 				                 "appsink name=frames sync=false max-buffers=1 enable-last-sample=false",
 				                 true, out error);
@@ -93,6 +104,161 @@ namespace LongoMatch.Multimedia.GStreamer
 				return img;
 			} finally {
 				Native.gst_mini_object_unref (sample);
+			}
+		}
+
+		/// <summary>
+		/// Fotogramas seguidos desde start, uno cada SampleStepMs (hay que abrir con sampleStepMs). Se lee el vídeo en
+		/// reproducción rápida desde un único punto, sin buscar cada fotograma. Termina al llegar a count o al final.
+		/// </summary>
+		public System.Collections.Generic.IEnumerable<Image> Sequence (Time start, int count, int outwidth, int outheight)
+		{
+			if (pipeline == IntPtr.Zero || SampleStepMs <= 0)
+				throw new InvalidOperationException ("Abrir con sampleStepMs > 0");
+			long position = (long)start.MSeconds * Native.NSECOND_PER_MSECOND;
+			if (!Native.gst_element_seek (pipeline, 1.0, GstFormat.Time, GstSeekFlags.Flush | GstSeekFlags.Accurate,
+				    GstSeekType.Set, position, GstSeekType.None, -1))
+				yield break;
+			Gst.WaitState (pipeline, StateTimeout);
+			Native.gst_element_set_state (pipeline, GstState.Playing);
+			ulong timeout = (ulong)(StateTimeout.TotalMilliseconds * Native.NSECOND_PER_MSECOND);
+			try {
+				for (int i = 0; i < count; i++) {
+					IntPtr sample = Native.gst_app_sink_try_pull_sample (appsink, timeout);
+					if (sample == IntPtr.Zero)
+						yield break;
+					Image img;
+					try {
+						img = SampleToImage (sample);
+					} finally {
+						Native.gst_mini_object_unref (sample);
+					}
+					if (img == null)
+						continue;
+					if (outwidth > 0 && outheight > 0)
+						img.ScaleInplace (outwidth, outheight);
+					yield return img;
+				}
+			} finally {
+				if (pipeline != IntPtr.Zero)
+					Native.gst_element_set_state (pipeline, GstState.Paused);
+			}
+		}
+
+		/// <summary>Fotograma recortado a resolución nativa: instante de presentación (ms de vídeo) y píxeles RGB24 sin relleno.</summary>
+		public sealed class ClockFrame
+		{
+			public int Ms;
+			public int Width, Height;
+			public byte[] Rgb;
+		}
+
+		/// <summary>
+		/// Abre el vídeo para leer una zona (por ejemplo el reloj del marcador) a resolución nativa y a un ritmo fijo.
+		/// El recorte se hace en GStreamer antes de convertir, así no se convierte ni se copia el fotograma completo.
+		/// left/top/width/height en píxeles nativos; se ajustan a pares (vídeo YUV 4:2:0).
+		/// </summary>
+		public bool OpenCrop (string uri, int left, int top, int width, int height, int videoWidth, int videoHeight, int stepMs)
+		{
+			Close ();
+			SampleStepMs = stepMs;
+			// Dentro del fotograma (una zona pegada al borde no puede pedir un recorte negativo)
+			left = Math.Clamp (left, 0, Math.Max (0, videoWidth - 2)) & ~1;
+			top = Math.Clamp (top, 0, Math.Max (0, videoHeight - 2)) & ~1;
+			width = Math.Min ((width + 1) & ~1, videoWidth - left);
+			height = Math.Min ((height + 1) & ~1, videoHeight - top);
+			int right = Math.Max (0, videoWidth - left - width), bottom = Math.Max (0, videoHeight - top - height);
+			IntPtr error;
+			pipeline = Native.gst_element_factory_make ("playbin", "clock-capturer");
+			if (pipeline == IntPtr.Zero)
+				throw new GstException ("playbin is not available");
+			Native.g_object_ref_sink (pipeline);
+			Native.gst_util_set_object_arg (pipeline, "uri", Gst.ToUri (uri));
+			Native.gst_util_set_object_arg (pipeline, "flags", "video");
+			IntPtr sinkBin = Native.gst_parse_bin_from_description (
+				"videorate drop-only=true ! video/x-raw,framerate=" + (1000 / stepMs) + "/1 ! videoconvert ! " +
+				"videocrop left=" + left + " top=" + top + " right=" + right + " bottom=" + bottom + " ! " +
+				"videoconvert ! video/x-raw,format=RGBA ! appsink name=frames sync=false max-buffers=4 enable-last-sample=false",
+				true, out error);
+			Gst.ThrowIfError (error, "Could not create the clock sink");
+			Gst.SetObjectProperty (pipeline, "video-sink", sinkBin);
+			appsink = Native.gst_bin_get_by_name (sinkBin, "frames");
+			Native.gst_element_set_state (pipeline, GstState.Paused);
+			if (Gst.WaitState (pipeline, StateTimeout) == GstStateChangeReturn.Failure) {
+				Close ();
+				return false;
+			}
+			return true;
+		}
+
+		/// <summary>Lectura seguida de la zona abierta con <see cref="OpenCrop"/>, con el PTS real de cada fotograma.</summary>
+		public System.Collections.Generic.IEnumerable<ClockFrame> CropSequence (int startMs, int endMs)
+		{
+			if (pipeline == IntPtr.Zero)
+				throw new InvalidOperationException ("Abrir con OpenCrop");
+			long position = (long)startMs * Native.NSECOND_PER_MSECOND;
+			if (!Native.gst_element_seek (pipeline, 1.0, GstFormat.Time, GstSeekFlags.Flush | GstSeekFlags.Accurate,
+				    GstSeekType.Set, position, GstSeekType.None, -1))
+				yield break;
+			Gst.WaitState (pipeline, StateTimeout);
+			Native.gst_element_set_state (pipeline, GstState.Playing);
+			ulong timeout = (ulong)(StateTimeout.TotalMilliseconds * Native.NSECOND_PER_MSECOND);
+			try {
+				while (true) {
+					IntPtr sample = Native.gst_app_sink_try_pull_sample (appsink, timeout);
+					if (sample == IntPtr.Zero)
+						yield break;
+					ClockFrame f = null;
+					try {
+						f = SampleToClockFrame (sample);
+					} finally {
+						Native.gst_mini_object_unref (sample);
+					}
+					if (f == null)
+						continue;
+					if (f.Ms >= endMs)
+						yield break;
+					yield return f;
+				}
+			} finally {
+				if (pipeline != IntPtr.Zero)
+					Native.gst_element_set_state (pipeline, GstState.Paused);
+			}
+		}
+
+		// GstBuffer: GstMiniObject (64 bytes en 64 bits) + pool (8) + pts (guint64) + dts + duration
+		const int BUFFER_PTS_OFFSET = 72;
+
+		static ClockFrame SampleToClockFrame (IntPtr sample)
+		{
+			IntPtr caps = Native.gst_sample_get_caps (sample);
+			IntPtr buffer = Native.gst_sample_get_buffer (sample);
+			if (caps == IntPtr.Zero || buffer == IntPtr.Zero)
+				return null;
+			IntPtr s = Native.gst_caps_get_structure (caps, 0);
+			if (!Native.gst_structure_get_int (s, "width", out int width) || !Native.gst_structure_get_int (s, "height", out int height) || width <= 0 || height <= 0)
+				return null;
+			long pts = Marshal.ReadInt64 (buffer, BUFFER_PTS_OFFSET);
+			if (pts < 0)
+				return null;   // GST_CLOCK_TIME_NONE
+			GstMapInfo map = new GstMapInfo ();
+			if (!Native.gst_buffer_map (buffer, ref map, GstMapFlags.Read))
+				return null;
+			try {
+				int stride = width * 4;
+				if ((long)map.size.ToUInt64 () < (long)stride * height)
+					return null;
+				var rgb = new byte[width * height * 3];
+				var row = new byte[stride];
+				for (int y = 0; y < height; y++) {
+					Marshal.Copy (map.data + y * stride, row, 0, stride);
+					for (int x = 0, o = y * width * 3; x < width; x++, o += 3) {
+						rgb [o] = row [x * 4]; rgb [o + 1] = row [x * 4 + 1]; rgb [o + 2] = row [x * 4 + 2];
+					}
+				}
+				return new ClockFrame { Ms = (int)(pts / Native.NSECOND_PER_MSECOND), Width = width, Height = height, Rgb = rgb };
+			} finally {
+				Native.gst_buffer_unmap (buffer, ref map);
 			}
 		}
 

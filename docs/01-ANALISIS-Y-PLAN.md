@@ -162,7 +162,7 @@ Cada fase termina con: pruebas automatizadas en verde, una prueba funcional real
 | Pruebas | Portar las 48 suites originales; cargar las plantillas `futsal.lct` y `FUTSAL.ltt` del Programa A; ida y vuelta (cargar, guardar, cargar); fuzzing básico de ficheros malformados |
 | Riesgos | APIs de Mono sin equivalente directo; diferencias de serialización de imágenes y colores |
 
-### Fase 2 — Motor multimedia (GStreamer 1.x)
+### Fase 2 — Motor multimedia (GStreamer 1.x) ✅ (completada; captura en directo y multicámara movidas a la fase 4)
 | Campo | Contenido |
 |---|---|
 | Descripción | Reproductor (búsqueda precisa, avance por fotograma, velocidad 0,1×–2×, reproducción de segmentos), descubridor de medios, renderizado de listas y eventos, conversor y captura (webcam, HDMI, IP) |

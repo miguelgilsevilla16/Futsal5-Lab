@@ -14,3 +14,4 @@ AnalizadorMatch se distribuye bajo **GPL v3 o posterior** (obra derivada de Long
 
 Recursos reutilizados del Programa A (GPL): código fuente de `longomatch-core` (commit `1c2a578`),
 catálogos de traducción `.po/.mo`. **No** se usa ningún fichero, recurso ni texto del Programa B.
+| ClosedXML 0.105 | MIT | Exportación de estadísticas a Excel (.xlsx) |

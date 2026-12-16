@@ -81,3 +81,10 @@ obj/
 *.user
 .vs/
 TestResults/
+docs/muestras/prueba-largo.mp4
+docs/muestras/partido-largo.mp4
+graphify-out/
+installer/*.exe
+docs/muestras/partido-pilaristas.mp4
+docs/muestras/pilaristas-inicio.mp4
+docs/muestras/pilaristas-min16.mp4

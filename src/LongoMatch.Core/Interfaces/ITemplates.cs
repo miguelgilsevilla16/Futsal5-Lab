@@ -35,6 +35,9 @@ namespace LongoMatch.Core.Interfaces
 
 		bool Exists (string name);
 
+		/// <summary>Plantilla del sistema (de solo lectura; Static no se serializa).</summary>
+		bool IsSystem (string name);
+
 		void Copy (string orig, string copy);
 
 		void Delete (string templateName);

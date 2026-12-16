@@ -46,6 +46,8 @@ namespace LongoMatch.Multimedia.GStreamer.Interop
 					throw new PlatformNotSupportedException ("AnalizadorMatch requires a 64-bit process");
 				Lib.RegisterResolver ();
 				IntPtr error;
+				if (OperatingSystem.IsWindows () && Lib.WindowsBinDir == null && Environment.GetEnvironmentVariable ("PATH")?.Contains ("gstreamer") != true)
+					throw new GstException ("GStreamer 1.x (MSVC 64 bits) no está instalado o no se encuentra. Instálelo desde gstreamer.freedesktop.org");
 				if (!Native.gst_init_check (IntPtr.Zero, IntPtr.Zero, out error))
 					throw new GstException ("GStreamer could not be initialized: " + TakeError (error));
 				messageTypeOffset = DetectMessageTypeOffset ();

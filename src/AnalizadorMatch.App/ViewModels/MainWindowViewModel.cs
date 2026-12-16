@@ -1,0 +1,303 @@
+//
+//  Copyright (C) 2026 AnalizadorMatch contributors
+//
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 3 of the License, or
+//  (at your option) any later version.
+//
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LongoMatch.Core.Store;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using AnalizadorMatch.App.ViewModels;
+
+namespace AnalizadorMatch.App.ViewModels
+{
+	public enum Section
+	{
+		Projects,
+		Analysis,
+		Dashboards,
+		Teams,
+		Statistics
+	}
+
+	/// <summary>
+	/// Estado de la ventana principal: sección activa, paneles visibles y proyecto abierto.
+	/// Sin datos ficticios: si no hay proyecto, la interfaz lo muestra como tal.
+	/// </summary>
+	public partial class MainWindowViewModel : ObservableObject
+	{
+		public MainWindowViewModel () : this (null)
+		{
+		}
+
+		public MainWindowViewModel (ProjectsViewModel projects, PlayerViewModel player = null)
+		{
+			Player = player;
+			Projects = projects;
+			Search = new SearchViewModel (SearchItems);
+			Prefs = PreferencesViewModel.Load (projects?.Services?.BaseDir);
+			if (projects?.Services != null) {
+				Dashboards = new DashboardEditorViewModel (projects.Services);
+				Teams = new TeamEditorViewModel (projects.Services);
+				Dashboards.Changed += projects.TemplatesChanged;
+				Teams.Changed += projects.TemplatesChanged;
+			}
+			if (projects != null)
+				projects.ProjectOpened += OnProjectOpened;
+		}
+
+		public ProjectsViewModel Projects { get; }
+
+		public DashboardEditorViewModel Dashboards { get; }
+
+		public SearchViewModel Search { get; }
+
+		/// <summary>Abre un lector de fotogramas del vídeo (null en pruebas: no se busca el marcador).</summary>
+		public Func<string, AnalizadorMatch.App.Scoreboard.IFrameSource> FrameSourceFactory { get; set; }
+
+		[ObservableProperty] ScoreboardSetupViewModel setup;
+
+		public PreferencesViewModel Prefs { get; }
+
+		[RelayCommand]
+		void OpenSearch () => Search.Open ();
+
+		IEnumerable<SearchResult> SearchItems ()
+		{
+			foreach (var (sec, name) in new[] { (Section.Projects, "Proyectos"), (Section.Analysis, "Análisis"), (Section.Dashboards, "Paneles de etiquetado"),
+				(Section.Teams, "Equipos"), (Section.Statistics, "Estadísticas") })
+				yield return new SearchResult { Title = "Ir a " + name, Detail = "sección", Go = () => Section = sec };
+			if (CanUndo)
+				yield return new SearchResult { Title = "Deshacer", Detail = "Ctrl+Z", Go = () => UndoCommand.Execute (null) };
+			if (CanRedo)
+				yield return new SearchResult { Title = "Rehacer", Detail = "Ctrl+Y", Go = () => RedoCommand.Execute (null) };
+			if (Project == null)
+				yield break;
+			foreach (var e in Project.Timeline.Where (x => !(x is StatEvent)).OrderBy (x => x.Start.MSeconds)) {
+				var ev = e;
+				string players = e.Players?.Count > 0 ? " · " + string.Join (", ", e.Players.Select (pl => (pl.Number + " " + pl.Name).Trim ())) : "";
+				var mt = MatchTime.At (Project, (e.EventTime ?? e.Start).MSeconds);
+				string when = mt == null ? "vídeo " + StatRow.Fmt (e.Start.MSeconds) : "min " + MatchTime.Minute (Project, e) + " · " + mt.Period + "ª parte";
+				yield return new SearchResult { Title = e.EventType.Name + players, Detail = when,
+					Go = () => {
+						Section = Section.Analysis;
+						if (Timeline != null)
+							Timeline.Selected = ev;
+						if (Player != null)
+							Player.Position = ev.Start.MSeconds;
+					} };
+			}
+		}
+
+		public TeamEditorViewModel Teams { get; }
+
+		public PlayerViewModel Player { get; }
+
+		[ObservableProperty] LongoMatch.Core.Store.Project project;
+
+		[ObservableProperty] TaggingViewModel tagging;
+
+		[ObservableProperty] TimelineViewModel timeline;
+
+		[ObservableProperty] StatisticsViewModel statistics;
+		[ObservableProperty] PlayersViewModel players;
+		[ObservableProperty] ZoneViewModel zone;
+		[ObservableProperty] PeriodsViewModel periods;
+		[ObservableProperty] MatchClockViewModel clock;
+
+		partial void OnSectionChanged (Section value)
+		{
+			if (value == Section.Statistics)
+				Statistics?.Refresh ();
+		}
+
+		void OnProjectOpened (LongoMatch.Core.Store.Project p)
+		{
+			Project = p;
+			Tagging = new TaggingViewModel (p, () => new LongoMatch.Core.Store.Time ((int)(Player?.Position ?? 0)), Projects.Save);
+			Timeline = new TimelineViewModel (p, Tagging.Buttons, Projects.Save);
+			Timeline.Zoom = Prefs.DefaultZoom;
+			Tagging.EventAdded += (t, ms) => {
+				if (Prefs.PauseOnTag && Player?.Playing == true)
+					Player.PlayPauseCommand.Execute (null);
+			};
+			Tagging.EventAdded += Timeline.Added;
+			Tagging.EventAdded += (t, ms) => {
+				var ev = Tagging.LastAdded;
+				Push ("Crear " + ev.EventType.Name, () => p.RemoveEvents (new List<TimelineEvent> { ev }), () => p.Timeline.Add (ev));
+			};
+			undo.Clear ();
+			redo.Clear ();
+			Statistics = new StatisticsViewModel (p, Tagging.Buttons, Projects?.Partner (p));
+			Players = new PlayersViewModel (p, () => Timeline?.Selected ?? Tagging?.LastAdded, () => {
+				Projects.Save (p);
+				Timeline.Refresh ();
+			}, () => (int)(Player?.Position ?? 0));
+			Zone = new ZoneViewModel (p, () => Timeline?.Selected ?? Tagging?.LastAdded, () => Projects.Save (p));
+			bool resume = false;
+			Tagging.EventAdded += (t, ms) => {
+				Zone.Refresh ();
+				// Campo grande para marcar dónde ha ocurrido; el vídeo espera mientras se elige
+				if (Prefs.AskZone && ZoneViewModel.UsesZone (p, t)) {
+					if (Player?.IsPlaying == true) {
+						Player.PlayPauseCommand.Execute (null);
+						resume = true;
+					}
+					Zone.Ask ();
+				}
+			};
+			Zone.PropertyChanged += (s, e) => {
+				if (e.PropertyName == nameof (ZoneViewModel.Asking) && !Zone.Asking && resume) {
+					resume = false;
+					if (Player?.IsPlaying == false)
+						Player.PlayPauseCommand.Execute (null);
+				}
+			};
+			Timeline.PropertyChanged += (s, e) => {
+				if (e.PropertyName == nameof (TimelineViewModel.Selected))
+					Zone.Refresh ();
+			};
+			Periods = new PeriodsViewModel (p, () => new Time ((int)(Player?.Position ?? 0)), () => {
+				Projects.Save (p);
+				Clock?.Update ();
+			});
+			Clock = new MatchClockViewModel (p, () => (int)(Player?.Position ?? 0), () => Projects.Save (p));
+			Tagging.EventAdded += (t, ms) => Clock.Update ();
+			Timeline.PropertyChanged += (s, e) => {
+				if (e.PropertyName == nameof (TimelineViewModel.Version))
+					Clock.Update ();
+			};
+			if (Player != null)
+				Player.PropertyChanged += (s, e) => {
+					if (e.PropertyName == nameof (PlayerViewModel.Position)) {
+						Clock.Update ();
+						Players?.PositionChanged ();
+					}
+				};
+			Setup = new ScoreboardSetupViewModel (p, FrameSourceFactory, () => Projects.Save (p));
+			Setup.StopsChanged += () => Clock?.Update ();
+			Tagging.EventAdded += (t, ms) => Players.Refresh ();
+			Timeline.PropertyChanged += (s, e) => {
+				if (e.PropertyName == nameof (TimelineViewModel.Selected))
+					Players.Refresh ();
+			};
+			var d = p.Description;
+			ProjectName = string.IsNullOrWhiteSpace (d.Competition) ? d.LocalName + " – " + d.VisitorName :
+				d.LocalName + " – " + d.VisitorName + " · " + d.Competition;
+			Section = Section.Analysis;
+			if (p.Description.FileSet.Count > 0)
+				Player?.Open (p.Description.FileSet [0]);
+			if (FrameSourceFactory != null && Setup.NeedsSetup)
+				_ = Setup.Start ();
+			else if (FrameSourceFactory != null && p.Scoreboard?.NoClock == false && p.Scoreboard.StartMs == null)
+				_ = Setup.ScanStops ();
+		}
+
+		[ObservableProperty]
+		[NotifyPropertyChangedFor (nameof (IsAnalysis))]
+		Section section = Section.Projects;
+
+		[ObservableProperty] bool leftPaneVisible = true;
+		[ObservableProperty] bool rightPaneVisible = true;
+		[ObservableProperty] bool timelineVisible = true;
+
+		[ObservableProperty]
+		[NotifyPropertyChangedFor (nameof (HasProject), nameof (WindowTitle), nameof (ProjectTitle))]
+		string projectName;
+
+		[ObservableProperty] string status = "Listo";
+
+		public bool IsAnalysis => Section == Section.Analysis;
+
+		public bool HasProject => !string.IsNullOrEmpty (ProjectName);
+
+		public string ProjectTitle => HasProject ? ProjectName : "Ningún proyecto abierto";
+
+		public string WindowTitle => HasProject ? ProjectName + " — AnalizadorMatch" : "AnalizadorMatch";
+
+		[RelayCommand]
+		void ShowSection (Section s) => Section = s;
+
+		[RelayCommand]
+		void ToggleLeftPane () => LeftPaneVisible = !LeftPaneVisible;
+
+		[RelayCommand]
+		void ToggleRightPane () => RightPaneVisible = !RightPaneVisible;
+
+		/// <summary>Intro: reproduce solo el evento seleccionado.</summary>
+		[RelayCommand]
+		void PlaySelected ()
+		{
+			var e = Timeline?.Selected;
+			if (e != null)
+				Player?.PlaySegment (e.Start.MSeconds, e.Stop.MSeconds);
+		}
+
+		/// <summary>Supr: borra el evento seleccionado.</summary>
+		[RelayCommand]
+		void DeleteSelected ()
+		{
+			var sel = Timeline?.Selected;
+			string name = sel?.EventType?.Name;
+			if (Timeline?.DeleteSelected () == true) {
+				var p = Project;
+				Push ("Borrar " + name, () => p.Timeline.Add (sel), () => p.RemoveEvents (new List<TimelineEvent> { sel }));
+				Tagging?.Recount ();
+				Status = "Evento eliminado: " + name;
+			}
+		}
+
+		// Deshacer / rehacer: crear, mover/redimensionar y borrar eventos.
+		readonly Stack<(string Label, Action Undo, Action Redo)> undo = new (), redo = new ();
+
+		void Push (string label, Action u, Action r)
+		{
+			undo.Push ((label, u, r));
+			redo.Clear ();
+			UndoCommand.NotifyCanExecuteChanged ();
+			RedoCommand.NotifyCanExecuteChanged ();
+		}
+
+		/// <summary>Un evento se ha movido o redimensionado en la línea temporal.</summary>
+		public void EventEdited (TimelineEvent e, int s0, int t0)
+		{
+			int s1 = e.Start.MSeconds, t1 = e.Stop.MSeconds;
+			Timeline?.EventEdited (e);
+			Push ("Editar " + e.EventType.Name, () => { e.Start = new Time (s0); e.Stop = new Time (t0); },
+				() => { e.Start = new Time (s1); e.Stop = new Time (t1); });
+		}
+
+		bool CanUndo => undo.Count > 0;
+		bool CanRedo => redo.Count > 0;
+
+		[RelayCommand (CanExecute = nameof (CanUndo))]
+		void Undo () => Step (undo, redo, true);
+
+		[RelayCommand (CanExecute = nameof (CanRedo))]
+		void Redo () => Step (redo, undo, false);
+
+		void Step (Stack<(string, Action, Action)> from, Stack<(string, Action, Action)> to, bool isUndo)
+		{
+			var st = from.Pop ();
+			(isUndo ? st.Item2 : st.Item3) ();
+			to.Push (st);
+			if (Timeline != null)
+				Timeline.Selected = null;
+			Projects.Save (Project);
+			Timeline?.Refresh ();
+			Tagging?.Recount ();
+			Statistics?.Refresh ();
+			Status = (isUndo ? "Deshecho: " : "Rehecho: ") + st.Item1;
+			UndoCommand.NotifyCanExecuteChanged ();
+			RedoCommand.NotifyCanExecuteChanged ();
+		}
+
+		[RelayCommand]
+		void ToggleTimeline () => TimelineVisible = !TimelineVisible;
+	}
+}

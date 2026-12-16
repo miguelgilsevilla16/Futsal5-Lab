@@ -211,3 +211,21 @@ namespace Tests.Compat
 		}
 	}
 }
+
+namespace Tests.Compat
+{
+	[TestFixture]
+	public class TestColorFormat
+	{
+		[Test]
+		public void RgbStringIsZeroPaddedAndRoundTrips ()
+		{
+			// LongoMatch 1.1.1 producía "#FF00" para el rojo (sin relleno a dos dígitos).
+			var red = new LongoMatch.Core.Common.Color (255, 0, 0);
+			Assert.AreEqual ("#FF0000", red.ToRGBString (false));
+			Assert.AreEqual ("#FF0000FF", red.ToRGBString (true));
+			var c = new LongoMatch.Core.Common.Color (1, 2, 3, 4);
+			Assert.AreEqual (c.ToRGBString (true), LongoMatch.Core.Common.Color.Parse (c.ToRGBString (true)).ToRGBString (true));
+		}
+	}
+}

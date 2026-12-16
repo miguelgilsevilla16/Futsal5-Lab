@@ -74,9 +74,9 @@ namespace LongoMatch.Core.Common
 		public string ToRGBString (bool with_alpha)
 		{
 			if (with_alpha) {
-				return string.Format ("#{0:X}{1:X}{2:X}{3:X}", R, G, B, A);
+				return string.Format ("#{0:X2}{1:X2}{2:X2}{3:X2}", R, G, B, A);
 			} else {
-				return string.Format ("#{0:X}{1:X}{2:X}", R, G, B);
+				return string.Format ("#{0:X2}{1:X2}{2:X2}", R, G, B);
 			}
 		}
 

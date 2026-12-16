@@ -1,0 +1,165 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AnalizadorMatch.App.ViewModels"
+             xmlns:v="using:AnalizadorMatch.App.Views"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="AnalizadorMatch.App.Views.StatisticsView"
+             x:DataType="vm:StatisticsViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="pane-header">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Classes="primary" Margin="4,0,0,0" Click="OnExportExcel" ToolTip.Tip="Libro Excel con resumen, categorías, partes, jugadores y lista de eventos">Exportar Excel</Button>
+        <Button DockPanel.Dock="Right" Click="OnExport" ToolTip.Tip="Guardar la tabla de categorías como CSV">Exportar CSV</Button>
+        <CheckBox DockPanel.Dock="Right" Margin="0,0,12,0" IsChecked="{Binding ShowAll}" Content="Mostrar categorías sin eventos"/>
+        <CheckBox DockPanel.Dock="Right" Margin="0,0,12,0" IsChecked="{Binding WholeMatch}" IsVisible="{Binding HasPartner}" Content="Partido completo (las dos partes)" ToolTip.Tip="Incluye los eventos del proyecto con la otra parte del partido"/>
+        <TextBlock Classes="pane-title" Text="ESTADÍSTICAS POR CATEGORÍA"/>
+      </DockPanel>
+    </Border>
+    <TextBlock DockPanel.Dock="Top" Margin="8,6,8,0" FontWeight="SemiBold" Text="{Binding Game}" IsVisible="{Binding Game, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+    <TextBlock DockPanel.Dock="Top" Margin="8,6" Classes="secondary" Text="{Binding Summary}"/>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="240,8,240,8,70,8,70,8,90,8,90" Margin="8,0,8,4">
+      <TextBlock Text="Categoría"/><TextBlock Grid.Column="2" Text="Eventos"/>
+      <TextBlock Grid.Column="4" Text="Nº" HorizontalAlignment="Right"/><TextBlock Grid.Column="6" Text="%" HorizontalAlignment="Right"/>
+      <TextBlock Grid.Column="8" Text="Tiempo total" HorizontalAlignment="Right"/><TextBlock Grid.Column="10" Text="Media" HorizontalAlignment="Right"/>
+    </Grid>
+    <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource AmBorderBrush}" Margin="8,0"/>
+    <ScrollViewer>
+     <StackPanel>
+      <ItemsControl ItemsSource="{Binding Shown}" Margin="8,2,8,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:StatRow">
+            <Grid ColumnDefinitions="240,8,240,8,70,8,70,8,90,8,90" Height="26">
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Border Width="8" Height="8" CornerRadius="1" Background="{Binding Color}"/>
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
+              </StackPanel>
+              <Border Grid.Column="2" Height="12" CornerRadius="2" HorizontalAlignment="Left" Width="{Binding Bar}" Background="{Binding Color}"/>
+              <TextBlock Grid.Column="4" Classes="mono" Text="{Binding Count}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="6" Classes="mono secondary" Text="{Binding Share}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="8" Classes="mono" Text="{Binding Total}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="10" Classes="mono secondary" Text="{Binding Average}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Por parte -->
+      <StackPanel Margin="8,12,8,0" IsVisible="{Binding HasPeriods}">
+        <TextBlock Classes="pane-title" Text="POR PARTE" Margin="0,0,0,4"/>
+        <Grid ColumnDefinitions="160,80,80,80,110,110"><TextBlock Text="Parte"/><TextBlock Grid.Column="1" Text="Eventos"/><TextBlock Grid.Column="2" Text="Goles"/><TextBlock Grid.Column="3" Text="Tiros"/><TextBlock Grid.Column="4" Text="Faltas com."/><TextBlock Grid.Column="5" Text="Faltas rec."/></Grid>
+        <ItemsControl ItemsSource="{Binding PeriodRows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PeriodStatRow">
+              <Grid ColumnDefinitions="160,80,80,80,110,110" Height="24">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Events}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Goals}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Shots}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="4" Classes="mono" Text="{Binding FoulsCommitted}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="5" Classes="mono" Text="{Binding FoulsReceived}" VerticalAlignment="Center"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Minutos en pista y quintetos -->
+      <StackPanel Margin="8,12,8,0" IsVisible="{Binding HasLineups}">
+        <DockPanel>
+          <ComboBox DockPanel.Dock="Right" SelectedIndex="{Binding LineupTeam}" MinWidth="120">
+            <ComboBoxItem>Local</ComboBoxItem>
+            <ComboBoxItem>Visitante</ComboBoxItem>
+          </ComboBox>
+          <TextBlock Classes="pane-title" Text="MINUTOS EN PISTA Y +/−" VerticalAlignment="Center"/>
+        </DockPanel>
+        <Grid ColumnDefinitions="220,90,80,80,60" Margin="0,4,0,0"><TextBlock Text="Jugador"/><TextBlock Grid.Column="1" Text="Minutos"/><TextBlock Grid.Column="2" Text="GF en pista"/><TextBlock Grid.Column="3" Text="GC en pista"/><TextBlock Grid.Column="4" Text="+/−"/></Grid>
+        <ItemsControl ItemsSource="{Binding CourtRows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:OnCourtRow">
+              <Grid ColumnDefinitions="220,90,80,80,60" Height="24">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Minutes}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Classes="mono" Text="{Binding For}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Against}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="4" Classes="mono" Text="{Binding PlusMinus}" VerticalAlignment="Center"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="pane-title" Text="QUINTETOS MÁS UTILIZADOS" Margin="0,10,0,4"/>
+        <Grid ColumnDefinitions="220,90,80,80,60"><TextBlock Text="Quinteto (dorsales)"/><TextBlock Grid.Column="1" Text="Minutos"/><TextBlock Grid.Column="2" Text="GF"/><TextBlock Grid.Column="3" Text="GC"/><TextBlock Grid.Column="4" Text="+/−"/></Grid>
+        <ItemsControl ItemsSource="{Binding FiveRows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:OnCourtRow">
+              <Grid ColumnDefinitions="220,90,80,80,60" Height="24">
+                <TextBlock Classes="mono" Text="{Binding Label}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Minutes}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Classes="mono" Text="{Binding For}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Against}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="4" Classes="mono" Text="{Binding PlusMinus}" VerticalAlignment="Center"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Mapa del campo -->
+      <StackPanel Margin="8,12,8,0" IsVisible="{Binding HasZones}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+            <CheckBox IsChecked="{Binding HeatMode}" Content="Manchas de calor"/>
+            <Button Click="OnExportMap" ToolTip.Tip="Guardar el mapa con su leyenda como imagen PNG">Exportar imagen…</Button>
+          </StackPanel>
+          <TextBlock Classes="pane-title" Text="MAPA DEL CAMPO" VerticalAlignment="Center"/>
+        </DockPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+          <ComboBox Name="HeatCategoryBox" ItemsSource="{Binding HeatCategories}" SelectedItem="{Binding HeatCategory}" MinWidth="200"/>
+          <ComboBox ItemsSource="{Binding HeatPlayers}" SelectedItem="{Binding HeatPlayer}" MinWidth="200"/>
+          <TextBlock Classes="secondary" VerticalAlignment="Center" Text="{Binding HeatText}"/>
+        </StackPanel>
+        <Border Name="HeatExport" HorizontalAlignment="Left" Background="{StaticResource AmPanelBrush}" Padding="8" Margin="0,4,0,0">
+          <StackPanel Spacing="6">
+            <v:PitchControl Name="HeatPitch" Heat="{Binding HeatMode}" Attack="→" Points="{Binding HeatPoints}" Width="560" Height="290"/>
+            <ItemsControl ItemsSource="{Binding HeatLegend}" MaxWidth="560">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LegendItem">
+                  <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,2">
+                    <Ellipse Width="10" Height="10" Fill="{Binding Brush}" VerticalAlignment="Center"/>
+                    <TextBlock FontSize="12" VerticalAlignment="Center"><Run Text="{Binding Name}"/><Run Text=" ("/><Run Text="{Binding Count}"/><Run Text=")"/></TextBlock>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" MaxWidth="560" Text="Equipo local atacando siempre hacia la derecha: se juntan las dos partes aunque cambie de campo."/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- Por jugador -->
+      <StackPanel Margin="8,12,8,8" IsVisible="{Binding HasPlayers}">
+        <TextBlock Classes="pane-title" Text="POR JUGADOR" Margin="0,0,0,4"/>
+        <Grid ColumnDefinitions="220,70,60,70,60,75,90,80,80,70"><TextBlock Text="Jugador"/><TextBlock Grid.Column="1" Text="Eventos"/><TextBlock Grid.Column="2" Text="Tiros"/><TextBlock Grid.Column="3" Text="A puerta"/><TextBlock Grid.Column="4" Text="Goles"/><TextBlock Grid.Column="5" Text="Pérdidas"/><TextBlock Grid.Column="6" Text="Recuperac."/><TextBlock Grid.Column="7" Text="Faltas com."/><TextBlock Grid.Column="8" Text="Faltas rec."/><TextBlock Grid.Column="9" Text="Paradas"/></Grid>
+        <ItemsControl ItemsSource="{Binding PlayerRows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PlayerStatRow">
+              <Grid ColumnDefinitions="220,70,60,70,60,75,90,80,80,70" Height="24">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Events}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Shots}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="3" Classes="mono" Text="{Binding OnTarget}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="4" Classes="mono" Text="{Binding Goals}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="5" Classes="mono" Text="{Binding Losses}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="6" Classes="mono" Text="{Binding Recoveries}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="7" Classes="mono" Text="{Binding FoulsCommitted}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="8" Classes="mono" Text="{Binding FoulsReceived}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="9" Classes="mono" Text="{Binding Saves}" VerticalAlignment="Center"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+     </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

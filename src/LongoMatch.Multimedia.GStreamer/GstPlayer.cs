@@ -54,7 +54,11 @@ namespace LongoMatch.Multimedia.GStreamer
 		/// Crea un reproductor. Los sumideros son configurables para pruebas o
 		/// entornos sin pantalla/audio (p. ej. "fakesink sync=true").
 		/// </summary>
-		public GstPlayer (string videoSink = null, string audioSink = null)
+		public GstPlayer () : this (null, null)
+		{
+		}
+
+		public GstPlayer (string videoSink, string audioSink = null)
 		{
 			Gst.Init ();
 			videoSinkDescription = videoSink;

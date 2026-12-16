@@ -1,0 +1,342 @@
+//
+//  Copyright (C) 2026 AnalizadorMatch contributors
+//
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 3 of the License, or
+//  (at your option) any later version.
+//
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using LongoMatch.Core.Store;
+
+namespace AnalizadorMatch.App.ViewModels
+{
+	public class StatRow
+	{
+		public string Name { get; set; }
+		public string Color { get; set; }
+		public int Count { get; set; }
+		public double TotalMs { get; set; }
+		public string Total => Fmt (TotalMs);
+		public string Average => Count == 0 ? "—" : Fmt (TotalMs / Count);
+		public string Share { get; set; }
+		/// <summary>Ancho de la barra (px), proporcional al número de eventos.</summary>
+		public double Bar { get; set; }
+
+		internal static string Fmt (double ms)
+		{
+			var t = TimeSpan.FromMilliseconds (ms);
+			return t.TotalHours >= 1 ? string.Format ("{0}:{1:00}:{2:00}", (int)t.TotalHours, t.Minutes, t.Seconds) :
+				string.Format ("{0}:{1:00}", t.Minutes, t.Seconds);
+		}
+	}
+
+	public class PlayerStatRow
+	{
+		public string Label { get; set; }
+		public int Events { get; set; }
+		public int Shots { get; set; }
+		public int OnTarget { get; set; }
+		public int Goals { get; set; }
+		public int Losses { get; set; }
+		public int Recoveries { get; set; }
+		public int FoulsCommitted { get; set; }
+		public int FoulsReceived { get; set; }
+		public int Saves { get; set; }
+	}
+
+	public class PeriodStatRow
+	{
+		public string Name { get; set; }
+		public int Events { get; set; }
+		public string Goals { get; set; }
+		public int Shots { get; set; }
+		public int FoulsCommitted { get; set; }
+		public int FoulsReceived { get; set; }
+	}
+
+	/// <summary>Estadísticas del proyecto abierto: por categoría del panel, eventos y tiempo.</summary>
+	public partial class StatisticsViewModel : ObservableObject
+	{
+		const double BAR = 220;
+		readonly Project project;
+		readonly List<TagButtonViewModel> buttons;
+		readonly Project partner;
+
+		/// <param name="partner">Proyecto con la otra parte del mismo partido (un vídeo por parte), o null.</param>
+		public StatisticsViewModel (Project project, List<TagButtonViewModel> buttons, Project partner = null)
+		{
+			this.project = project;
+			this.buttons = buttons;
+			this.partner = partner;
+			wholeMatch = partner != null;
+			Refresh ();
+		}
+
+		/// <summary>Hay otro proyecto con la otra parte del partido.</summary>
+		public bool HasPartner => partner != null;
+
+		/// <summary>Estadísticas del partido completo (este vídeo y el de la otra parte) o solo de este vídeo.</summary>
+		[ObservableProperty] bool wholeMatch;
+
+		partial void OnWholeMatchChanged (bool value) => Refresh ();
+
+		/// <summary>Eventos incluidos, con el proyecto al que pertenecen (para su minuto de partido), en orden de partido.</summary>
+		List<(Project P, TimelineEvent E)> Items ()
+		{
+			// Los cambios de jugadores (StatEvent) no son eventos de juego
+			var list = project.Timeline.Where (e => !(e is StatEvent)).Select (e => (project, e)).ToList ();
+			if (WholeMatch && partner != null)
+				list.AddRange (partner.Timeline.Where (e => !(e is StatEvent)).Select (e => (partner, e)));
+			return list.OrderBy (x => MatchTime.At (x.Item1, (x.e.EventTime ?? x.e.Start).MSeconds) is MatchTime.Moment m ? m.Period : 0)
+				.ThenBy (x => MatchTime.At (x.Item1, (x.e.EventTime ?? x.e.Start).MSeconds)?.ElapsedMs ?? 0)
+				.ThenBy (x => x.e.Start.MSeconds).ToList ();
+		}
+
+		[ObservableProperty]
+		[NotifyPropertyChangedFor (nameof (Shown))]
+		List<StatRow> rows;
+
+		/// <summary>Mostrar también las categorías sin eventos.</summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor (nameof (Shown))]
+		bool showAll;
+
+		public List<StatRow> Shown => ShowAll ? Rows : Rows?.Where (r => r.Count > 0).ToList ();
+		[ObservableProperty] string summary;
+		[ObservableProperty] List<PlayerStatRow> playerRows;
+		[ObservableProperty] List<PeriodStatRow> periodRows;
+		public bool HasPlayers => PlayerRows?.Count > 0;
+		public bool HasPeriods => PeriodRows?.Count > 0;
+		partial void OnPlayerRowsChanged (List<PlayerStatRow> v) => OnPropertyChanged (nameof (HasPlayers));
+		partial void OnPeriodRowsChanged (List<PeriodStatRow> v) => OnPropertyChanged (nameof (HasPeriods));
+
+		static readonly string[] shotNames = { "Tiro", "Tiro a puerta", "Tiro bloqueado" };
+
+		static int C (IEnumerable<TimelineEvent> evs, params string[] names) => evs.Count (e => names.Contains (e.EventType.Name));
+
+		// ---- Minutos en pista, +/− y quintetos (cambios marcados en «En pista») ----
+		/// <summary>0 = local, 1 = visitante (desplegable: dos botones de opción enlazados entraban en bucle al cambiar de proyecto).</summary>
+		[ObservableProperty] int lineupTeam;
+		bool LineupVisitor => LineupTeam == 1;
+		[ObservableProperty] List<OnCourtRow> courtRows = new List<OnCourtRow> ();
+		[ObservableProperty] List<OnCourtRow> fiveRows = new List<OnCourtRow> ();
+		[ObservableProperty] bool hasLineups;
+
+		partial void OnLineupTeamChanged (int value) => UpdateLineups ();
+
+		List<(Project, int)> LineupProjects ()
+		{
+			var list = new List<(Project, int)> { (project, Lineups.End (project)) };
+			if (WholeMatch && partner != null)
+				list.Add ((partner, Lineups.End (partner)));
+			return list;
+		}
+
+		void UpdateLineups ()
+		{
+			var ps = LineupProjects ();
+			HasLineups = ps.Any (x => x.Item1.Timeline.OfType<SubstitutionEvent> ().Any ());
+			CourtRows = Lineups.Players (ps, LineupVisitor);
+			FiveRows = Lineups.Fives (ps, LineupVisitor).Take (10).ToList ();
+		}
+
+		// ---- Mapa de calor: eventos con zona del campo, filtrables por categoría y jugador ----
+		public const string ALL_CATEGORIES = "Todas las categorías", ALL_PLAYERS = "Todos los jugadores";
+		[ObservableProperty] List<string> heatCategories = new List<string> { ALL_CATEGORIES };
+		[ObservableProperty] List<string> heatPlayers = new List<string> { ALL_PLAYERS };
+		[ObservableProperty] string heatCategory = ALL_CATEGORIES;
+		[ObservableProperty] string heatPlayer = ALL_PLAYERS;
+		[ObservableProperty] List<PitchPoint> heatPoints = new List<PitchPoint> ();
+		[ObservableProperty] string heatText;
+		[ObservableProperty] bool hasZones;
+		/// <summary>Leyenda del mapa: categoría, color y número de eventos.</summary>
+		[ObservableProperty] List<LegendItem> heatLegend = new List<LegendItem> ();
+		/// <summary>Puntos o manchas de calor.</summary>
+		[ObservableProperty] bool heatMode = true;
+
+		partial void OnHeatCategoryChanged (string value) => UpdateHeat ();
+		partial void OnHeatPlayerChanged (string value) => UpdateHeat ();
+
+		static string PlayerLabel (Player pl) => (pl.Number + " · " + pl.Name + " " + pl.LastName).Trim ();
+
+		List<TimelineEvent> zoned = new List<TimelineEvent> ();
+
+		void UpdateHeat ()
+		{
+			var colors = buttons.GroupBy (b => b.Name).ToDictionary (g => g.Key, g => g.First ().Color);
+			var sel = zoned.Where (e => (HeatCategory == null || HeatCategory == ALL_CATEGORIES || e.EventType.Name == HeatCategory) &&
+				(HeatPlayer == null || HeatPlayer == ALL_PLAYERS || (e.Players ?? new List<Player> ()).Any (pl => PlayerLabel (pl) == HeatPlayer))).ToList ();
+			HeatLegend = sel.GroupBy (e => e.EventType.Name).OrderByDescending (g => g.Count ()).Select (g => new LegendItem {
+				Name = g.Key, Count = g.Count (), Color = colors.TryGetValue (g.Key, out var c) ? c : "#E8A33D" }).ToList ();
+			HeatPoints = sel.Select (e => {
+				var pt = ZoneViewModel.Of (e);
+				return new PitchPoint { X = pt.X, Y = pt.Y, Color = colors.TryGetValue (e.EventType.Name, out var c) ? c : null };
+			}).ToList ();
+			int Third (int k) => sel.Count (e => (int)Math.Min (2, ZoneViewModel.Of (e).X * 3) == k);
+			HeatText = sel.Count == 0 ? "Ningún evento con zona para este filtro." :
+				string.Format ("{0} eventos · campo propio {1} · zona media {2} · campo rival {3}", sel.Count, Third (0), Third (1), Third (2));
+		}
+
+		/// <summary>Resumen de juego (si el panel tiene esas categorías): tiros, goles, pérdidas…</summary>
+		[ObservableProperty] string game;
+
+		public void Refresh ()
+		{
+			var items = Items ();
+			var all = items.Select (x => x.E).ToList ();
+			var list = buttons.GroupBy (b => b.Name).Select (g => {
+				var evs = all.Where (e => e.EventType?.Name == g.Key).ToList ();
+				return new StatRow { Name = g.First ().Name, Color = g.First ().Color, Count = evs.Count,
+					TotalMs = evs.Sum (e => Math.Max (0, e.Stop.MSeconds - e.Start.MSeconds)) };
+			}).ToList ();
+			int total = list.Sum (r => r.Count);
+			int max = Math.Max (1, list.Max (r => (int?)r.Count) ?? 1);
+			foreach (var r in list) {
+				r.Share = total == 0 ? "—" : (100.0 * r.Count / total).ToString ("0.#", CultureInfo.GetCultureInfo ("es-ES")) + " %";
+				r.Bar = BAR * r.Count / max;
+			}
+			int N (string name) => list.Where (r => r.Name == name).Sum (r => r.Count);
+			var parts = new List<string> ();
+			if (list.Any (r => r.Name == "Tiro" || r.Name == "Tiro a puerta")) {
+				int onTarget = N ("Tiro a puerta"), shots = N ("Tiro") + N ("Tiro bloqueado") + onTarget;
+				parts.Add (string.Format ("Tiros: {0} ({1} a puerta{2})", shots, onTarget,
+					shots == 0 ? "" : ", " + (100 * onTarget / shots) + " %"));
+			}
+			if (list.Any (r => r.Name == "Tiro rival" || r.Name == "Parada"))
+				parts.Add (string.Format ("Tiros rival: {0} · Paradas: {1}", N ("Tiro rival"), N ("Parada")));
+			if (list.Any (r => r.Name == "Gol a favor"))
+				parts.Add (string.Format ("Goles: {0}–{1}", N ("Gol a favor"), N ("Gol en contra")));
+			if (list.Any (r => r.Name == "Pérdida"))
+				parts.Add (string.Format ("Pérdidas: {0} · Recuperaciones: {1}", N ("Pérdida"), N ("Recuperación")));
+			if (list.Any (r => r.Name == "Falta cometida"))
+				parts.Add (string.Format ("Faltas: {0} cometidas · {1} recibidas", N ("Falta cometida"), N ("Falta recibida")));
+			Game = parts.Count == 0 ? null : string.Join ("   ·   ", parts);
+			// Jugadores: por dorsal y nombre (cada proyecto tiene su copia de la plantilla)
+			string Key (Player pl) => pl.Number + "|" + pl.Name + "|" + pl.LastName;
+			var players = all.Where (e => e.Players != null).SelectMany (e => e.Players).GroupBy (Key).Select (g => g.First ());
+			PlayerRows = players.Select (pl => {
+				var evs = all.Where (e => e.Players != null && e.Players.Any (x => Key (x) == Key (pl))).ToList ();
+				return new PlayerStatRow {
+					Label = (pl.Number + " · " + pl.Name + " " + pl.LastName).Trim (), Events = evs.Count,
+					Shots = C (evs, shotNames), OnTarget = C (evs, "Tiro a puerta"), Goals = C (evs, "Gol a favor"),
+					Losses = C (evs, "Pérdida"), Recoveries = C (evs, "Recuperación"), FoulsCommitted = C (evs, "Falta cometida"),
+					FoulsReceived = C (evs, "Falta recibida"), Saves = C (evs, "Parada")
+				};
+			}).OrderByDescending (r => r.Events).ToList ();
+			// Partes: marcadas a mano o detectadas en el marcador (MatchTime)
+			PeriodRows = items.Select (x => (x.E, M: MatchTime.At (x.P, (x.E.EventTime ?? x.E.Start).MSeconds))).Where (x => x.M != null)
+				.GroupBy (x => x.M.Period).OrderBy (g => g.Key).Select (g => {
+				var evs = g.Select (x => x.E).ToList ();
+				return new PeriodStatRow {
+					Name = g.Key + "ª parte", Events = evs.Count, Shots = C (evs, shotNames),
+					Goals = C (evs, "Gol a favor") + "–" + C (evs, "Gol en contra"),
+					FoulsCommitted = C (evs, "Falta cometida"), FoulsReceived = C (evs, "Falta recibida")
+				};
+			}).ToList ();
+			Rows = list.OrderByDescending (r => r.Count).ThenBy (r => r.Name).ToList ();
+			zoned = all.Where (e => ZoneViewModel.Of (e) != null).ToList ();
+			HasZones = zoned.Count > 0;
+			HeatCategories = new [] { ALL_CATEGORIES }.Concat (zoned.Select (e => e.EventType.Name).Distinct ().OrderBy (n => n)).ToList ();
+			HeatPlayers = new [] { ALL_PLAYERS }.Concat (zoned.Where (e => e.Players != null).SelectMany (e => e.Players).Select (PlayerLabel).Distinct ().OrderBy (n => n)).ToList ();
+			if (!HeatCategories.Contains (HeatCategory))
+				HeatCategory = ALL_CATEGORIES;
+			if (!HeatPlayers.Contains (HeatPlayer))
+				HeatPlayer = ALL_PLAYERS;
+			UpdateHeat ();
+			UpdateLineups ();
+			Summary = total == 0 ? "Aún no hay eventos etiquetados en este proyecto." :
+				string.Format ("{0} eventos · {1} etiquetados · {2} categorías usadas", total,
+					StatRow.Fmt (list.Sum (r => r.TotalMs)), list.Count (r => r.Count > 0));
+		}
+
+		/// <summary>
+		/// Libro Excel con hojas Resumen, Categorías, Partes, Jugadores y Eventos.
+		/// </summary>
+		public void SaveExcel (System.IO.Stream output)
+		{
+			using var wb = new ClosedXML.Excel.XLWorkbook ();
+			void Sheet (string name, string[] head, IEnumerable<object[]> rows)
+			{
+				var ws = wb.Worksheets.Add (name);
+				for (int c = 0; c < head.Length; c++)
+					ws.Cell (1, c + 1).Value = head [c];
+				var hr = ws.Range (1, 1, 1, head.Length);
+				hr.Style.Font.Bold = true;
+				hr.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml ("#DDE6F3");
+				int r = 2;
+				foreach (var row in rows) {
+					for (int c = 0; c < row.Length; c++)
+						ws.Cell (r, c + 1).Value = ClosedXML.Excel.XLCellValue.FromObject (row [c]);
+					r++;
+				}
+				ws.SheetView.FreezeRows (1);
+				ws.Columns ().AdjustToContents ();
+			}
+			var desc = project.Description;
+			Sheet ("Resumen", new[] { "Dato", "Valor" }, new[] {
+				new object[] { "Partido", desc.LocalName + " – " + desc.VisitorName },
+				new object[] { "Competición", desc.Competition ?? "" },
+				new object[] { "Fecha", desc.MatchDate.ToString ("dd/MM/yyyy") },
+				new object[] { "Eventos", Rows.Sum (x => x.Count) },
+				new object[] { "Resumen de juego", Game ?? "" },
+			});
+			Sheet ("Categorías", new[] { "Categoría", "Eventos", "Porcentaje", "Tiempo total (s)", "Duración media (s)" },
+				Rows.Select (x => new object[] { x.Name, x.Count, x.Count == 0 ? 0 : Math.Round (100.0 * x.Count / Math.Max (1, Rows.Sum (y => y.Count)), 1),
+					Math.Round (x.TotalMs / 1000, 1), x.Count == 0 ? 0 : Math.Round (x.TotalMs / 1000 / x.Count, 1) }));
+			Sheet ("Partes", new[] { "Parte", "Eventos", "Goles", "Tiros", "Faltas cometidas", "Faltas recibidas" },
+				PeriodRows.Select (x => new object[] { x.Name, x.Events, x.Goals, x.Shots, x.FoulsCommitted, x.FoulsReceived }));
+			Sheet ("Jugadores", new[] { "Jugador", "Eventos", "Tiros", "A puerta", "Goles", "Pérdidas", "Recuperaciones", "Faltas cometidas", "Faltas recibidas", "Paradas" },
+				PlayerRows.Select (x => new object[] { x.Label, x.Events, x.Shots, x.OnTarget, x.Goals, x.Losses, x.Recoveries, x.FoulsCommitted, x.FoulsReceived, x.Saves }));
+			// Minuto de partido ascendente (0–20 la 1ª parte, 20–40 la 2ª) aunque el marcador cuente hacia atrás
+			Sheet ("Eventos", new[] { "Minuto", "Categoría", "Inicio en vídeo (s)", "Fin en vídeo (s)", "Duración (s)", "Parte", "Jugadores", "Vídeo", "Zona" },
+				Items ().Select (x => {
+					var e = x.E;
+					var mt = MatchTime.At (x.P, (e.EventTime ?? e.Start).MSeconds);
+					return new object[] {
+						MatchTime.Minute (x.P, e), e.EventType.Name,
+						Math.Round (e.Start.MSeconds / 1000.0, 1), Math.Round (e.Stop.MSeconds / 1000.0, 1),
+						Math.Round ((e.Stop.MSeconds - e.Start.MSeconds) / 1000.0, 1), mt == null ? "" : mt.Period + "ª parte",
+						string.Join (", ", (e.Players ?? new List<Player> ()).Select (pl => (pl.Number + " " + pl.Name).Trim ())),
+						System.IO.Path.GetFileName (x.P.Description?.FileSet?.FirstOrDefault ()?.FilePath ?? ""),
+						ZoneViewModel.Of (e) is LongoMatch.Core.Common.Point z ? ZoneViewModel.Label (z.X, z.Y) : "" };
+				}));
+			if (HasLineups)
+				foreach (bool visitor in new [] { false, true }) {
+					string team = visitor ? "visitante" : "local";
+					var players = Lineups.Players (LineupProjects (), visitor);
+					if (players.Count == 0)
+						continue;
+					Sheet ("Minutos " + team, new[] { "Jugador", "Minutos", "Segundos jugados", "Goles a favor en pista", "Goles en contra en pista", "+/−" },
+						players.Select (x => new object[] { x.Label, x.Minutes, x.Ms / 1000, x.For, x.Against, x.For - x.Against }));
+					Sheet ("Quintetos " + team, new[] { "Quinteto (dorsales)", "Minutos", "Segundos juntos", "Goles a favor", "Goles en contra", "+/−" },
+						Lineups.Fives (LineupProjects (), visitor).Select (x => new object[] { x.Label, x.Minutes, x.Ms / 1000, x.For, x.Against, x.For - x.Against }));
+				}
+			wb.SaveAs (output);
+		}
+
+		/// <summary>CSV con separador «;» (Excel en español lo abre directamente).</summary>
+		public string ToCsv ()
+		{
+			var sb = new StringBuilder ("Categoría;Eventos;Porcentaje;Tiempo total (s);Duración media (s)\r\n");
+			foreach (var r in Rows)
+				sb.AppendFormat (CultureInfo.GetCultureInfo ("es-ES"), "{0};{1};{2};{3:0.0};{4:0.0}\r\n", r.Name.Replace (";", ","), r.Count,
+					r.Share.Replace (" %", "").Replace ("—", ""), r.TotalMs / 1000, r.Count == 0 ? 0 : r.TotalMs / 1000 / r.Count);
+			return sb.ToString ();
+		}
+	}
+
+	/// <summary>Entrada de la leyenda del mapa del campo.</summary>
+	public class LegendItem
+	{
+		public string Name { get; set; }
+		public int Count { get; set; }
+		public string Color { get; set; }
+		public Avalonia.Media.IBrush Brush => Avalonia.Media.Color.TryParse (Color ?? "", out var c) ? new Avalonia.Media.SolidColorBrush (c) : Avalonia.Media.Brushes.Gray;
+	}
+}

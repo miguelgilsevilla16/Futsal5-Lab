@@ -131,6 +131,23 @@ namespace LongoMatch.Core.Store
 			set;
 		}
 
+		/// <summary>AnalizadorMatch: minutos de cada parte (20 en fútbol sala; 15 o 25 en algunas categorías).</summary>
+		public int PeriodMinutes { get; set; } = 20;
+
+		/// <summary>AnalizadorMatch: qué contiene el vídeo. 0 = partido completo, 1 = solo la 1ª parte, 2 = solo la 2ª parte.</summary>
+		public int VideoPart { get; set; }
+
+		/// <summary>AnalizadorMatch: proyecto con la otra parte del mismo partido (un vídeo por parte); Guid.Empty si no hay.</summary>
+		public Guid MatchPartner { get; set; }
+
+		/// <summary>AnalizadorMatch: por parte del partido, si el equipo local ataca hacia la derecha tal como se ve en el vídeo.</summary>
+		public System.Collections.Generic.Dictionary<int, bool> AttackRight { get; set; } = new System.Collections.Generic.Dictionary<int, bool> ();
+
+		/// <summary>AnalizadorMatch: etiqueta para la lista de proyectos («2ª parte · partido unido»).</summary>
+		[JsonIgnore]
+		public string PartLabel => (VideoPart == 1 ? "1ª parte" : VideoPart == 2 ? "2ª parte" : "Partido completo") +
+			(PeriodMinutes != 20 && PeriodMinutes > 0 ? " · " + PeriodMinutes + " min" : "") + (MatchPartner != Guid.Empty ? " · unido a la otra parte" : "");
+
 		/// <summary>
 		/// Name of the local team
 		/// </summary>

@@ -137,6 +137,12 @@ namespace LongoMatch.Core.Store
 			set;
 		}
 
+		/// <summary>Marcador del vídeo o «sin crono» (AnalizadorMatch). Null = aún no configurado.</summary>
+		public ScoreboardInfo Scoreboard {
+			get;
+			set;
+		}
+
 		public List<Playlist> Playlists {
 			get;
 			set;
