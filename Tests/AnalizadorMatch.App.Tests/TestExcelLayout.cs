@@ -25,32 +25,26 @@ namespace Tests.App
 		static readonly byte[] PNG_SIGNATURE = { 0x89, 0x50, 0x4E, 0x47 };
 
 		[Test]
-		public void HeatMapWithoutPointsIsAPitchImage ()
+		public void MapWithoutPointsIsAPitchImage ()
 		{
-			byte[] png = HeatMapRenderer.Render (new (double, double)[0]);
+			byte[] png = PitchMapRenderer.Render ("Prueba", new MapDot[0], new MapLegend[0], "0 eventos");
 			Assert.That (png.Take (4).ToArray (), Is.EqualTo (PNG_SIGNATURE));
 			using var bmp = SKBitmap.Decode (png);
-			Assert.That (bmp.Width, Is.EqualTo (HeatMapRenderer.WIDTH));
-			Assert.That (bmp.Height, Is.EqualTo (HeatMapRenderer.HEIGHT));
+			Assert.That (bmp.Width, Is.EqualTo (PitchMapRenderer.WIDTH));
+			Assert.That (bmp.Height, Is.EqualTo (PitchMapRenderer.HEIGHT));
 		}
 
 		[Test]
-		public void HeatMapWithPointsIsAPngOfThePitch ()
+		public void EventDotTakesItsCategoryColour ()
 		{
-			byte[] png = HeatMapRenderer.Render (new[] { (0.5, 0.5), (0.5, 0.5), (0.1, 0.9) });
-			Assert.That (png.Take (4).ToArray (), Is.EqualTo (PNG_SIGNATURE));
+			// Punto en el centro de la pista con el color de la categoría: su píxel central es ese color
+			byte[] png = PitchMapRenderer.Render ("Prueba", new[] { new MapDot (0.5, 0.5, "#FF0000") },
+				new[] { new MapLegend ("Tiro a puerta", "#FF0000", 1) }, "1 evento");
 			using var bmp = SKBitmap.Decode (png);
-			Assert.That (bmp.Width, Is.EqualTo (HeatMapRenderer.WIDTH));
-		}
-
-		[Test]
-		public void RampGoesFromBlueToRedWithGrowingOpacity ()
-		{
-			var low = HeatMapRenderer.Ramp (0f);
-			var high = HeatMapRenderer.Ramp (1f);
-			Assert.That (low.Blue, Is.GreaterThan (low.Red), "poca densidad: azul");
-			Assert.That (high.Red, Is.GreaterThan (high.Blue), "mucha densidad: rojo");
-			Assert.That (high.Alpha, Is.GreaterThan (low.Alpha));
+			var center = bmp.GetPixel (bmp.Width / 2 - 1, 100 + 520 / 2);
+			Assert.That (center.Red, Is.GreaterThan (200));
+			Assert.That (center.Green, Is.LessThan (60));
+			Assert.That (center.Blue, Is.LessThan (60));
 		}
 
 		[Test]

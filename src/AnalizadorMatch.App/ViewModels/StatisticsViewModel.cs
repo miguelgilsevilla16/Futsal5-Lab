@@ -363,10 +363,12 @@ namespace AnalizadorMatch.App.ViewModels
 				}), lFormats, freeze: true);
 			ExcelStyle.Fit (ls);
 
-			// 6. Mapas de Calor: tres pistas en PNG (SkiaSharp), con la posición de cada evento
+			// 6. Mapas de Calor: tres pistas en PNG con el mismo dibujo que la pantalla (manchas y puntos por categoría)
 			var hs = wb.Worksheets.Add ("Mapas de Calor");
-			hs.Cell (1, 1).Value = "Mapas de calor sobre la pista (40×20 m). Cada punto es un evento con posición.";
+			hs.Cell (1, 1).Value = "Mapas del campo (40×20 m): cada punto es un evento con posición; el color indica la categoría.";
 			hs.Cell (1, 1).Style.Font.Bold = true;
+			var colors = buttons.GroupBy (b => b.Name).ToDictionary (g => g.Key, g => g.First ().Color);
+			string ColorOf (TimelineEvent e) => colors.TryGetValue (e.EventType?.Name ?? "", out var c) ? c : "#E8A33D";
 			var located = items.Select (x => (x.E, Pt: ZoneViewModel.Of (x.E))).Where (x => x.Pt != null).ToList ();
 			var maps = new (string Title, Func<TimelineEvent, bool> Pick)[] {
 				("Actividad general del equipo", e => true),
@@ -375,13 +377,19 @@ namespace AnalizadorMatch.App.ViewModels
 			};
 			int row = 3;
 			foreach (var (title, pick) in maps) {
-				var pts = located.Where (x => pick (x.E)).Select (x => (x.Pt.X, x.Pt.Y)).ToList ();
-				hs.Cell (row, 1).Value = title + " (" + pts.Count + " eventos)";
+				var sel = located.Where (x => pick (x.E)).ToList ();
+				var dots = sel.Select (x => new AnalizadorMatch.App.Export.MapDot (x.Pt.X, x.Pt.Y, ColorOf (x.E))).ToList ();
+				var legend = sel.GroupBy (x => x.E.EventType?.Name ?? "Sin tipo").OrderByDescending (g => g.Count ())
+					.Select (g => new AnalizadorMatch.App.Export.MapLegend (g.Key, ColorOf (g.First ().E), g.Count ())).ToList ();
+				int Third (int k) => sel.Count (x => (int)Math.Min (2, x.Pt.X * 3) == k);
+				string summary = title + " · " + (sel.Count == 0 ? "ningún evento con posición." :
+					string.Format ("{0} eventos · campo propio {1} · zona media {2} · campo rival {3}", sel.Count, Third (0), Third (1), Third (2)));
+				hs.Cell (row, 1).Value = title + " (" + sel.Count + " eventos)";
 				hs.Cell (row, 1).Style.Font.Bold = true;
-				var stream = new System.IO.MemoryStream (AnalizadorMatch.App.Export.HeatMapRenderer.Render (pts));
+				var stream = new System.IO.MemoryStream (AnalizadorMatch.App.Export.PitchMapRenderer.Render ("Mapa de estadísticas", dots, legend, summary));
 				streams.Add (stream);
 				hs.AddPicture (stream, title).MoveTo (hs.Cell (row + 1, 1)).Scale (0.6);
-				row += 22;
+				row += 26;
 			}
 
 			wb.SaveAs (output);
