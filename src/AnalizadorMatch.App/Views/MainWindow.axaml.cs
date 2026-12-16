@@ -9,6 +9,10 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using AnalizadorMatch.Core.Store.Playlists;
+using System.Threading.Tasks;
 using Avalonia.Markup.Xaml;
 using AnalizadorMatch.App.ViewModels;
 
@@ -35,6 +39,42 @@ namespace AnalizadorMatch.App.Views
 				ruler.InvalidateVisual ();
 			};
 			rs.ScrollChanged += (s, e) => ruler.InvalidateVisual ();
+			// Las categorías de «Exportar clips» se releen cada vez que se abre el desplegable
+			this.FindControl<Button> ("ExportClipsButton").Flyout.Opened += (s, e) => (DataContext as MainWindowViewModel)?.ClipExport?.Refresh ();
+		}
+
+		async void OnExportClipsClick (object sender, RoutedEventArgs e)
+		{
+			if (DataContext is not MainWindowViewModel vm || vm.ClipExport == null || TopLevel.GetTopLevel (this) is not TopLevel top)
+				return;
+			var file = await PickMp4 (top, "Exportar clips", "clips.mp4");
+			if (file != null)
+				vm.ClipExport.Export (file);
+		}
+
+		/// <summary>Exporta una lista guardada: el botón está dentro de la fila de la lista, así que su DataContext es la lista.</summary>
+		async void OnExportPlaylistClick (object sender, RoutedEventArgs e)
+		{
+			if (sender is not Button { DataContext: Playlist list } || DataContext is not MainWindowViewModel vm || vm.ClipExport == null || TopLevel.GetTopLevel (this) is not TopLevel top)
+				return;
+			var file = await PickMp4 (top, "Exportar lista", list.Name + ".mp4");
+			if (file != null)
+				vm.ClipExport.ExportPlaylist (list, file);
+		}
+
+		void OnDeletePlaylistClick (object sender, RoutedEventArgs e)
+		{
+			if (sender is Button { DataContext: Playlist list } && DataContext is MainWindowViewModel vm)
+				vm.ClipExport?.DeletePlaylist (list);
+		}
+
+		static async Task<string> PickMp4 (TopLevel top, string title, string suggested)
+		{
+			var file = await top.StorageProvider.SaveFilePickerAsync (new FilePickerSaveOptions {
+				Title = title, SuggestedFileName = suggested, DefaultExtension = "mp4",
+				FileTypeChoices = new[] { new FilePickerFileType ("Vídeo MP4") { Patterns = new[] { "*.mp4" } } }
+			});
+			return file?.TryGetLocalPath ();
 		}
 
 		void OnSearchKey (object sender, Avalonia.Input.KeyEventArgs e)

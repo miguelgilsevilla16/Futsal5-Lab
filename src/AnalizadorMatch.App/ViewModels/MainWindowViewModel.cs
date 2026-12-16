@@ -107,6 +107,7 @@ namespace AnalizadorMatch.App.ViewModels
 		[ObservableProperty] StatisticsViewModel statistics;
 		[ObservableProperty] PlayersViewModel players;
 		[ObservableProperty] ZoneViewModel zone;
+		[ObservableProperty] ClipExportViewModel clipExport;
 		[ObservableProperty] PeriodsViewModel periods;
 		[ObservableProperty] MatchClockViewModel clock;
 
@@ -139,6 +140,7 @@ namespace AnalizadorMatch.App.ViewModels
 				Timeline.Refresh ();
 			}, () => (int)(Player?.Position ?? 0));
 			Zone = new ZoneViewModel (p, () => Timeline?.Selected ?? Tagging?.LastAdded, () => Projects.Save (p));
+			ClipExport = new ClipExportViewModel (p, () => Projects.Save (p));
 			bool resume = false;
 			Tagging.EventAdded += (t, ms) => {
 				Zone.Refresh ();

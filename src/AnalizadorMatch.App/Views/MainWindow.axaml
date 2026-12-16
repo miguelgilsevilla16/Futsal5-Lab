@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:AnalizadorMatch.App.ViewModels"
+        xmlns:pl="using:AnalizadorMatch.Core.Store.Playlists"
         xmlns:v="using:AnalizadorMatch.App.Views"
         xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
         x:Class="AnalizadorMatch.App.Views.MainWindow"
@@ -53,6 +54,50 @@
           <RadioButton Classes="tab" Name="TabStatistics" Content="Estadísticas" GroupName="nav" ToolTip.Tip="Estadísticas (Ctrl+5)"
                        Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Statistics}"/>
         </StackPanel>
+        <!-- Exportar clips: categorías, velocidad y un único vídeo de salida -->
+        <Button DockPanel.Dock="Right" Margin="0,0,4,0" Name="ExportClipsButton" IsVisible="{Binding IsAnalysis}"
+                ToolTip.Tip="Exportar a un vídeo los clips de las categorías elegidas">
+          <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Exportar clips"/></StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Spacing="8" Width="320" Margin="4" DataContext="{Binding ClipExport}">
+                <TextBlock Classes="pane-title" Text="EXPORTAR CLIPS"/>
+                <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="Se exporta un tramo por evento, en orden de tiempo, a un único vídeo."/>
+                <ItemsControl ItemsSource="{Binding Categories}" MaxHeight="220">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ClipCategory">
+                      <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding Label}"/>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <CheckBox IsChecked="{Binding SlowMotion}" Content="Cámara lenta (mitad de velocidad)"/>
+                <TextBlock Text="{Binding ClipsText}" FontWeight="SemiBold"/>
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="Guardar lista" Command="{Binding SaveAsPlaylistCommand}" Margin="8,0,0,0"/>
+                  <TextBox Text="{Binding PlaylistName}" Watermark="Nombre de la lista"/>
+                </DockPanel>
+                <TextBlock Classes="pane-title" Text="LISTAS GUARDADAS"/>
+                <ItemsControl ItemsSource="{Binding SavedPlaylists}" MaxHeight="160">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pl:Playlist">
+                      <DockPanel Margin="0,2">
+                        <Button DockPanel.Dock="Right" Content="Borrar" Margin="6,0,0,0" Click="OnDeletePlaylistClick"/>
+                        <Button DockPanel.Dock="Right" Content="Exportar…" Margin="6,0,0,0" Click="OnExportPlaylistClick"/>
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Name}"/>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" IsVisible="{Binding Running}"/>
+                <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Status}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="Cancelar" Command="{Binding CancelCommand}" IsVisible="{Binding Running}"/>
+                  <Button Content="Exportar…" Classes="accent" IsEnabled="{Binding !Running}" Click="OnExportClipsClick"/>
+                </StackPanel>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
         <!-- Exportar vídeo y renderizar listas llegan en la fase 4 -->
         <Button DockPanel.Dock="Right" Classes="ic" Name="PrefsButton" ToolTip.Tip="Preferencias">
           <svg:Svg Classes="icon" Path="/Assets/icons/settings.svg"/>
