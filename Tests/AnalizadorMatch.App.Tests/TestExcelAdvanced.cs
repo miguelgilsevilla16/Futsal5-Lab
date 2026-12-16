@@ -78,6 +78,10 @@ namespace Tests.App
 				Assert.That (js.Cell (roboRow, wVal).GetValue<double> (), Is.EqualTo (1.5));
 
 				int pir = head.IndexOf ("Valoración (PIR)") + 1;
+				int totRow = Enumerable.Range (2, 30).First (r => js.Cell (r, 1).GetString () == "Total");
+				int pct = head.IndexOf ("Puntería") + 1, v20 = head.IndexOf ("Val. / 20 min") + 1;
+				Assert.That (js.Cell (totRow, pct).FormulaA1, Does.Contain ("/SUM("), "puntería de equipo = a puerta / tiros");
+				Assert.That (js.Cell (totRow, v20).FormulaA1, Does.Contain ("*1200/"), "val./20 min total");
 				Assert.That (js.Cell (2, pir).FormulaA1, Does.Contain ("$"), "PIR references weight cells");
 				Assert.That (js.Cell (2, balance).FormulaA1, Does.Match (@"^H\d+-G\d+$").Or.Match (@"^=?[A-Z]+\d+-[A-Z]+\d+$"));
 

@@ -500,6 +500,11 @@ namespace AnalizadorMatch.App.ViewModels
 				var sumCols = Enumerable.Range (2, 10).Concat (Enumerable.Range (12, K)).Concat (new[] { cBal, cPlus, cPir }).ToArray ();
 				ExcelStyle.SumRow (js, tot, 2, jLast, cV20, sumCols);
 				js.Cell (tot, 2).Style.NumberFormat.Format = ExcelStyle.Clock;
+				// Totales de equipo: puntería = a puerta / tiros; Val./20 min = PIR total por cada 20 min de jugador
+				js.Cell (tot, cPct).FormulaA1 = $"=IF(SUM({ColName (4)}2:{ColName (4)}{jLast})>0,SUM({ColName (5)}2:{ColName (5)}{jLast})/SUM({ColName (4)}2:{ColName (4)}{jLast}),0)";
+				js.Cell (tot, cPct).Style.NumberFormat.Format = "0.0%";
+				js.Cell (tot, cV20).FormulaA1 = $"=IF(SUM({ColName (2)}2:{ColName (2)}{jLast})*86400>=180,SUM({ColName (cPir)}2:{ColName (cPir)}{jLast})*1200/(SUM({ColName (2)}2:{ColName (2)}{jLast})*86400),\"\")";
+				js.Cell (tot, cV20).Style.NumberFormat.Format = "0.0";
 				ExcelStyle.Balance (js.Range (2, cBal, jLast, cBal));
 				ExcelStyle.Balance (js.Range (2, cPlus, jLast, cPlus));
 				ExcelStyle.Balance (js.Range (2, cPir, jLast, cPir));
@@ -509,7 +514,7 @@ namespace AnalizadorMatch.App.ViewModels
 					"Puntería (%): tiros a puerta sobre el total de tiros.",
 					"+/− en pista: goles del equipo a favor menos en contra mientras el jugador estaba sobre la pista.",
 					"Valoración (PIR futsal): índice global de impacto, calculado con la tabla de pesos amarilla situada a la derecha.",
-					"Val. / 20 min: valoración proyectada a 20 minutos, para comparar titulares y suplentes. Solo se calcula con al menos 3 minutos.",
+					"Val. / 20 min: valoración proyectada a 20 minutos, para comparar titulares y suplentes. Solo se calcula con al menos 3 minutos. En la fila Total: PIR total por cada 20 minutos de jugador.",
 					"Categorías personalizadas: cada categoría creada en la plantilla aparece como columna y como fila de pesos (por defecto 0; asistencia = +2, robo = +1,5, error o fallo = −1,5).",
 					"Orden: la lista sale ordenada por valoración con los pesos de partida. Si cambias un peso, los valores se recalculan al instante, pero el orden no se reordena solo.",
 				};
