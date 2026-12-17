@@ -1,5 +1,10 @@
 # Historial de versiones — AnalizadorMatch
 
+### QA de la rama limpieza-tecnica (17/12/2026)
+- Suites completas en verde: GStreamer 34 pasan (1 omitida), Core 161 (1 omitida), App 92 (8 omitidas), Domain 0 (2 omitidas).
+- Omitidas por entorno: sin vídeo de muestra (`AM_SAMPLE_VIDEO`), sin muestra `muestra.rgb.gz`, sin GStreamer o sin fixtures `futsal.lct`/`FUTSAL.ltt`. Se ejecutan en el PC de desarrollo con esas variables.
+- Omitidas con `FIXME` (sin cobertura, no se ha tocado): `TestStorage` (Tests/DB) y `TestCross` (Drawables).
+
 ### Marcador: miniatura del reloj y «Reanuda aquí» (rama limpieza-tecnica)
 - Al confirmar la zona del marcador se guarda un recorte ampliado del reloj con el proyecto (`ScoreboardInfo.CropPng`). La zona Marcador lo muestra junto al botón «Marcador…» para comprobar que es el reloj correcto.
 - Botón «Reanuda aquí»: si el reloj vuelve a contar en un fotograma distinto al detectado, se pone el vídeo en ese punto y se añaden los cambios de segundo que faltan (no se inventan los que no hay). Solo actúa dentro de una parada con cambios medidos.
