@@ -163,6 +163,7 @@
             </Border>
             <TextBlock Classes="secondary" Text="{Binding Clock.PeriodText}" VerticalAlignment="Center" MinWidth="110"/>
             <TextBlock Classes="secondary" FontSize="11" Text="{Binding Setup.ScanText}" VerticalAlignment="Center"/>
+            <Image Source="{Binding Clock.ClockThumb}" Height="26" Stretch="Uniform" VerticalAlignment="Center" ToolTip.Tip="Recorte del reloj guardado: comprueba que es el marcador correcto" IsVisible="{Binding Clock.ClockThumb, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <Button Command="{Binding Setup.RedoCommand}" ToolTip.Tip="Volver a buscar el marcador del vídeo">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <!-- Icono propio: marco de escaneo (cuatro esquinas) -->

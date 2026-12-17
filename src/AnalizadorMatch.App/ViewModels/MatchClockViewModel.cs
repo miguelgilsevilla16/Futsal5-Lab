@@ -85,8 +85,22 @@ namespace AnalizadorMatch.App.ViewModels
 			return StatRow.Fmt (Math.Max (0, periodMs - elapsed));
 		}
 
+		byte [] thumbSource;
+		[ObservableProperty] Avalonia.Media.Imaging.Bitmap clockThumb;
+
+		// Decodifica la miniatura solo cuando cambia el PNG guardado (Update se llama muy a menudo)
+		void RefreshThumb ()
+		{
+			var png = project.Scoreboard?.CropPng;
+			if (ReferenceEquals (png, thumbSource))
+				return;
+			thumbSource = png;
+			ClockThumb = png == null ? null : new Avalonia.Media.Imaging.Bitmap (new System.IO.MemoryStream (png));
+		}
+
 		public void Update ()
 		{
+			RefreshThumb ();
 			int t = position ();
 			Stopped = StopTimer?.Nodes.LastOrDefault () is TimeNode last && last.Stop == null;
 			StopLabel = Stopped ? "Reanudar reloj" : "Parar reloj";

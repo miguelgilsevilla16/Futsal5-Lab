@@ -43,6 +43,9 @@ namespace AnalizadorMatch.Core.Store
 		public double PulseW { get; set; }
 		public double PulseH { get; set; }
 
+		/// <summary>Miniatura PNG del recorte del reloj, para comprobar en la zona Marcador que es el correcto. Null si no se capturó.</summary>
+		public byte[] CropPng { get; set; }
+
 		/// <summary>Zona completa del reloj, para mostrarla.</summary>
 		public double X { get; set; }
 		public double Y { get; set; }

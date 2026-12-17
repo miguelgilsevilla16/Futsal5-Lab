@@ -154,22 +154,27 @@ namespace AnalizadorMatch.App.ViewModels
 
 		void UpdateCrop ()
 		{
-			if (frame == null || Region.Width <= 0 || Region.Height <= 0) {
-				Crop = null;
-				return;
-			}
-			int x = Math.Clamp ((int)(Region.X * frame.Width), 0, frame.Width - 1);
-			int y = Math.Clamp ((int)(Region.Y * frame.Height), 0, frame.Height - 1);
-			int w = Math.Clamp ((int)(Region.Width * frame.Width), 1, frame.Width - x);
-			int h = Math.Clamp ((int)(Region.Height * frame.Height), 1, frame.Height - y);
+			var png = CropPng (frame, Region.X, Region.Y, Region.Width, Region.Height);
+			Crop = png == null ? null : new Bitmap (new MemoryStream (png));
+		}
+
+		/// <summary>Recorte PNG de una zona (fracciones del fotograma), ampliado para verlo bien. Null si no hay fotograma o zona.</summary>
+		public static byte[] CropPng (SKBitmap frame, double fx, double fy, double fw, double fh)
+		{
+			if (frame == null || fw <= 0 || fh <= 0)
+				return null;
+			int x = Math.Clamp ((int)(fx * frame.Width), 0, frame.Width - 1);
+			int y = Math.Clamp ((int)(fy * frame.Height), 0, frame.Height - 1);
+			int w = Math.Clamp ((int)(fw * frame.Width), 1, frame.Width - x);
+			int h = Math.Clamp ((int)(fh * frame.Height), 1, frame.Height - y);
 			using var sub = new SKBitmap ();
 			if (!frame.ExtractSubset (sub, new SKRectI (x, y, x + w, y + h)))
-				return;
+				return null;
 			int scale = Math.Max (1, Math.Min (400 / w, 120 / h));
 			using var big = sub.Resize (new SKImageInfo (w * scale, h * scale), new SKSamplingOptions (SKFilterMode.Nearest));
 			using var img = SKImage.FromBitmap (big ?? sub);
 			using var data = img.Encode (SKEncodedImageFormat.Png, 100);
-			Crop = new Bitmap (new MemoryStream (data.ToArray ()));
+			return data.ToArray ();
 		}
 
 		[RelayCommand]
@@ -208,8 +213,10 @@ namespace AnalizadorMatch.App.ViewModels
 				info = new ScoreboardInfo { Manual = true, X = Region.X, Y = Region.Y, W = Region.Width, H = Region.Height,
 					PulseX = Region.X, PulseY = Region.Y, PulseW = Region.Width, PulseH = Region.Height };
 			}
+			info.CropPng = CropPng (frame, info.X, info.Y, info.W, info.H);
 			project.Scoreboard = info;
 			Finish ();
+			StopsChanged?.Invoke ();
 			_ = ScanStops ();
 		}
 
