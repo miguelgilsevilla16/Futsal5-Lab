@@ -1,5 +1,13 @@
 # Historial de versiones — AnalizadorMatch
 
+### Dibujo sobre el fotograma (rama limpieza-tecnica)
+- Botón **Dibujar** en la barra del vídeo: captura el fotograma del instante actual y permite dibujar flechas, líneas, círculos y textos (arrastrar para dibujar; deshacer y borrar).
+- **Guardar en este instante** guarda el dibujo en el partido (`Project.FrameSketches`, ordenado por tiempo). La lista «Guardados en el partido» vuelve a abrir cada dibujo. **Exportar PNG** guarda el fotograma con los dibujos.
+- Límite: el vídeo se reproduce en una ventana nativa que queda por encima de la interfaz, así que no se puede dibujar en directo sobre la reproducción. Se dibuja sobre una captura congelada. Los dibujos no se incrustan todavía en los vídeos exportados.
+- Los dibujos son nuevos (`FrameSketch`); no se leen ni escriben en el formato de dibujos de Programa A (`FrameDrawing`).
+- Pruebas: renderizado (línea, flecha, círculo, texto, PNG, original intacto) y flujo del ViewModel (abrir, añadir, deshacer, guardar, cargar, texto obligatorio).
+- Pendiente de verificar en Windows: la captura del fotograma y el panel de dibujo.
+
 ### Estadísticas de temporada y PDF (rama limpieza-tecnica)
 - Nueva sección **Temporada** (Ctrl+6): elige la temporada (campo Temporada de cada partido) y suma sus partidos: resultado y eventos por partido, categorías y jugadores. Exporta a Excel (hojas Partidos, Categorías y Jugadores).
 - Los jugadores se calculan con las mismas reglas que la pestaña Estadísticas de cada partido. Las categorías se leen del calendario de eventos del partido, así que las personalizadas también cuentan.

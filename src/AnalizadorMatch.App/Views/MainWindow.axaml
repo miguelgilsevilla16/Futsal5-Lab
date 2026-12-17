@@ -193,6 +193,7 @@
             <Slider Width="360" Minimum="0" Maximum="{Binding Player.Duration}" Value="{Binding Player.Position}" IsEnabled="{Binding Player.Loaded}" VerticalAlignment="Center" ToolTip.Tip="Posición"/>
             <TextBlock Classes="mono secondary" Text="{Binding Player.DurationText}" Margin="8,0" VerticalAlignment="Center"/>
             <Button Classes="ic" Command="{Binding Player.ToggleMuteCommand}" ToolTip.Tip="Silenciar / activar sonido (M)"><svg:Svg Classes="icon" Path="{Binding Player.Muted, Converter={x:Static vm:Converters.MuteIcon}}"/></Button>
+            <Button Content="Dibujar" Command="{Binding Drawing.OpenCommand}" IsEnabled="{Binding Player.Loaded}" FontSize="11" ToolTip.Tip="Dibujar flechas, líneas, círculos o texto sobre el fotograma actual y guardarlo en este instante"/>
             <ComboBox ItemsSource="{Binding Player.RateOptions}" SelectedItem="{Binding Player.Rate}" IsEnabled="{Binding Player.Loaded}" ToolTip.Tip="Velocidad" MinHeight="24" Height="24"/>
             <TextBlock Foreground="#C25450" Text="{Binding Player.Error}" Margin="8,0" VerticalAlignment="Center"/>
           </StackPanel>
@@ -453,7 +454,10 @@
       </Border>
     </Border>
     <!-- Búsqueda global (Ctrl+K) -->
-    <Border Grid.RowSpan="3" Name="SearchOverlay" Background="#99000000" IsVisible="{Binding Search.IsOpen}" PointerPressed="OnSearchBackdrop">
+    <Border Grid.RowSpan="3" Name="DrawingOverlay" Background="#B3000000" IsVisible="{Binding Drawing.IsOpen, FallbackValue=False}">
+    <v:DrawingView DataContext="{Binding Drawing}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+  </Border>
+  <Border Grid.RowSpan="3" Name="SearchOverlay" Background="#99000000" IsVisible="{Binding Search.IsOpen}" PointerPressed="OnSearchBackdrop">
       <Border Width="560" VerticalAlignment="Top" Margin="0,80,0,0" Background="{StaticResource AmPanelBrush}" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="8">
         <StackPanel Spacing="6">
           <TextBox Name="SearchBox" Text="{Binding Search.Query}" Watermark="Buscar categoría, dorsal, jugador o sección…" KeyDown="OnSearchKey"/>

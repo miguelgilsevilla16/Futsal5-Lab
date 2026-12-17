@@ -115,6 +115,7 @@ namespace AnalizadorMatch.App.ViewModels
 		[ObservableProperty] ClipExportViewModel clipExport;
 		[ObservableProperty] PeriodsViewModel periods;
 		[ObservableProperty] MatchClockViewModel clock;
+		[ObservableProperty] DrawingViewModel drawing;
 
 		partial void OnSectionChanged (Section value)
 		{
@@ -122,6 +123,16 @@ namespace AnalizadorMatch.App.ViewModels
 				Statistics?.Refresh ();
 			if (value == Section.Season)
 				Season?.Reload ();
+		}
+
+		/// <summary>Fotograma del vídeo del partido en el instante indicado, o null si no se puede leer.</summary>
+		SkiaSharp.SKBitmap FrameAt (AnalizadorMatch.Core.Store.Project p, int ms)
+		{
+			var path = p.Description.FileSet.FirstOrDefault ()?.FilePath;
+			if (FrameSourceFactory == null || path == null)
+				return null;
+			using var src = FrameSourceFactory (path);
+			return src.GetFrame (ms);
 		}
 
 		void OnProjectOpened (AnalizadorMatch.Core.Store.Project p)
@@ -189,6 +200,7 @@ namespace AnalizadorMatch.App.ViewModels
 					}
 				};
 			Setup = new ScoreboardSetupViewModel (p, FrameSourceFactory, () => Projects.Save (p));
+			Drawing = new DrawingViewModel (p, () => (int)(Player?.Position ?? 0), ms => FrameAt (p, ms), () => Projects.Save (p));
 			Setup.StopsChanged += () => Clock?.Update ();
 			Tagging.EventAdded += (t, ms) => Players.Refresh ();
 			Timeline.PropertyChanged += (s, e) => {

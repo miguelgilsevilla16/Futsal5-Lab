@@ -206,6 +206,13 @@ namespace AnalizadorMatch.App.Views
 						if (e.PropertyName == nameof (PlayerViewModel.Loaded))
 							UpdateVideo (vm);
 					};
+				vm.PropertyChanged += (s, e) => {
+					if (e.PropertyName == nameof (MainWindowViewModel.Drawing) && vm.Drawing != null)
+						vm.Drawing.PropertyChanged += (s3, e3) => {
+							if (e3.PropertyName == nameof (DrawingViewModel.IsOpen))
+								UpdateVideo (vm);
+						};
+				};
 				if (vm.Player != null)
 					this.FindControl<VideoHost> ("Video").HandleCreated += h => vm.Player.WindowHandle = h;
 				Apply (vm);
@@ -215,7 +222,7 @@ namespace AnalizadorMatch.App.Views
 		void UpdateVideo (MainWindowViewModel vm)
 		{
 			var v = this.FindControl<VideoHost> ("Video");
-			bool blocked = vm.Setup?.BlocksVideo == true || vm.Zone?.Asking == true;
+			bool blocked = vm.Setup?.BlocksVideo == true || vm.Zone?.Asking == true || vm.Drawing?.IsOpen == true;
 			v.IsVisible = vm.Player?.Loaded == true && !blocked;
 			v.Width = blocked ? 1 : double.NaN;
 			v.Height = blocked ? 1 : double.NaN;

@@ -143,6 +143,9 @@ namespace AnalizadorMatch.Core.Store
 			set;
 		}
 
+		/// <summary>Dibujos guardados sobre fotogramas del vídeo, ordenados por instante.</summary>
+		public List<FrameSketch> FrameSketches { get; set; } = new List<FrameSketch> ();
+
 		public List<Playlist> Playlists {
 			get;
 			set;
