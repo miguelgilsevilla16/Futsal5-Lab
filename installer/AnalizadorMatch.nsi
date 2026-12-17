@@ -75,12 +75,15 @@ Section "GStreamer (vídeo)" SecGst
   Call HasGStreamer
   StrCmp $0 "1" done
   MessageBox MB_YESNO|MB_ICONQUESTION "Falta GStreamer ${GST_VER}, necesario para reproducir vídeo.$\n$\n¿Descargarlo de gstreamer.freedesktop.org e instalarlo ahora?" IDNO manual
-  DetailPrint "Descargando GStreamer ${GST_VER}..."
-  nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -Command "$$ProgressPreference=$\'SilentlyContinue$\'; Invoke-WebRequest -UseBasicParsing -Uri $\'${GST_URL}$\' -OutFile $\'$TEMP\${GST_EXE}$\'"'
+  ; curl.exe viene con Windows 10 1803+ y es mucho más rápido que Invoke-WebRequest (que tarda minutos con un archivo de cientos de MB).
+  ; El progreso sale en el detalle de la instalación.
+  DetailPrint "Descargando GStreamer ${GST_VER} (varios cientos de MB, puede tardar)..."
+  nsExec::ExecToLog 'curl.exe -L --fail --retry 3 --progress-bar -o "$TEMP\${GST_EXE}" "${GST_URL}"'
   Pop $1
   IfFileExists "$TEMP\${GST_EXE}" 0 manual
-  DetailPrint "Instalando GStreamer..."
-  ExecWait '"$TEMP\${GST_EXE}" /SILENT /NORESTART /TYPE=runtime /ALLUSERS' $1
+  ; Instalador Inno Setup: /SILENT muestra la barra de progreso; /SUPPRESSMSGBOXES evita que se quede esperando un cuadro oculto.
+  DetailPrint "Instalando GStreamer (se muestra una barra de progreso; puede tardar unos minutos)..."
+  ExecWait '"$TEMP\${GST_EXE}" /SILENT /SUPPRESSMSGBOXES /NORESTART /SP- /TYPE=runtime' $1
   Delete "$TEMP\${GST_EXE}"
   Call HasGStreamer
   StrCmp $0 "1" done
