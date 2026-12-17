@@ -1,5 +1,12 @@
 # Historial de versiones — AnalizadorMatch
 
+### Marcador: miniatura del reloj y «Reanuda aquí» (rama limpieza-tecnica)
+- Al confirmar la zona del marcador se guarda un recorte ampliado del reloj con el proyecto (`ScoreboardInfo.CropPng`). La zona Marcador lo muestra junto al botón «Marcador…» para comprobar que es el reloj correcto.
+- Botón «Reanuda aquí»: si el reloj vuelve a contar en un fotograma distinto al detectado, se pone el vídeo en ese punto y se añaden los cambios de segundo que faltan (no se inventan los que no hay). Solo actúa dentro de una parada con cambios medidos.
+- Limitación conocida: el detector automático puede llegar tarde (unos 1,5 s) al reanudar tras una parada en marcadores con poco contraste, como el partido de muestra «pilaristas». En ese caso, usar «Reanuda aquí». La detección automática no se ha ajustado a un solo vídeo.
+- Pruebas: tamaño y nulos del recorte, miniatura que no se redecodifica, corrección de reanudación y comando del ViewModel.
+- Pendiente de verificar en Windows: el aspecto de la miniatura y el botón «Reanuda aquí» en la barra.
+
 ### Limpieza técnica (rama limpieza-tecnica)
 - Fijados los paquetes `Avalonia*` a 11.3.23: `Avalonia 11.3.24` depende de `Avalonia.Remote.Protocol 11.3.24`, que no existe en NuGet (la última es 11.3.23). Con esto desaparece la advertencia NU1603.
 - `Native.cs`: eliminado el fallback a la instalación de Programa B (`C:\Program Files\LongoMatch Video Analysis`). Las rutas de GStreamer que quedan son las variables de entorno, `AppData\Local\Programs\gstreamer` y la carpeta junto al ejecutable.

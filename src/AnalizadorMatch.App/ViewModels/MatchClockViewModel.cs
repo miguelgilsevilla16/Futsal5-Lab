@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using AnalizadorMatch.App.Scoreboard;
 using AnalizadorMatch.Core.Store;
 
 namespace AnalizadorMatch.App.ViewModels
@@ -128,6 +129,21 @@ namespace AnalizadorMatch.App.ViewModels
 			Score = upTo.Count (e => e.EventType.Name == "Gol a favor") + " – " + upTo.Count (e => e.EventType.Name == "Gol en contra");
 			LocalWarning = FoulsLocal >= 5;
 			VisitorWarning = FoulsVisitor >= 5;
+		}
+
+		/// <summary>
+		/// Corrige la reanudación de la parada que contiene la posición actual: el usuario pone el vídeo en el fotograma donde el
+		/// reloj vuelve a contar. Solo actúa si el reloj tiene cambios medidos (ticks) y hay una parada en ese punto.
+		/// </summary>
+		[RelayCommand]
+		void ResumeHere ()
+		{
+			var sb = project.Scoreboard;
+			if (sb?.Ticks == null || sb.Ticks.Count == 0)
+				return;
+			sb.Ticks = ClockCorrection.FixResume (sb.Ticks, position ());
+			Update ();
+			changed ();
 		}
 
 		/// <summary>Parar/reanudar el reloj en la posición actual del vídeo.</summary>
