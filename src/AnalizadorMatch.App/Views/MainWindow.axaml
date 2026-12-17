@@ -33,6 +33,7 @@
     <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Dashboards}"/>
     <KeyBinding Gesture="Ctrl+D4" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Teams}"/>
     <KeyBinding Gesture="Ctrl+D5" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Statistics}"/>
+    <KeyBinding Gesture="Ctrl+D6" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Season}"/>
   </Window.KeyBindings>
 
   <Grid RowDefinitions="32,*,22">
@@ -53,6 +54,8 @@
                        Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Teams}"/>
           <RadioButton Classes="tab" Name="TabStatistics" Content="Estadísticas" GroupName="nav" ToolTip.Tip="Estadísticas (Ctrl+5)"
                        Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Statistics}"/>
+          <RadioButton Classes="tab" Name="TabSeason" Content="Temporada" GroupName="nav" ToolTip.Tip="Estadísticas de temporada (Ctrl+6)"
+                       Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Season}"/>
         </StackPanel>
         <!-- Exportar clips: categorías, velocidad y un único vídeo de salida -->
         <Button DockPanel.Dock="Right" Margin="0,0,4,0" Name="ExportClipsButton" IsVisible="{Binding IsAnalysis}"
@@ -343,6 +346,7 @@
         <v:DashboardsView Name="DashboardsPage" DataContext="{Binding Dashboards}" IsVisible="False"/>
         <v:TeamsView Name="TeamsPage" DataContext="{Binding Teams}" IsVisible="False"/>
         <v:StatisticsView Name="StatisticsPage" DataContext="{Binding Statistics}" IsVisible="False"/>
+        <v:SeasonView Name="SeasonPage" DataContext="{Binding Season}" IsVisible="False"/>
       </Grid>
     </Border>
 

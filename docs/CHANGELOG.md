@@ -1,5 +1,11 @@
 # Historial de versiones — AnalizadorMatch
 
+### Estadísticas de temporada y PDF (rama limpieza-tecnica)
+- Nueva sección **Temporada** (Ctrl+6): elige la temporada (campo Temporada de cada partido) y suma sus partidos: resultado y eventos por partido, categorías y jugadores. Exporta a Excel (hojas Partidos, Categorías y Jugadores).
+- Los jugadores se calculan con las mismas reglas que la pestaña Estadísticas de cada partido. Las categorías se leen del calendario de eventos del partido, así que las personalizadas también cuentan.
+- Estadísticas → **Exportar PDF**: informe con resumen, categorías y jugadores (PDFsharp-MigraDoc 6.2.4, MIT).
+- Pendiente de verificar en Windows: el renderizado del PDF y el aspecto de la sección Temporada.
+
 ### QA de la rama limpieza-tecnica (17/12/2026)
 - Suites completas en verde: GStreamer 34 pasan (1 omitida), Core 161 (1 omitida), App 92 (8 omitidas), Domain 0 (2 omitidas).
 - Omitidas por entorno: sin vídeo de muestra (`AM_SAMPLE_VIDEO`), sin muestra `muestra.rgb.gz`, sin GStreamer o sin fixtures `futsal.lct`/`FUTSAL.ltt`. Se ejecutan en el PC de desarrollo con esas variables.

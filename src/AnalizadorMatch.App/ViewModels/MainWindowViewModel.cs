@@ -22,7 +22,8 @@ namespace AnalizadorMatch.App.ViewModels
 		Analysis,
 		Dashboards,
 		Teams,
-		Statistics
+		Statistics,
+		Season
 	}
 
 	/// <summary>
@@ -46,6 +47,7 @@ namespace AnalizadorMatch.App.ViewModels
 				Teams = new TeamEditorViewModel (projects.Services);
 				Dashboards.Changed += projects.TemplatesChanged;
 				Teams.Changed += projects.TemplatesChanged;
+				Season = new SeasonViewModel (projects);
 			}
 			if (projects != null)
 				projects.ProjectOpened += OnProjectOpened;
@@ -70,7 +72,7 @@ namespace AnalizadorMatch.App.ViewModels
 		IEnumerable<SearchResult> SearchItems ()
 		{
 			foreach (var (sec, name) in new[] { (Section.Projects, "Proyectos"), (Section.Analysis, "Análisis"), (Section.Dashboards, "Paneles de etiquetado"),
-				(Section.Teams, "Equipos"), (Section.Statistics, "Estadísticas") })
+				(Section.Teams, "Equipos"), (Section.Statistics, "Estadísticas"), (Section.Season, "Temporada") })
 				yield return new SearchResult { Title = "Ir a " + name, Detail = "sección", Go = () => Section = sec };
 			if (CanUndo)
 				yield return new SearchResult { Title = "Deshacer", Detail = "Ctrl+Z", Go = () => UndoCommand.Execute (null) };
@@ -96,6 +98,9 @@ namespace AnalizadorMatch.App.ViewModels
 
 		public TeamEditorViewModel Teams { get; }
 
+		/// <summary>Estadísticas agregadas de una temporada (null sin gestor de proyectos).</summary>
+		public SeasonViewModel Season { get; private set; }
+
 		public PlayerViewModel Player { get; }
 
 		[ObservableProperty] AnalizadorMatch.Core.Store.Project project;
@@ -115,6 +120,8 @@ namespace AnalizadorMatch.App.ViewModels
 		{
 			if (value == Section.Statistics)
 				Statistics?.Refresh ();
+			if (value == Section.Season)
+				Season?.Reload ();
 		}
 
 		void OnProjectOpened (AnalizadorMatch.Core.Store.Project p)

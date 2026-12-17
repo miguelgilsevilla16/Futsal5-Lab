@@ -262,6 +262,7 @@ namespace AnalizadorMatch.App.Views
 				Section.Analysis => this.FindControl<RadioButton> ("TabAnalysis"),
 				Section.Dashboards => this.FindControl<RadioButton> ("TabDashboards"),
 				Section.Teams => this.FindControl<RadioButton> ("TabTeams"),
+				Section.Season => this.FindControl<RadioButton> ("TabSeason"),
 				_ => this.FindControl<RadioButton> ("TabStatistics"),
 			};
 			tab.IsChecked = true;
@@ -270,11 +271,13 @@ namespace AnalizadorMatch.App.Views
 			this.FindControl<Control> ("DashboardsPage").IsVisible = vm.Section == Section.Dashboards && vm.Dashboards != null;
 			this.FindControl<Control> ("TeamsPage").IsVisible = vm.Section == Section.Teams && vm.Teams != null;
 			this.FindControl<Control> ("StatisticsPage").IsVisible = vm.Section == Section.Statistics && vm.Statistics != null;
+			this.FindControl<Control> ("SeasonPage").IsVisible = vm.Section == Section.Season && vm.Season != null;
 			this.FindControl<TextBlock> ("SectionMessage").Text = vm.Section switch {
 				Section.Projects => projectsPage ? "" : "Gestor de proyectos no disponible.",
 				Section.Dashboards => vm.Dashboards != null ? "" : "Editor de paneles no disponible.",
 				Section.Teams => vm.Teams != null ? "" : "Editor de equipos no disponible.",
 				Section.Statistics => vm.Statistics != null ? "" : "Abra un proyecto para ver sus estadísticas.",
+				Section.Season => vm.Season != null ? "" : "Temporadas no disponibles.",
 				_ => "",
 			};
 		}
