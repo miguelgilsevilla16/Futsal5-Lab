@@ -39,14 +39,20 @@ El instalador se crea en la carpeta `installer\` del repositorio (junto al `.nsi
 - [ ] `dotnet test AnalizadorMatch.sln` pasa en el PC de generación (en Windows, con el runtime de GStreamer en el PATH para las pruebas de multimedia).
 - [ ] El instalador se ejecuta en un PC limpio (o una máquina virtual sin .NET ni GStreamer).
 - [ ] Tras instalar, la app abre y carga un proyecto de prueba con un vídeo corto.
-- [ ] Con GStreamer instalado, la reproducción funciona (`d3d11videosink` con `WindowHandle`).
+- [x] Con GStreamer instalado, la reproducción funciona (`d3d11videosink` con `WindowHandle`).
 - [ ] El desinstalador borra la app desde «Aplicaciones instaladas».
 
-## Pendiente de verificar en Windows (no comprobado en el entorno de desarrollo)
+## Verificado en Windows (PC de desarrollo, 17/12/2026)
 
-- Los parámetros de instalación silenciosa de GStreamer (`/SILENT /NORESTART /TYPE=runtime /ALLUSERS`) en `installer/AnalizadorMatch.nsi`. Hay que confirmarlos con el instalador oficial de GStreamer 1.28.9; si fallan, la app seguirá instalándose, pero sin vídeo.
-- La salida de vídeo `d3d11videosink` con `WindowHandle`.
-- El aviso de SmartScreen en un PC que no sea el de desarrollo.
+- El instalador se ejecuta y completa la instalación de la app.
+- GStreamer 1.28.9 se descarga con `curl.exe` y se instala en silencio con `/SILENT /SUPPRESSMSGBOXES /NORESTART /SP- /TYPE=runtime`. Muestra la barra de progreso mientras instala.
+- La reproducción de vídeo funciona con GStreamer instalado (`d3d11videosink` con `WindowHandle`).
+
+## Pendiente de verificar
+
+- El instalador en un PC limpio (sin .NET ni GStreamer), no solo en el PC de desarrollo.
+- El aviso de SmartScreen, que aparece porque el instalador no está firmado.
+- La prueba `RendersClipsWithRateTitleImageAndRoi` (espera 25 fps y obtiene 20) en el PC de desarrollo. En Linux pasa.
 
 ## Licencias
 
