@@ -312,6 +312,15 @@ namespace AnalizadorMatch.App.ViewModels
 			return d;
 		}
 
+		/// <summary>Informe PDF con el resumen, las categorías y los jugadores de la vista actual.</summary>
+		public void SavePdf (System.IO.Stream output)
+		{
+			var desc = project.Description;
+			string title = (desc.LocalName ?? "Local") + " – " + (desc.VisitorName ?? "Visitante");
+			var doc = AnalizadorMatch.App.Export.PdfReport.Build (title, Summary, Rows, PlayerRows);
+			AnalizadorMatch.App.Export.PdfReport.Render (doc, output);
+		}
+
 		/// <summary>
 		/// Libro Excel de informe: Resumen y Equipo (banner, KPI, comparativa, lectura rápida y guía), Jugadores (valoración PIR
 		/// con pesos editables), Quintetos (dominio y rendimiento), Minutos, Línea Temporal y Mapas de Calor.

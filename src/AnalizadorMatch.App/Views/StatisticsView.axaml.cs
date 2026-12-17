@@ -33,6 +33,20 @@ namespace AnalizadorMatch.App.Views
 			vm.SaveExcel (s);
 		}
 
+		async void OnExportPdf (object sender, RoutedEventArgs e)
+		{
+			if (DataContext is not StatisticsViewModel vm || TopLevel.GetTopLevel (this) is not TopLevel top)
+				return;
+			var file = await top.StorageProvider.SaveFilePickerAsync (new FilePickerSaveOptions {
+				Title = "Exportar informe PDF", SuggestedFileName = "informe.pdf", DefaultExtension = "pdf",
+				FileTypeChoices = new[] { new FilePickerFileType ("PDF") { Patterns = new[] { "*.pdf" } } }
+			});
+			if (file == null)
+				return;
+			await using var s = await file.OpenWriteAsync ();
+			vm.SavePdf (s);
+		}
+
 		async void OnExport (object sender, RoutedEventArgs e)
 		{
 			if (DataContext is not StatisticsViewModel vm || TopLevel.GetTopLevel (this) is not TopLevel top)

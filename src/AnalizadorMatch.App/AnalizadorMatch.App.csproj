@@ -26,6 +26,7 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
     <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.4" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.*" />
     <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="11.3.*" />
     <!-- Una sola versión de Skia nativa en toda la solución (Avalonia 11.3 traería la 2.88) -->
