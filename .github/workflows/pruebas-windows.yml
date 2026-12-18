@@ -29,9 +29,12 @@ jobs:
           $url = "https://gstreamer.freedesktop.org/data/pkg/windows/$ver/msvc/$exe"
           curl.exe -L --fail --retry 5 --retry-all-errors -o "$env:RUNNER_TEMP\$exe" "$url"
           if ($LASTEXITCODE -ne 0) { throw "Descarga de GStreamer fallida" }
-          Start-Process -FilePath "$env:RUNNER_TEMP\$exe" -ArgumentList '/SILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TYPE=runtime' -Wait
-          $root = "C:\gstreamer\1.0\msvc_x86_64"
-          if (-not (Test-Path "$root\bin\gst-inspect-1.0.exe")) { throw "GStreamer no quedó instalado en $root" }
+          $p = Start-Process -FilePath "$env:RUNNER_TEMP\$exe" -ArgumentList '/SILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TYPE=runtime' -Wait -PassThru
+          Write-Host "Código de salida del instalador: $($p.ExitCode)"
+          $found = Get-ChildItem -Path "C:\gstreamer", "$env:ProgramFiles", "${env:ProgramFiles(x86)}" -Filter gst-inspect-1.0.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $found) { throw "gst-inspect-1.0.exe no encontrado tras instalar" }
+          Write-Host "GStreamer encontrado en: $($found.FullName)"
+          $root = Split-Path (Split-Path $found.FullName -Parent) -Parent
           "GSTREAMER_1_0_ROOT_MSVC_X86_64=$root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "$root\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
