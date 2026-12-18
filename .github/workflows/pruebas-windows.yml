@@ -27,7 +27,8 @@ jobs:
           $ver = "1.28.9"
           $exe = "gstreamer-1.0-msvc-x86_64-$ver.exe"
           $url = "https://gstreamer.freedesktop.org/data/pkg/windows/$ver/msvc/$exe"
-          Invoke-WebRequest -Uri $url -OutFile "$env:RUNNER_TEMP\$exe"
+          curl.exe -L --fail --retry 5 --retry-all-errors -o "$env:RUNNER_TEMP\$exe" "$url"
+          if ($LASTEXITCODE -ne 0) { throw "Descarga de GStreamer fallida" }
           Start-Process -FilePath "$env:RUNNER_TEMP\$exe" -ArgumentList '/SILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TYPE=runtime' -Wait
           $root = "C:\gstreamer\1.0\msvc_x86_64"
           if (-not (Test-Path "$root\bin\gst-inspect-1.0.exe")) { throw "GStreamer no quedó instalado en $root" }
