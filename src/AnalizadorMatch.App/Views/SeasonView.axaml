@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AnalizadorMatch.App.ViewModels"
+             x:Class="AnalizadorMatch.App.Views.SeasonView"
+             x:DataType="vm:SeasonViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="pane-header">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Classes="primary" Margin="4,0,0,0" Click="OnExportExcel"
+                ToolTip.Tip="Libro Excel de la temporada: partidos, categorías y jugadores">Exportar Excel</Button>
+        <TextBlock Classes="secondary" Text="{Binding Summary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+        <ComboBox ItemsSource="{Binding Seasons}" SelectedItem="{Binding SelectedSeason}" MinWidth="160" Margin="12,0,0,0"
+                  ToolTip.Tip="Temporada (campo Temporada de cada partido)"/>
+        <TextBlock Text="Temporada" VerticalAlignment="Center" Margin="12,0,0,0"/>
+      </DockPanel>
+    </Border>
+    <Grid ColumnDefinitions="2*,*,3*" Margin="12">
+      <DockPanel Grid.Column="0">
+        <TextBlock DockPanel.Dock="Top" Text="Partidos" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Matches}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SeasonMatch">
+                <StackPanel Margin="0,0,0,6">
+                  <TextBlock Text="{Binding Title}"/>
+                  <TextBlock Classes="secondary" FontSize="11" Text="{Binding Date}"/>
+                  <TextBlock Classes="secondary" FontSize="11" Text="{Binding Score}"/>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+      <DockPanel Grid.Column="1" Margin="12,0">
+        <TextBlock DockPanel.Dock="Top" Text="Categorías" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Categories}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:StatRow">
+                <Grid ColumnDefinitions="*,50,80" Margin="0,0,0,4">
+                  <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Count}" HorizontalAlignment="Right"/>
+                  <TextBlock Grid.Column="2" Text="{Binding Total}" HorizontalAlignment="Right" Classes="secondary"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+      <DockPanel Grid.Column="2">
+        <TextBlock DockPanel.Dock="Top" Text="Jugadores" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding Players}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PlayerStatRow">
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,4">
+                  <TextBlock Width="160" Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Width="50" Text="{Binding Events}" TextAlignment="Right"/>
+                  <TextBlock Width="50" Text="{Binding Shots}" TextAlignment="Right"/>
+                  <TextBlock Width="60" Text="{Binding Goals}" TextAlignment="Right"/>
+                  <TextBlock Width="60" Text="{Binding Losses}" TextAlignment="Right"/>
+                  <TextBlock Width="70" Text="{Binding Recoveries}" TextAlignment="Right"/>
+                  <TextBlock Width="70" Text="{Binding FoulsCommitted}" TextAlignment="Right"/>
+                  <TextBlock Width="70" Text="{Binding FoulsReceived}" TextAlignment="Right"/>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

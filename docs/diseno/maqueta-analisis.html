@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>AnalizadorMatch — Análisis (maqueta)</title>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+/* ===== Design tokens (base del tema de la aplicación en la fase 3) ===== */
+:root{
+ --bg:#181818;--panel:#222222;--control:#2C2C2C;--control-hover:#333333;--control-active:#3A3A3A;
+ --border:#3B3B3B;--text:#E5E5E5;--text-2:#999999;--text-dis:#5F5F5F;--accent:#4784CF;--accent-dim:#4784CF33;--player:#101010;
+ /* Categorías (sobrios, sin saturar) */
+ --c1:#C25450;--c2:#D3963B;--c3:#5E9C5E;--c4:#4E92A8;--c5:#8A6DB0;--c6:#B8B05A;
+ --font:"Inter","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono","Cascadia Mono",Consolas,monospace;
+ --fs:12px;--fs-s:11px;--r:3px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;
+ --left:248px;--right:300px;--bottom:214px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:var(--fs)/1.35 var(--font);height:100vh;overflow:hidden;display:grid;grid-template-rows:32px 1fr 22px;user-select:none}
+svg.lucide{width:14px;height:14px;stroke-width:1.75;flex:none}
+button{font:inherit;color:inherit;background:var(--control);border:1px solid var(--border);border-radius:var(--r);height:24px;padding:0 var(--s2);display:inline-flex;align-items:center;gap:var(--s1);cursor:default}
+button:hover{background:var(--control-hover)}button:active{background:var(--control-active)}
+button:focus-visible{outline:1px solid var(--accent);outline-offset:1px}button:disabled{color:var(--text-dis);background:var(--panel)}
+button.ic{width:24px;padding:0;justify-content:center;background:transparent;border-color:transparent;color:var(--text-2)}
+button.ic:hover{background:var(--control);color:var(--text)}button.ic.on{background:var(--accent-dim);border-color:var(--accent);color:var(--text)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sep{width:1px;height:16px;background:var(--border);margin:0 var(--s1)}
+/* Barra superior */
+.top{display:flex;align-items:center;gap:var(--s2);padding:0 var(--s2);background:var(--panel);border-bottom:1px solid var(--border)}
+.brand{font-weight:600;color:var(--text-2);letter-spacing:.2px}.proj{color:var(--text)}
+.tabs{display:flex;height:100%;margin-left:var(--s3)}.tabs a{display:flex;align-items:center;padding:0 var(--s3);color:var(--text-2);text-decoration:none;border-bottom:2px solid transparent}
+.tabs a:hover{color:var(--text)}.tabs a.on{color:var(--text);border-bottom-color:var(--accent)}
+.grow{flex:1}
+/* Espacio de trabajo */
+.ws{display:grid;grid-template-columns:var(--left) 4px 1fr 4px var(--right);grid-template-rows:1fr 4px var(--bottom);min-height:0}
+.split{background:var(--bg)}.split:hover{background:var(--accent)}.split.v{cursor:col-resize}.split.h{cursor:row-resize;grid-column:1/-1}
+.pane{background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0}
+.ph{height:26px;display:flex;align-items:center;gap:var(--s1);padding:0 var(--s1) 0 var(--s2);border-bottom:1px solid var(--border);color:var(--text-2);font-size:var(--fs-s);text-transform:uppercase;letter-spacing:.6px;flex:none}
+.ph .grow+button{margin-left:0}
+.pb{overflow:auto;flex:1;min-height:0}
+/* Árbol */
+.tree{padding:var(--s1) 0}.row{display:flex;align-items:center;gap:6px;height:22px;padding-right:var(--s2);white-space:nowrap}
+.row:hover{background:var(--control)}.row.sel{background:var(--accent-dim);box-shadow:inset 2px 0 var(--accent)}
+.row .meta{margin-left:auto;color:var(--text-2);font-size:var(--fs-s)}.row .chev{color:var(--text-2)}
+.sw{width:8px;height:8px;border-radius:1px;flex:none}
+.filters{border-top:1px solid var(--border);padding:var(--s2);display:flex;flex-wrap:wrap;gap:var(--s1)}
+.flt{display:inline-flex;align-items:center;gap:var(--s1);height:20px;padding:0 6px;border:1px solid var(--border);border-radius:var(--r);background:var(--control);font-size:var(--fs-s)}
+/* Reproductor */
+.center{display:flex;flex-direction:column;background:var(--bg);min-width:0}
+.viewer{flex:1;display:flex;min-height:0}
+.tools{width:32px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--s1) 0}
+.tools .sep{width:16px;height:1px;margin:var(--s1) 0}
+.player{flex:1;background:var(--player);position:relative;display:flex;align-items:center;justify-content:center;min-width:0}
+.frame{position:relative;width:100%;max-height:100%;aspect-ratio:16/9;background:#1c2a1f}
+.frame svg.pitch{position:absolute;inset:0;width:100%;height:100%}
+.osd{position:absolute;left:var(--s2);top:var(--s2);font-size:var(--fs-s);color:var(--text);background:#000000b3;padding:2px 6px;border-radius:2px}
+.transport{height:34px;display:flex;align-items:center;gap:2px;padding:0 var(--s2);background:var(--panel);border-top:1px solid var(--border)}
+.tc{font-size:13px;color:var(--text);padding:0 var(--s2);min-width:104px}
+.tc.dur{color:var(--text-2);font-size:var(--fs)}
+.scrub{flex:1;height:4px;background:var(--control);margin:0 var(--s2);position:relative;border-radius:1px}
+.scrub i{position:absolute;inset:0 62% 0 0;background:var(--accent)}.scrub b{position:absolute;left:38%;top:-4px;width:2px;height:12px;background:#fff}
+select{font:inherit;color:var(--text);background:var(--control);border:1px solid var(--border);border-radius:var(--r);height:24px;padding:0 4px}
+/* Panel de etiquetado */
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:var(--s2);border-bottom:1px solid var(--border);gap:var(--s2)}
+.score .t{display:flex;align-items:center;gap:6px}.score .t.r{justify-content:flex-end}
+.score .n{font-family:var(--mono);font-size:18px;font-weight:600}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s1);padding:var(--s2)}
+.tb{position:relative;height:40px;background:var(--control);border:1px solid var(--border);border-radius:var(--r);padding:4px 6px 4px 10px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.tb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--k)}
+.tb:hover{background:var(--control-hover)}.tb.on{border-color:var(--accent);background:#2a3442}
+.tb .nm{font-weight:500}.tb .ct{font-size:var(--fs-s);color:var(--text-2)}
+.tb kbd{position:absolute;right:5px;top:4px;font:10px var(--mono);color:var(--text-2);border:1px solid var(--border);border-radius:2px;padding:0 3px}
+.tb.on .ct{color:var(--text)}
+.sect{padding:6px var(--s2) 0;color:var(--text-2);font-size:var(--fs-s);text-transform:uppercase;letter-spacing:.6px}
+/* Línea temporal */
+.tl{grid-column:1/-1;background:var(--panel);display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--border)}
+.tlh{height:28px;display:flex;align-items:center;gap:2px;padding:0 var(--s2);border-bottom:1px solid var(--border)}
+.zoom{width:110px;accent-color:var(--accent)}
+.tlb{flex:1;display:grid;grid-template-columns:170px 1fr;min-height:0;overflow:auto;position:relative}
+.heads{border-right:1px solid var(--border)}.hd{height:24px;display:flex;align-items:center;gap:4px;padding:0 var(--s1) 0 var(--s2);border-bottom:1px solid #2a2a2a}
+.hd .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hd button.ic{width:20px;height:20px}
+.ruler-h{height:22px;border-bottom:1px solid var(--border)}
+.tracks{position:relative;min-width:1400px}
+.ruler{height:22px;border-bottom:1px solid var(--border);position:relative;font:10px var(--mono);color:var(--text-2)}
+.ruler span{position:absolute;top:3px;transform:translateX(2px)}.ruler i{position:absolute;bottom:0;width:1px;height:6px;background:var(--border)}
+.lane{height:24px;border-bottom:1px solid #2a2a2a;position:relative}
+.lane:nth-child(even){background:#1f1f1f}
+.ev{position:absolute;top:4px;height:15px;border-radius:2px;background:var(--k);opacity:.85;border:1px solid #00000055}
+.ev.sel{outline:1px solid #fff;opacity:1}
+.ph-line{position:absolute;top:0;bottom:0;width:1px;background:var(--accent);left:38%;pointer-events:none}
+.ph-line::before{content:"";position:absolute;top:0;left:-5px;border:5px solid transparent;border-top:7px solid var(--accent)}
+/* Barra de estado */
+.status{display:flex;align-items:center;gap:var(--s4);padding:0 var(--s2);background:var(--panel);border-top:1px solid var(--border);color:var(--text-2);font-size:var(--fs-s)}
+.note{color:#b3925a}
+</style></head><body>
+
+<div class="top">
+ <span class="brand">AnalizadorMatch</span><span class="sep"></span><span class="proj">CD Norte – Atlético Sur · J12</span>
+ <nav class="tabs"><a href="#">Proyectos</a><a class="on" href="#">Análisis</a><a href="#">Paneles</a><a href="#">Equipos</a><a href="#">Estadísticas</a></nav>
+ <span class="grow"></span>
+ <button title="Exportar eventos (Ctrl+E)"><i data-lucide="file-output"></i>Exportar</button>
+ <button class="primary" title="Renderizar lista seleccionada (Ctrl+R)"><i data-lucide="film"></i>Renderizar</button>
+ <button class="ic" title="Preferencias (Ctrl+,)"><i data-lucide="settings"></i></button>
+</div>
+
+<div class="ws" id="ws">
+ <!-- Panel izquierdo -->
+ <section class="pane">
+  <div class="ph"><span>Proyecto</span><span class="grow"></span><button class="ic" title="Nueva lista (Ctrl+L)"><i data-lucide="list-plus"></i></button><button class="ic" title="Plegar panel (F1)"><i data-lucide="panel-left-close"></i></button></div>
+  <div class="pb tree">
+   <div class="row" style="padding-left:6px"><i class="chev" data-lucide="chevron-down"></i><i data-lucide="folder"></i>Vídeos</div>
+   <div class="row" style="padding-left:28px"><i data-lucide="video"></i>Cámara principal<span class="meta mono">1:34:12</span></div>
+   <div class="row" style="padding-left:28px"><i data-lucide="video"></i>Cámara táctica<span class="meta mono">1:34:05</span></div>
+   <div class="row" style="padding-left:6px"><i class="chev" data-lucide="chevron-down"></i><i data-lucide="folder"></i>Listas de reproducción</div>
+   <div class="row" style="padding-left:28px"><i class="chev" data-lucide="chevron-down"></i><i data-lucide="list-video"></i>Goles<span class="meta">6</span></div>
+   <div class="row" style="padding-left:50px"><span class="sw" style="background:var(--c3)"></span><span class="mono">00:21:03</span>&nbsp;Gol · Nº 9<span class="meta mono">0:18</span></div>
+   <div class="row sel" style="padding-left:50px"><span class="sw" style="background:var(--c3)"></span><span class="mono">00:58:40</span>&nbsp;Gol · Nº 11<span class="meta mono">0:22</span></div>
+   <div class="row" style="padding-left:28px"><i class="chev" data-lucide="chevron-right"></i><i data-lucide="list-video"></i>Presión alta<span class="meta">11</span></div>
+   <div class="row" style="padding-left:28px"><i class="chev" data-lucide="chevron-right"></i><i data-lucide="list-video"></i>Balón parado<span class="meta">9</span></div>
+   <div class="row" style="padding-left:6px"><i class="chev" data-lucide="chevron-right"></i><i data-lucide="presentation"></i>Presentaciones<span class="meta">2</span></div>
+  </div>
+  <div class="ph" style="border-top:1px solid var(--border)"><span>Filtros</span><span class="grow"></span><button class="ic" title="Limpiar filtros"><i data-lucide="filter-x"></i></button></div>
+  <div class="filters">
+   <span class="flt">1ª parte<i data-lucide="x"></i></span><span class="flt">Jugador: 9<i data-lucide="x"></i></span><span class="flt">Ataque<i data-lucide="x"></i></span>
+   <button style="height:20px"><i data-lucide="plus"></i>Filtro</button>
+  </div>
+ </section>
+ <div class="split v" data-s="left"></div>
+
+ <!-- Reproductor -->
+ <section class="center">
+  <div class="viewer">
+   <div class="tools">
+    <button class="ic on" title="Seleccionar (V)"><i data-lucide="mouse-pointer-2"></i></button>
+    <button class="ic" title="Flecha (A)"><i data-lucide="move-up-right"></i></button>
+    <button class="ic" title="Línea (L)"><i data-lucide="minus"></i></button>
+    <button class="ic" title="Elipse (E)"><i data-lucide="circle"></i></button>
+    <button class="ic" title="Rectángulo (R)"><i data-lucide="square"></i></button>
+    <button class="ic" title="Lápiz (P)"><i data-lucide="pencil"></i></button>
+    <button class="ic" title="Texto (T)"><i data-lucide="type"></i></button>
+    <span class="sep"></span>
+    <button class="ic" title="Foco (S)"><i data-lucide="flashlight"></i></button>
+    <button class="ic" title="Lupa (M)"><i data-lucide="search"></i></button>
+    <button class="ic" title="Ángulo (G)"><i data-lucide="triangle-right"></i></button>
+    <button class="ic" title="Medir distancia (D)"><i data-lucide="ruler"></i></button>
+    <span class="sep"></span>
+    <button class="ic" title="Borrar dibujo (Supr)"><i data-lucide="eraser"></i></button>
+   </div>
+   <div class="player">
+    <div class="frame">
+     <svg class="pitch" viewBox="0 0 160 90" preserveAspectRatio="none"><g fill="none" stroke="#ffffff30" stroke-width=".35"><rect x="6" y="5" width="148" height="80"/><line x1="80" y1="5" x2="80" y2="85"/><circle cx="80" cy="45" r="11"/><rect x="6" y="27" width="18" height="36"/><rect x="136" y="27" width="18" height="36"/></g>
+      <g stroke="#4784CF" stroke-width=".6" fill="none"><path d="M58 60 Q86 34 112 44"/><path d="M110 41.5 L113 44.3 L109 45.6" /></g>
+      <circle cx="112" cy="44" r="7" fill="none" stroke="#E5E5E5" stroke-width=".4" stroke-dasharray="1.2 .8"/>
+      <g fill="#C25450"><circle cx="58" cy="60" r="1.3"/><circle cx="90" cy="51" r="1.3"/><circle cx="72" cy="35" r="1.3"/></g><g fill="#4E92A8"><circle cx="104" cy="36" r="1.3"/><circle cx="118" cy="53" r="1.3"/></g></svg>
+     <div class="osd"><span class="mono">00:58:40:12</span> · Gol · Nº 11 · Cámara principal</div>
+    </div>
+   </div>
+  </div>
+  <div class="transport">
+   <button class="ic" title="Inicio del evento (Inicio)"><i data-lucide="skip-back"></i></button>
+   <button class="ic" title="Fotograma anterior (←)"><i data-lucide="step-back"></i></button>
+   <button class="ic" title="Reproducir / Pausa (Espacio)"><i data-lucide="play"></i></button>
+   <button class="ic" title="Fotograma siguiente (→)"><i data-lucide="step-forward"></i></button>
+   <button class="ic" title="Siguiente evento (Fin)"><i data-lucide="skip-forward"></i></button>
+   <span class="tc mono">00:58:40:12</span>
+   <div class="scrub"><i></i><b></b></div>
+   <span class="tc dur mono">01:34:12:00</span>
+   <select title="Velocidad (+ / −)"><option>0,25×</option><option>0,5×</option><option selected>1×</option><option>2×</option></select>
+   <button class="ic" title="Volumen (M)"><i data-lucide="volume-2"></i></button>
+   <select title="Ángulo de cámara (C)"><option>Cámara principal</option><option>Cámara táctica</option></select>
+   <button class="ic" title="Zoom del reproductor (Z)"><i data-lucide="zoom-in"></i></button>
+   <button class="ic" title="Desacoplar reproductor"><i data-lucide="picture-in-picture-2"></i></button>
+   <button class="ic" title="Pantalla completa (F11)"><i data-lucide="maximize"></i></button>
+  </div>
+ </section>
+ <div class="split v" data-s="right"></div>
+
+ <!-- Panel de etiquetado -->
+ <section class="pane">
+  <div class="ph"><span>Etiquetado · Fútbol 11</span><span class="grow"></span><button class="ic" title="Editar panel"><i data-lucide="pencil-ruler"></i></button><button class="ic" title="Plegar panel (F3)"><i data-lucide="panel-right-close"></i></button></div>
+  <div class="score"><div class="t"><span class="sw" style="background:var(--c1)"></span>CD Norte</div><span class="n">2 : 1</span><div class="t r">Atlético Sur<span class="sw" style="background:var(--c4)"></span></div></div>
+  <div class="pb">
+   <div class="sect">Ataque</div>
+   <div class="btns">
+    <div class="tb on" style="--k:var(--c3)" title="Gol (G)"><span class="nm">Gol</span><span class="ct">2 eventos</span><kbd>G</kbd></div>
+    <div class="tb" style="--k:var(--c4)" title="Tiro (T)"><span class="nm">Tiro</span><span class="ct">9 eventos</span><kbd>T</kbd></div>
+    <div class="tb" style="--k:var(--c5)" title="Contraataque (A)"><span class="nm">Contraataque</span><span class="ct">4 eventos</span><kbd>A</kbd></div>
+    <div class="tb" style="--k:var(--c4)" title="Centro (X)"><span class="nm">Centro</span><span class="ct">14 eventos</span><kbd>X</kbd></div>
+   </div>
+   <div class="sect">Defensa</div>
+   <div class="btns">
+    <div class="tb" style="--k:var(--c6)" title="Recuperación (R)"><span class="nm">Recuperación</span><span class="ct">17 eventos</span><kbd>R</kbd></div>
+    <div class="tb" style="--k:var(--c1)" title="Falta (F)"><span class="nm">Falta</span><span class="ct">12 eventos</span><kbd>F</kbd></div>
+   </div>
+   <div class="sect">Balón parado</div>
+   <div class="btns">
+    <div class="tb" style="--k:var(--c2)" title="Córner (C)"><span class="nm">Córner</span><span class="ct">5 eventos</span><kbd>C</kbd></div>
+    <div class="tb" style="--k:var(--c2)" title="Falta lateral (Shift+F)"><span class="nm">Falta lateral</span><span class="ct">3 eventos</span><kbd>⇧F</kbd></div>
+   </div>
+   <div class="sect">Cronómetros</div>
+   <div class="btns">
+    <div class="tb" style="--k:#777" title="Posesión (P)"><span class="nm">Posesión</span><span class="ct mono">12:40</span><kbd>P</kbd></div>
+   </div>
+  </div>
+ </section>
+
+ <div class="split h"></div>
+
+ <!-- Línea temporal -->
+ <section class="tl">
+  <div class="tlh">
+   <span style="color:var(--text-2);font-size:var(--fs-s);text-transform:uppercase;letter-spacing:.6px;margin-right:var(--s2)">Línea temporal</span>
+   <button class="ic" title="Ajustar al evento (Shift+Z)"><i data-lucide="scan"></i></button>
+   <button class="ic on" title="Imán (N)"><i data-lucide="magnet"></i></button>
+   <span class="sep"></span>
+   <button class="ic" title="Alejar (Ctrl+−)"><i data-lucide="zoom-out"></i></button>
+   <input class="zoom" type="range" min="1" max="10" value="4" title="Zoom horizontal">
+   <button class="ic" title="Acercar (Ctrl++)"><i data-lucide="zoom-in"></i></button>
+   <span class="grow"></span>
+   <span class="mono" style="color:var(--text-2)">Selección: 00:58:31 – 00:58:53 (0:22)</span>
+  </div>
+  <div class="tlb">
+   <div class="heads">
+    <div class="ruler-h"></div>
+    <div class="hd"><span class="sw" style="background:var(--c3)"></span><span class="nm">Gol</span><button class="ic" title="Ocultar pista"><i data-lucide="eye"></i></button><button class="ic" title="Bloquear pista"><i data-lucide="lock-open"></i></button></div>
+    <div class="hd"><span class="sw" style="background:var(--c4)"></span><span class="nm">Tiro</span><button class="ic"><i data-lucide="eye"></i></button><button class="ic"><i data-lucide="lock-open"></i></button></div>
+    <div class="hd"><span class="sw" style="background:var(--c5)"></span><span class="nm">Contraataque</span><button class="ic"><i data-lucide="eye"></i></button><button class="ic"><i data-lucide="lock-open"></i></button></div>
+    <div class="hd"><span class="sw" style="background:var(--c6)"></span><span class="nm">Recuperación</span><button class="ic"><i data-lucide="eye"></i></button><button class="ic"><i data-lucide="lock-open"></i></button></div>
+    <div class="hd"><span class="sw" style="background:var(--c1)"></span><span class="nm">Falta</span><button class="ic"><i data-lucide="eye-off"></i></button><button class="ic"><i data-lucide="lock-open"></i></button></div>
+    <div class="hd"><span class="sw" style="background:#777"></span><span class="nm">Posesión</span><button class="ic"><i data-lucide="eye"></i></button><button class="ic"><i data-lucide="lock"></i></button></div>
+   </div>
+   <div class="tracks" id="tracks"><div class="ruler" id="ruler"></div></div>
+  </div>
+ </section>
+</div>
+
+<div class="status">
+ <span>Listo</span><span class="mono">1920×1080 · 25 fps · H.264</span><span>52 eventos · 3 listas</span><span class="grow"></span>
+ <span class="note">Maqueta de diseño: los datos son de ejemplo</span>
+</div>
+
+<script>
+lucide.createIcons();
+// Pistas de ejemplo (solo para la maqueta)
+const lanes=[["--c3",[22,62]],["--c4",[8,20,37,55,61,80,88]],["--c5",[12,38,71]],["--c6",[4,9,17,26,33,47,52,66,74,83,91]],["--c1",[]],["#777",[[0,9],[15,29],[40,51],[66,84]]]];
+const T=document.getElementById("tracks"),R=document.getElementById("ruler");
+for(let m=0;m<=95;m+=5){const p=m/95*100;R.insertAdjacentHTML("beforeend",`<i style="left:${p}%"></i><span style="left:${p}%">${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}:00</span>`)}
+lanes.forEach(([c,evs])=>{const l=document.createElement("div");l.className="lane";
+ evs.forEach(e=>{const[a,w]=Array.isArray(e)?[e[0],e[1]-e[0]]:[e,.6];const k=c.startsWith("--")?`var(${c})`:c;
+  l.insertAdjacentHTML("beforeend",`<div class="ev${a==62?" sel":""}" style="--k:${k};left:${a/95*100}%;width:${w/95*100}%"></div>`)});T.appendChild(l)});
+T.insertAdjacentHTML("beforeend",'<div class="ph-line" style="left:'+(58.67/95*100)+'%"></div>');
+// Paneles redimensionables
+document.querySelectorAll(".split").forEach(s=>s.addEventListener("mousedown",e=>{e.preventDefault();const ws=document.getElementById("ws").getBoundingClientRect(),st=document.documentElement.style;
+ const mv=ev=>{if(s.classList.contains("h"))st.setProperty("--bottom",Math.max(120,Math.min(ws.bottom-ev.clientY,ws.height-200))+"px");
+  else if(s.dataset.s=="left")st.setProperty("--left",Math.max(180,Math.min(ev.clientX-ws.left,420))+"px");
+  else st.setProperty("--right",Math.max(240,Math.min(ws.right-ev.clientX,460))+"px")};
+ const up=()=>{removeEventListener("mousemove",mv);removeEventListener("mouseup",up)};addEventListener("mousemove",mv);addEventListener("mouseup",up)}));
+</script>
+</body></html>

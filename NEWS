@@ -1,0 +1,664 @@
+===== LongoMatch 1.0.2 "Field Hockey" =====
+
+	== Features ==
+
+	* Added Chinese, Swedish and Russian languages.
+	* Add a new “Details” entry in the projects description.
+	* Add support for DV capturers in OS X.
+	* Add a new option to rescan the database.
+
+	== Bugs Fixed ==
+
+	* Fix support for blackmagic capturers.
+	* Improve OS X integration the Apple menu bar and the Dock.
+	* Fix fullscreen hotkey in OS X.
+	* Fix events sorting after editing the details.
+	* Set the correct teams when opening a fake capture project.
+	* Fix infinite errors loop in the editor and the capturer.
+	* Don’t persist dashboard changes if it’s not saved.
+	* Use the correct style in pie charts and histograms.
+	* Translate tooltips.
+	* Update players tagger after a substitution change.
+	* Fix playlists elements reordering.
+	* Fix setting rate for events at >1x.
+	* Fix loading of stock icons.
+	* Fix frames capture  in open source version.
+	* Remove audio for events exported at rates != 1.
+	* Fix projects description corruption.
+	* Fix tagging players using a key pad.
+	* Propose better filenames in the file media chooser.
+	* Fix deletion of the event name in the event editor.
+	* Use the current lineup in the event editor.
+	* Fix paths for automatic export of events in live.
+	* Fix DB backups.
+
+
+===== LongoMatch 1.0.1 "Alpes" =====
+
+	== Bugs Fixed ==
+
+	* Add support for MPEG-TS to MP4 remuxing when supported
+	* Add Common tags to the filters
+	* Make treeviews fold/unfold with a single click in the cell instead of the expander
+	* Make projects serialization more atomic
+	* Make the seek bar behave correctly with single clicks
+	* Include team, player, score and event time in the CSV
+	* Fix template namewhen copying system templates
+	* Fix events filtering in projects with players not playing
+	* Fix capture at high resolutions and simplify encoding size options
+	* Fix Score and penalty buttons in manual mode
+	* Fix deadlock in files discovery
+	* Fix error handling with live capture
+	* Fix exception in stats with substitutions
+	* Fix changing the UI language in Windows
+	* Fix aspect ratio in live capture
+	* Fix teams mirroring
+	* Fix date display in the projects manager
+
+===== LongoMatch 1.0.0 "Ermitaño" =====
+
+	== Features ==
+
+	* New UI more intuitive and easier to use
+	* Fully customizable analysis dashboards
+	* Players tagging dashboard
+	* Zonal tagging panel for events review
+	* New statistics events: Score, Penalties, Timers and Players substitutions
+	* Periods synchronization for fake live analysis
+	* HDMI capture
+	* Transition titles and external video sources in playlists
+	* Improved drawing tool
+	* Sizable screens of the different video analysis
+	* Filtering based in periods
+	* Customizable hotkeys
+	* And many usability improvements
+
+===== LongoMatch 0.20.7 "Franela" =====
+
+	== Bugs fixed ==
+
+	* Fix deadlock cancelling rendering operations
+	* Fix x264enc when running from non-writable place
+
+===== LongoMatch 0.20.6 "Pasta2" =====
+
+	== Bugs fixed ==
+
+	* Fix plays positions with old templates
+
+===== LongoMatch 0.20.5 "Pasta" =====
+
+	== Bugs fixed ==
+
+	* Fix random lock in video rendering
+
+===== LongoMatch 0.20.4 "Vamp" =====
+
+	== Features ==
+
+	* Add another source element on window
+
+	== Bugs fixed ==
+
+	* Fix video conversion of some clips
+
+===== LongoMatch 0.20.3 "BCN" =====
+
+	== Bugs fixed ==
+
+	* Fix exporting clips at 30fps
+	* Account in stats plays without teams tagged
+	* Fix escaping of some strings
+
+===== LongoMatch 0.20.2 "Ita" =====
+
+	== Bugs fixed ==
+
+	* Fix order of background images in the categories template
+	* Fix segfault using the encoder
+
+===== LongoMatch 0.20.1 "Create" =====
+
+	== Bugs fixed ==
+
+	* Fix segfault migrating positions in old projects
+	* Fix display of stats
+
+===== LongoMatch 0.20.0 "Knee" =====
+
+	== Bugs fixed ==
+
+	* Add a new encoding quality
+	* Use smaller images for the position tagging backgrounds
+	* Improve memory management for the stats GUI
+	* Make plays description shorter
+	* Fix segfault with long titles
+	* Rework tagger UI to make it fit better in the screen
+	* Handle video editor errors correctly
+	* Use a custom non linear editor instead of gnonlin
+	* Fix transcoding of VOB files
+	* Add support for timers in tagging buttons
+	* Fix errors closing projects without anything recorded
+	* Fix path with dates '/' for exported projects
+
+===== LongoMatch 0.18.19 "ReReTV" =====
+
+	* Fix exception in startup when no Database exists
+
+===== LongoMatch 0.18.18 "ReTV" =====
+
+	== Features ==
+
+	* Show time in fake project for easier match
+	* Remind last directory used to render
+
+	== Bugs fixed ==
+
+	* Fix deadlock in OS X and Windows
+	* Fix exception when the output dir is not set
+
+===== LongoMatch 0.18.17 "TV" =====
+
+	== Features ==
+	* Add menu option to duplicate tags
+	* Differentiate tags with colors by team in the timeline
+	* Add players stats
+	* Use bigger buttons in the fake live analysis
+	* Support detaching the player with playlists
+
+	== Bugs fixed ==
+
+	* Resize tagger dialog when it's bigger than the screen
+	* Respect config for the edition properties
+	* Handle corrupt databases
+	* Don't duplicate the 1x speed in the control bar
+
+===== LongoMatch 0.18.16 "Amsterdam" =====
+
+	== Bugs fixed ==
+
+	* Fix MPEG4 export quality for AVI
+	* Fix database startup time
+	* Show zonal tagging in a different tab
+	* Fix steps in histograms
+
+===== LongoMatch 0.18.15 "Despedida" =====
+
+	== Bugs fixed ==
+
+	* Fix import/export with old projects
+	* Fix error closing the game units editor
+	* Fix storage of the tag goal position option
+	* Set backround templates in the subcategories editor
+
+===== LongoMatch 0.18.13 "Lavapies" =====
+
+	== Features ==
+	* Add support for statistics
+
+	== Bugs fixed ==
+
+	* Fix ASF remuxing
+	* Fix display of names with special characters like '&'
+	* Fix backgrounds for zonal tagging
+	* Fix display of zonal widgets when tagging plays
+	* Make the H264 encoder fast again
+
+===== LongoMatch 0.18.12 "North Evo" =====
+
+	== Features ==
+	* Support for positional tagging
+	* Auto export new tag in live analysis
+	* Several timeline enhancements
+	* Dual window for live analysis
+	* Remuxer for flv files
+	* New preferences editor
+	* Customizable UI language
+	* Configurable default encoding settings
+	* Configurable autosave projects
+	* Improve backwards frame stepping
+
+	== Bugs fixed ==
+
+	* Players filtering
+	* Handle database errors gracefully
+	* Fix saving drawings for file
+	* Fix random crash in Windows with the video sink
+	* Fix crash in OS X with drawings
+	* Fix DAR in the video converter
+
+===== LongoMatch 0.18.11 "Primavera" =====
+
+	== Features ==
+	* Support for several database
+	* Databases manager
+	* Add filtering support in the timeline view
+
+	== Bugs fixed ==
+
+	* Add mseconds info in the player
+	* Add player's number in the list
+	* Increase weigth limit to 1000
+	* Update players after tagging a new play
+	* Fix DV support
+	* Fix setting files in fake live projects
+
+===== LongoMatch 0.18.10 "EHL" =====
+
+	== Features ==
+	* Add a new media discoverer based on GstDiscoverer
+
+	== Bugs fixed ==
+
+	* Fix more deadlocks in the video conversion tool
+	* Fix name of exported project files with dates
+	* Fix exception in filter after reloading projects
+
+===== LongoMatch 0.18.9 "Tarántula" =====
+
+	== Bugs fixed ==
+
+	* Fix deadlock in the video conversion tool
+	* Fix mpeg-ts video files inspection on windows
+
+===== LongoMatch 0.18.8 "Buzón" =====
+
+	== Features ==
+
+	* Video joiner/converter for HD camera files
+
+	== Bugs fixed ==
+
+	* Fix timeline drawing with live capture tags
+	* Fix remuxing step for live capture in windows
+	* Show subcategories withouth the "Quick Tag" option tagging from the plays list
+	* Fix sequence numbering for exported playlists
+	* Don't save the project each time we create tag a new play
+
+===== LongoMatch 0.18.7 "La Manga" =====
+
+	== Features ==
+
+	* Live analysis from IP cameras
+
+	== Bugs fixed ==
+
+	* Fix Exception finishing in the simulation mode
+
+===== LongoMatch 0.18.6 "Elíptica" =====
+
+	== Features ==
+
+	* Enable moving plays between categories
+	* Add support to split rendered playlists in one file per element
+
+	== Bugs fixed ==
+
+	* Make CSV exports available for Mac OS X
+	* Fix use of tagging hotkeys
+
+===== LongoMatch 0.18.5 "Menisco" =====
+
+	== Features ==
+
+	* Export project to CSV format
+	* Add support for disabling subcategories
+
+	== Bugs fixed ==
+
+	* Fix full screen mode
+	* Fix count creating plays
+	* Show a dialog when the rendering fails
+
+===== LongoMatch 0.18.4 "Alatriste" =====
+
+	== Features ==
+
+	* Support for capture from USB cameras
+
+	== Bugs fixed ==
+
+	* Fix plays reordering in the playlist
+	* Fix device selection in Windows
+	* Fix segfault exporting files with titles too long
+	* Fix output path of snapshots
+
+===== LongoMatch 0.18.3 "Mandarinas" =====
+
+	== Features ==
+	* Support reviewing plays in live analysis without stopping the recording
+
+	== Bugs fixed ==
+
+	* Fix exception in projects with null File
+	* Record button is not visible in the playlists widget
+	* Put headers at the beginning of MP4 files
+
+===== LongoMatch 0.18.2 "Acacias" =====
+
+	== Bugs fixed ==
+
+	* Drawings not displayed on OS X
+	* Filters not filtering categories with more than one subcategory
+
+===== LongoMatch 0.18.1 "Piramides" =====
+
+	== Bugs fixed ==
+
+	* Templates widgets disapear
+	* Playlist not working
+	* Timeline is printed outside the widget boundaries
+	* Use a label for the file path in the video edition dialog
+	* Remove the empty entry that was created for import projects
+
+===== LongoMatch 0.18.0 "House warming" =====
+
+	== Features of this release ==
+
+	* Added support for Mac OS X
+	* Added a new remuxer using GStreamer instead of ffmpeg
+	* Rewrite the video capturer to support recording without re-encoding
+	  for supported formats
+	* Fixed several bugs and stabilize release
+
+===== LongoMatch 0.17.6 "Fuerteventura" =====
+
+	== Features of this release ==
+
+	* Export Drawings to video files
+	* Add filters for plays
+
+===== LongoMatch 0.17.4 "Re-madrid" =====
+
+	== Features of this release ==
+
+	* Video player can detached from the main window
+	* Video player seek steps can be configured in seconds
+	* Tag window shows players in list instead of a new window
+
+	== Bugs Fixed ==
+	* Fix  launch script
+	* Fixed several bugs with templates and subcategories
+
+===== LongoMatch 0.17.1 "El Hierro" =====
+
+	== Features of this release ==
+
+	* Added jobs manager to enqueue playlists renderings
+	* Allow rendering plays from the left-side list
+	* Added Esperanto translation
+
+	== Bugs Fixed ==
+	* Fixed deletion of templates
+	* Fixed creation of new players in the players template
+
+===== LongoMatch 0.17.0 "Back to Madrid" =====
+
+	== Features of this release ==
+
+	* Rewrite of the tagging subsystem with support for subcategories
+	* Improved tagging workflow
+	* Allow edition of categories in opened projects
+	* Colored buttons for tagging widgets
+
+===== LongoMatch 0.16.9 "The yacth week" =====
+
+	== Features of this release ==
+
+	* Added a converter for Mpeg-TS muxed files
+	* Improved detection of installation errors on windows
+
+===== LongoMatch 0.16.8 "Una vaaaaca" =====
+
+	== Bugs Fixed ==
+
+	* Really fix height and weight limits on win32
+	* Increase speed settings of the vp8 and h264 encoders
+
+===== LongoMatch 0.16.7 "Wakamole" =====
+
+	== Bugs Fixed ==
+
+	* Fix environment initialization
+	* Set more realistic limits to players weight and height
+
+
+===== LongoMatch 0.16.7 "Wakamole" =====
+
+	== Bugs Fixed ==
+
+	* Fix environment initialization
+	* Set more realistic limits to players weight and height
+
+===== LongoMatch 0.16.6 "S.O.S." =====
+
+	== Features of this release ==
+
+	* Added turkish translation
+	* Add support for a portable version with no installation required
+	
+	== Bugs Fixed ==
+
+	* Drawing frame do not correspond to the one in the player by a few frames
+	* Project backup file is not saved when something wrong happened in the capture
+	* Index of tagged players is broken and results in wrong tagging
+
+===== LongoMatch 0.16.5 "M&B" =====
+
+	== Features of this release ==
+
+	* Added brazilian translation
+	* Add categories list to the timeline
+	* Timeline's time scale doesn't scroll anymore
+
+===== LongoMatch 0.16.4 "Mario Kart is in the the house" =====
+
+	== Features of this release ==
+
+	* Select players from the template pool and only the one that are playing
+
+	== Bugs Fixed ==
+
+	* Bug 634499 - In the Plays List move the Name of the play closer to the expand/collapse arrow
+	* Bug 634494 - Choose players for a project from the template pool
+	* Bug 633495 - typo
+	* Fix hang creating new plays from the timeline when a play is loaded
+
+===== LongoMatch 0.16.3 "Band of koalas" =====
+
+	== Bugs Fixed ==
+
+	* Fixed bug in the categories templates manager that prevents it from editing a category
+
+===== LongoMatch 0.16.2 "Uuups, lo volí a parder =====
+
+	== Features of this release ==
+
+	* Added Dutch translation
+	* Added Chinese translation
+	* Added player shortcuts in playlist mode
+	* Added date of birth, size, weight and nationality fields to players
+
+	== Bugs Fixed ==
+
+	* Fix crash on Linux openning the calendar 
+
+===== LongoMatch 0.16.1 "Bully'92 DHB" =====
+
+	== Features ==
+
+	* Added italian translation
+	* Add plays count in the list
+	* Add accelerators for the different views
+	* Allow framestepping using the mouse scrolls
+	* Add a colors' selection button to the drawing tool
+
+        == Bugs Fixed ==
+
+	* [#630954] Seeking clicking in the timescale seeks to the beginning of the file
+	* [#630956] Plays marked from the timescale doesn't take the screenshot at the right place
+
+===== LongoMatch 0.16.0 "Arriba las cámaras, esto es un atraco!" =====
+
+	== Features ==
+	* Added live analisys support.
+	* Live capture from DV camcorders.
+	* Added vp8 and webm support.
+	* Added 'and' 'or' filter to tags' filter.
+	* Video editor keeps DAR adding black borders.
+	* Allow multideletion of projects and templates.
+	* Add file information in the projects list (codecs/lenght).
+	* Added catalan translation.
+
+        == Bugs Fixed ==
+
+  	* [#620656] Allow multiselection to delete projects.
+  	* [#620654] Change the plays filter to allow AND and OR
+	* bps/kbps fixes for several codecs.
+
+===== LongoMatch 0.15.7 =====
+
+	== Features ==
+	* Added tolltips to many widgets.
+	* Use the keyboard arrows for the player's keyboard shortcuts
+
+        == Bugs Fixed ==
+
+	* Crash loading projects pointing to a file that doesn't exists
+	* The video player's timescale report a wrong value when releasing the mouse, sending wrong seeks
+	* Crash using files without video streams
+	* Arrows should be used for the player's keyboard shortcuts
+
+===== LongoMatch 0.15.6 =====
+
+	== Features ==
+
+	* New tagging mode, to tag plays setting the start and stop time instead of using the default values.
+	* Live analysis support with a fake capture device.
+	* Keys bindings for the media player.
+	* Added Norwegian translation.
+	* Added Slovenian translation.
+	* Added Danish translation.
+	* Added Swedish translation.
+
+ 	== Bugs Fixed ==
+
+	* [#614133] The drawing tool does not resize properly the image
+	* [#614135] Hotkeys ToString() prints 'none' if the hotkey has no modifier
+	* [#614136] The player grabs the pointer when clicked
+
+===== LongoMatch 0.15.5 =====
+
+	== Features ==
+
+	* Plays are now sortable by name, start time, stop time and duration.
+	* Plays can be tagged.
+	* A new tab has been added to display plays filterd by tags.
+	* Tagging Hotkeys can use simple key instead of and Alt or Shift combination
+	* Projects can be imported/exported to/from files.
+	* Templates can be creating copying an existent one.
+	* Plays can be multiselected.
+ 	* A template from a project can be exported.
+	* Added German translation
+
+ 	== Bugs Fixed ==
+
+ 	* [#603277] The projects manager does not ask to save an edited project when exiting
+ 	* [#603274] Enable multiple selection of plays
+	* [#603276] Use a template different from the default one when creating a new one
+	* [#603260] Ability to export/import projects to/from other machines
+
+===== LongoMatch 0.15.4 =====
+
+	== Features ==
+
+	* New drawing widget with specialized tools that allows to make drawings in a frame and save it in a file or
+	  in a play as a key frame. When this drawings are saved as key frame and the play is loaded, the player
+	  recall thme when it reaches the instant they belong to.
+	* Speeds improvements in retrieving projects from the database.
+	* Better readabilty of plays using bigger thumbnails and improving info layout
+
+ 	== Bugs Fixed ==
+
+ 	* [#598675] Memory leak handling Project objects
+
+===== LongoMatch 0.15.3 =====
+
+	== Features ==
+
+	* Usability improvements in the Projects Manager
+
+ 	== Bugs Fixed ==
+
+ 	*  [#596187] GPL headers use the old FSF address
+ 	*  [#596013] Removal of sections on a created project does not repect order
+ 	*  [#]       Buttons' label doesn't ellipsize and prevent the main window to shrink
+
+===== LongoMatch 0.15.2 =====
+
+	== Features ==
+
+	* Drawing tool for on-video annotations
+ 	* Redesigned templates manager
+
+ 	== Bugs Fixed ==
+
+ 	* [#594161] Can't edit categories name in the treeview
+ 	* [#594329] Cannot change the file associated to a project in the Projects Manager
+ 	* [#595397] Video editor stalls for some audio formats
+ 	* [#595110] Memory leak handling unamanged Pixbuf
+
+===== LongoMatch 0.15.1 =====
+
+	== Features ==
+
+	* Illimted number of tagging categories (previous version allows only 20)
+	* Support for team templates
+	* Plays can be tagged to players
+	* HotKeys support
+	* Database migration tool
+	* New video editor implemented using GNonLin (FFmpeg and Mencoder are not required anymore)
+	* Video Editor with audio support
+	* Overlay title of the play in rendered clips
+	* Change the playrate of plays in the rendered clip
+	* New output formats (TV, HD, FullHD)
+	* New output audio and video codecs supports (Matroska+H264+AAC, AVI+XVID+MP3, OGG+Theora+Vorbis, MPEG2-PS+Mpeg2Video)
+
+	== Improvements ==
+
+	* Display the name of the play in the timeline
+	* Draw rounded rectangles in thetimeline
+	* Enable projects search
+	* Added image preview to projects
+	* Added "Competion" and "Season" properties to the Project's description
+	* Multimedia player updated to playbin2
+	* Playlists elements can now have their own playrate
+	* Previsualization of captured frames
+	* Crash reports
+	* Many bug fixes!!!
+
+===== LongoMatch 0.14.1 ====
+
+	* [#323] Crash whith no internet conexion
+
+===== LongoMatch 0.14 =====
+
+	* Export projects to a csv file
+	* Control tiemline zoom through a scale
+	* Seek in a play segment
+	* Fixed bug playing WMV files on Windows
+
+===== LongoMatch 0.12 ====
+
+	* Added skins support
+    	* Added mp4 support (Win32)
+   	* Added mpeg2 support (Win32-Experimental)
+    	* Bugs correction
+    	* Changed snapshot series capturer behaviour
+
+===== LongoMatch 0.10 ====
+
+	* Support for annotations in plays a
+	* Support to captures frames series from a play
+
+===== No records for revious releases ====

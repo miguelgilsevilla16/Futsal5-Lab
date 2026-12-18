@@ -1,0 +1,10 @@
+#!/bin/sh
+# Publica la app para Windows x64 y genera el instalador con NSIS (makensis).
+set -e
+cd "$(dirname "$0")/.."
+VERSION=${1:-0.1.0}
+OUT=/tmp/pub/AnalizadorMatch
+rm -rf "$OUT"
+dotnet publish src/AnalizadorMatch.App -c Release -r win-x64 --self-contained true -p:Version="$VERSION" -o "$OUT"
+cp COPYING "$OUT/LICENSE.txt"
+makensis -V2 -DVERSION="$VERSION" -DSRC="$OUT" installer/AnalizadorMatch.nsi

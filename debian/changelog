@@ -1,0 +1,5 @@
+longomatch (0.16.2~karmic1) karmic; urgency=low
+
+  * Initial release. (Closes: #XXXXXX)
+
+ -- Andoni Morales Alastruey <andoni@longo>  Sat, 06 Nov 2010 13:56:26 +0100

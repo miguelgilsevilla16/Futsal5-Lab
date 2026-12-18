@@ -1,0 +1,157 @@
+//
+//  Copyright (C) 2026 AnalizadorMatch contributors
+//
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 3 of the License, or
+//  (at your option) any later version.
+//
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AnalizadorMatch.Core.Common;
+using AnalizadorMatch.Core.Store;
+
+namespace AnalizadorMatch.App.ViewModels
+{
+	/// <summary>Minutos, +/− y goles con un jugador (o un quinteto) en pista.</summary>
+	public class OnCourtRow
+	{
+		public string Label { get; set; }
+		public int Ms { get; set; }
+		public int For { get; set; }
+		public int Against { get; set; }
+		public string Minutes => string.Format ("{0}:{1:00}", Ms / 60000, Ms / 1000 % 60);
+		public string PlusMinus => (For - Against) > 0 ? "+" + (For - Against) : (For - Against).ToString ();
+	}
+
+	/// <summary>
+	/// Quién está en pista en cada momento del vídeo. Se guarda como cambios sueltos (SubstitutionEvent del Programa A
+	/// con solo In = entra o solo Out = sale) en la línea de tiempo del proyecto: el quinteto inicial son cinco «entra»
+	/// en el saque. Los minutos se cuentan con el minuto de partido (MatchTime), así que respetan las paradas del reloj.
+	/// </summary>
+	public static class Lineups
+	{
+		public const string GOAL_FOR = "Gol a favor", GOAL_AGAINST = "Gol en contra";
+		public const int ON_COURT = 5;
+
+		/// <summary>Eventos del rival: no los protagoniza ningún jugador nuestro, así que no se asignan jugadores.</summary>
+		public static bool IsRival (TimelineEvent e) =>
+			e?.EventType?.Name is "Tiro rival" or "Tiro a puerta rival" or GOAL_AGAINST;
+
+		static TeamType Side (bool visitor) => visitor ? TeamType.VISITOR : TeamType.LOCAL;
+
+		public static List<SubstitutionEvent> Changes (Project p, bool visitor) =>
+			p.Timeline.OfType<SubstitutionEvent> ().Where (s => s.Team == Side (visitor) && s.EventTime != null)
+				.OrderBy (s => s.EventTime.MSeconds).ToList ();
+
+		/// <summary>Jugadores en pista en el instante t (incluidos los cambios en t).</summary>
+		public static List<Player> OnCourt (Project p, bool visitor, int t)
+		{
+			var court = new List<Player> ();
+			foreach (var s in Changes (p, visitor).Where (s => s.EventTime.MSeconds <= t)) {
+				if (s.Out != null)
+					court.RemoveAll (x => x.ID == s.Out.ID);
+				if (s.In != null && !court.Any (x => x.ID == s.In.ID))
+					court.Add (s.In);
+			}
+			return court;
+		}
+
+		/// <summary>
+		/// Entra o sale un jugador en t: si está en pista sale, si no entra. Un segundo clic sobre el mismo jugador
+		/// en el mismo instante (±1 s) deshace el anterior en lugar de añadir otro cambio.
+		/// </summary>
+		public static void Toggle (Project p, bool visitor, Player player, int t)
+		{
+			var same = Changes (p, visitor).LastOrDefault (s => Math.Abs (s.EventTime.MSeconds - t) <= 1000 &&
+				(s.In?.ID == player.ID || s.Out?.ID == player.ID));
+			if (same != null) {
+				p.Timeline.Remove (same);
+				return;
+			}
+			bool on = OnCourt (p, visitor, t).Any (x => x.ID == player.ID);
+			p.Timeline.Add (new SubstitutionEvent {
+				EventType = p.SubstitutionsEventType, Team = Side (visitor), EventTime = new Time (t),
+				In = on ? null : player, Out = on ? player : null, Reason = SubstitutionReason.PlayersSubstitution
+			});
+		}
+
+		/// <summary>Tiempo de partido acumulado (ms) en t: 0 antes del saque de la 1ª parte, 20:00 al empezar la 2ª…</summary>
+		public static int MatchMs (Project p, int t)
+		{
+			var m = MatchTime.At (p, t);
+			int period = MatchTime.PeriodMs (p);
+			return m == null ? (MatchTime.FirstPeriod (p) - 1) * period : (m.Period - 1) * period + m.ElapsedMs;
+		}
+
+		static string Key (Player pl) => pl.Number + "|" + pl.Name + "|" + pl.LastName;
+		static string Label (Player pl) => (pl.Number + " · " + pl.Name + " " + pl.LastName).Trim ();
+
+		/// <summary>Instantes del vídeo en que cambia el quinteto, más el final.</summary>
+		static List<int> Cuts (Project p, bool visitor, int endMs) =>
+			Changes (p, visitor).Select (s => s.EventTime.MSeconds).Append (endMs).Where (x => x <= endMs).Distinct ().OrderBy (x => x).ToList ();
+
+		static IEnumerable<TimelineEvent> Goals (Project p) =>
+			p.Timeline.Where (e => !(e is StatEvent) && (e.EventType?.Name == GOAL_FOR || e.EventType?.Name == GOAL_AGAINST));
+
+		/// <summary>Tramos con el mismo quinteto: jugadores, tiempo jugado y goles a favor y en contra del equipo.</summary>
+		public static List<(List<Player> Court, int Ms, int For, int Against, int From, int To)> Stints (Project p, bool visitor, int endMs)
+		{
+			var res = new List<(List<Player>, int, int, int, int, int)> ();
+			// Con crono sin lecturas no hay minutos fiables: no se cuenta nada en lugar de contar tiempo de vídeo
+			if (MatchTime.ClockPending (p))
+				return res;
+			var cuts = Cuts (p, visitor, endMs);
+			var goals = Goals (p).ToList ();
+			for (int i = 0; i + 1 < cuts.Count; i++) {
+				int a = cuts [i], b = cuts [i + 1];
+				var court = OnCourt (p, visitor, a);
+				if (court.Count == 0)
+					continue;
+				int ms = Math.Max (0, MatchMs (p, b) - MatchMs (p, a));
+				// Gol en (a, b]: el cambio en el mismo instante del gol cuenta para el quinteto que estaba en pista
+				var g = goals.Where (e => (e.EventTime ?? e.Start).MSeconds > a && (e.EventTime ?? e.Start).MSeconds <= b).ToList ();
+				int favor = g.Count (e => e.EventType.Name == GOAL_FOR), contra = g.Count (e => e.EventType.Name == GOAL_AGAINST);
+				res.Add ((court, ms, visitor ? contra : favor, visitor ? favor : contra, a, b));
+			}
+			return res;
+		}
+
+		/// <summary>Minutos y +/− por jugador, sumando los proyectos indicados (p. ej. las dos partes de un partido).</summary>
+		public static List<OnCourtRow> Players (IEnumerable<(Project P, int EndMs)> projects, bool visitor)
+		{
+			var rows = new Dictionary<string, OnCourtRow> ();
+			foreach (var (p, end) in projects)
+				foreach (var st in Stints (p, visitor, end))
+					foreach (var pl in st.Court) {
+						if (!rows.TryGetValue (Key (pl), out var r))
+							rows [Key (pl)] = r = new OnCourtRow { Label = Label (pl) };
+						r.Ms += st.Ms;
+						r.For += st.For;
+						r.Against += st.Against;
+					}
+			return rows.Values.OrderByDescending (r => r.Ms).ToList ();
+		}
+
+		/// <summary>Quintetos (exactamente cinco en pista) ordenados por minutos jugados juntos.</summary>
+		public static List<OnCourtRow> Fives (IEnumerable<(Project P, int EndMs)> projects, bool visitor)
+		{
+			var rows = new Dictionary<string, OnCourtRow> ();
+			foreach (var (p, end) in projects)
+				foreach (var st in Stints (p, visitor, end).Where (s => s.Court.Count == ON_COURT)) {
+					var sorted = st.Court.OrderBy (x => x.Number).ToList ();
+					string key = string.Join (",", sorted.Select (Key));
+					if (!rows.TryGetValue (key, out var r))
+						rows [key] = r = new OnCourtRow { Label = string.Join (" · ", sorted.Select (x => x.Number.ToString ())) };
+					r.Ms += st.Ms;
+					r.For += st.For;
+					r.Against += st.Against;
+				}
+			return rows.Values.Where (r => r.Ms > 0).OrderByDescending (r => r.Ms).ToList ();
+		}
+
+		/// <summary>Duración del vídeo del proyecto (ms), para cerrar el último tramo.</summary>
+		public static int End (Project p) => (int)(p.Description?.FileSet?.FirstOrDefault ()?.Duration?.MSeconds ?? int.MaxValue / 2);
+	}
+}
