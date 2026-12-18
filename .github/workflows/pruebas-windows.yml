@@ -27,8 +27,15 @@ jobs:
           $ver = "1.28.9"
           $exe = "gstreamer-1.0-msvc-x86_64-$ver.exe"
           $url = "https://gstreamer.freedesktop.org/data/pkg/windows/$ver/msvc/$exe"
-          curl.exe -L --fail --retry 5 --retry-all-errors -o "$env:RUNNER_TEMP\$exe" "$url"
-          if ($LASTEXITCODE -ne 0) { throw "Descarga de GStreamer fallida" }
+          # El servidor de GStreamer corta a veces la descarga (516 MB): se reanuda desde donde quedó.
+          $dest = "$env:RUNNER_TEMP\$exe"
+          for ($i = 1; $i -le 8; $i++) {
+            curl.exe -L --fail -C - -o $dest $url
+            if ($LASTEXITCODE -eq 0) { break }
+            Write-Host "Intento $i de descarga fallido; reintento en 20 s"
+            Start-Sleep -Seconds 20
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Descarga de GStreamer fallida tras 8 intentos" }
           $p = Start-Process -FilePath "$env:RUNNER_TEMP\$exe" -ArgumentList '/SILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/TYPE=runtime' -Wait -PassThru
           Write-Host "Código de salida del instalador: $($p.ExitCode)"
           $found = Get-ChildItem -Path "C:\gstreamer", "$env:ProgramFiles", "${env:ProgramFiles(x86)}" -Filter gst-inspect-1.0.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
