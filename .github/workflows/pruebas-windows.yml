@@ -48,6 +48,18 @@ jobs:
       - name: Ejecutar pruebas
         run: dotnet test AnalizadorMatch.sln --configuration Release --logger "trx;LogFileName=resultados.trx" --logger "console;verbosity=minimal"
 
+      # Build portable de main (sin instalador, incluye .NET): se descarga desde la ejecución y se abre AnalizadorMatch.exe.
+      - name: Publicar build portable
+        if: always()
+        run: dotnet publish src/AnalizadorMatch.App/AnalizadorMatch.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publicado/AnalizadorMatch
+
+      - name: Subir build portable
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnalizadorMatch-portable-${{ github.sha }}
+          path: publicado/AnalizadorMatch
+
       - name: Subir resultados
         if: always()
         uses: actions/upload-artifact@v4
