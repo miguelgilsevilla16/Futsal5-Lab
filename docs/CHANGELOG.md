@@ -1,5 +1,11 @@
 # Historial de versiones — AnalizadorMatch
 
+### Tarjetas y expulsiones (20/12/2026)
+- Nuevos eventos en la plantilla de fútbol sala: «Amarilla» (L), «Doble amarilla» (Mayús+L), «Roja» (M) y «Expulsión rival» (Mayús+M). Los partidos creados antes con la plantilla «Fútbol sala» los reciben al abrirlos (solo se añaden los que faltan).
+- Doble amarilla o roja con el jugador asignado: el jugador sale de pista en ese instante, desaparece del banquillo y el equipo juega con 4 durante 2 minutos de partido (con crono se descuentan las paradas del reloj; sin crono, tiempo corrido) o hasta que marca el rival. El panel lo indica, permite cambios 4 por 4 y, al terminar, avisa de que puede entrar un jugador. Si se borra la tarjeta, el jugador vuelve.
+- «Expulsión rival»: superioridad de 2 minutos o hasta nuestro gol.
+- Estadísticas, Excel (hoja Minutos) y PDF (lectura rápida): tiempo con uno menos y con uno más, con los goles a favor y en contra en ese tiempo.
+
 ### Quinteto: cambios con «sale / entra» y portero-jugador (20/12/2026)
 - Quinteto inicial: el panel pide elegir 5 (x/5). El portero lleva una «P» en su botón y se avisa si no hay portero en pista.
 - Botón «Marcar cambio» siempre visible en el panel (activo con 5 en pista). Con cinco en pista los jugadores ya no entran o salen con un clic suelto: «Marcar cambio» (o un clic en un jugador) abre el cambio, se elige quién sale (rojo) y quién entra (verde) y se confirma. Se guarda como un SubstitutionEvent con In y Out por pareja (formato del Programa A). Se deshace con Ctrl+Z.

@@ -37,7 +37,88 @@ namespace AnalizadorMatch.App.ViewModels
 
 		/// <summary>Eventos del rival: no los protagoniza ningún jugador nuestro, así que no se asignan jugadores.</summary>
 		public static bool IsRival (TimelineEvent e) =>
-			e?.EventType?.Name is "Tiro rival" or "Tiro a puerta rival" or GOAL_AGAINST;
+			e?.EventType?.Name is "Tiro rival" or "Tiro a puerta rival" or GOAL_AGAINST or RIVAL_EXPULSION;
+
+		public const string YELLOW = "Amarilla", SECOND_YELLOW = "Doble amarilla", RED = "Roja", RIVAL_EXPULSION = "Expulsión rival";
+		/// <summary>Tiempo de partido con uno menos tras una expulsión (reglas de fútbol sala).</summary>
+		public const int PENALTY_MS = 120000;
+
+		/// <summary>Expulsión de un jugador nuestro: doble amarilla o roja.</summary>
+		public static bool IsExpulsion (TimelineEvent e) => e?.EventType?.Name is SECOND_YELLOW or RED;
+
+		static int At (TimelineEvent e) => (e.EventTime ?? e.Start).MSeconds;
+
+		/// <summary>Expulsiones del equipo indicado (local: doble amarilla o roja; visitante: «Expulsión rival»), por orden de tiempo.</summary>
+		static List<TimelineEvent> Expulsions (Project p, bool visitor) =>
+			p.Timeline.Where (e => !(e is StatEvent) && (visitor ? e.EventType?.Name == RIVAL_EXPULSION : IsExpulsion (e)))
+				.OrderBy (At).ToList ();
+
+		/// <summary>¿Expulsado antes de t (o en t)? Ya no puede volver a pista.</summary>
+		public static bool Expelled (Project p, Player pl, int t) =>
+			Expulsions (p, false).Any (e => At (e) <= t && (e.Players?.Any (x => x.ID == pl.ID) ?? false));
+
+		/// <summary>Instante del vídeo en que se cumplen 2 minutos de partido desde t0 (con crono descuenta las paradas).</summary>
+		public static int PenaltyEnd (Project p, int t0)
+		{
+			int end = End (p);
+			if (MatchTime.ClockPending (p))
+				return Math.Min (end, t0 + PENALTY_MS);
+			int target = MatchMs (p, t0) + PENALTY_MS;
+			int lo = t0, hi = end;
+			if (MatchMs (p, hi) < target)
+				return hi;
+			while (hi - lo > 1) {
+				int mid = lo + (hi - lo) / 2;
+				if (MatchMs (p, mid) >= target)
+					hi = mid;
+				else
+					lo = mid;
+			}
+			return hi;
+		}
+
+		/// <summary>
+		/// Tramos con uno menos del equipo indicado: desde la expulsión hasta 2 minutos de partido después o hasta que
+		/// el rival marca (lo que antes ocurra).
+		/// </summary>
+		public static List<(int From, int To)> Penalties (Project p, bool visitor)
+		{
+			string concede = visitor ? GOAL_FOR : GOAL_AGAINST;
+			var goals = p.Timeline.Where (e => !(e is StatEvent) && e.EventType?.Name == concede).Select (At).OrderBy (x => x).ToList ();
+			return Expulsions (p, visitor).Select (e => {
+				int from = At (e), to = PenaltyEnd (p, from);
+				int goal = goals.FirstOrDefault (g => g > from && g <= to, -1);
+				return (from, goal >= 0 ? goal : to);
+			}).ToList ();
+		}
+
+		/// <summary>Tramo con uno menos activo en t, o null.</summary>
+		public static (int From, int To)? PenaltyAt (Project p, bool visitor, int t)
+		{
+			foreach (var x in Penalties (p, visitor))
+				if (t >= x.From && t < x.To)
+					return x;
+			return null;
+		}
+
+		/// <summary>Tiempo de partido con uno menos del equipo indicado y goles a favor y en contra del local en ese tiempo.</summary>
+		public static OnCourtRow ShortHanded (IEnumerable<(Project P, int EndMs)> projects, bool visitor)
+		{
+			var r = new OnCourtRow { Label = visitor ? "Superioridad (expulsión rival)" : "Inferioridad (expulsión)" };
+			foreach (var (p, end) in projects) {
+				if (MatchTime.ClockPending (p))
+					continue;
+				var goals = Goals (p).ToList ();
+				foreach (var (from, to0) in Penalties (p, visitor)) {
+					int to = Math.Min (to0, end);
+					r.Ms += Math.Max (0, MatchMs (p, to) - MatchMs (p, from));
+					var g = goals.Where (e => At (e) > from && At (e) <= to).ToList ();
+					r.For += g.Count (e => e.EventType.Name == GOAL_FOR);
+					r.Against += g.Count (e => e.EventType.Name == GOAL_AGAINST);
+				}
+			}
+			return r;
+		}
 
 		static TeamType Side (bool visitor) => visitor ? TeamType.VISITOR : TeamType.LOCAL;
 
@@ -55,6 +136,9 @@ namespace AnalizadorMatch.App.ViewModels
 				if (s.In != null && !court.Any (x => x.ID == s.In.ID))
 					court.Add (s.In);
 			}
+			// El expulsado sale de pista en el instante de la tarjeta (se deduce del evento: si se borra la tarjeta, vuelve)
+			if (!visitor)
+				court.RemoveAll (x => Expelled (p, x, t));
 			return court;
 		}
 
@@ -90,7 +174,8 @@ namespace AnalizadorMatch.App.ViewModels
 
 		/// <summary>Instantes del vídeo en que cambia el quinteto, más el final.</summary>
 		static List<int> Cuts (Project p, bool visitor, int endMs) =>
-			Changes (p, visitor).Select (s => s.EventTime.MSeconds).Append (endMs).Where (x => x <= endMs).Distinct ().OrderBy (x => x).ToList ();
+			Changes (p, visitor).Select (s => s.EventTime.MSeconds).Concat (Expulsions (p, visitor).Select (At))
+				.Append (endMs).Where (x => x <= endMs).Distinct ().OrderBy (x => x).ToList ();
 
 		static IEnumerable<TimelineEvent> Goals (Project p) =>
 			p.Timeline.Where (e => !(e is StatEvent) && (e.EventType?.Name == GOAL_FOR || e.EventType?.Name == GOAL_AGAINST));

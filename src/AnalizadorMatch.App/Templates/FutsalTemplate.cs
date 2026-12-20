@@ -70,7 +70,33 @@ namespace AnalizadorMatch.App.Templates
 			("Falta recibida", "#7FA04A", 4, 3, "f", "Shift_L"),
 			// Otros
 			("Corte extra", "#777777", 14, 0, "o", null),
+			// Disciplina: la doble amarilla y la roja expulsan (2 minutos con uno menos)
+			("Amarilla", "#E3C23A", 3, 3, "l", null),
+			("Doble amarilla", "#E0892E", 3, 3, "l", "Shift_L"),
+			("Roja", "#C0392B", 3, 3, "m", null),
+			("Expulsión rival", "#8E3A5A", 3, 3, "m", "Shift_L"),
 		};
+
+		/// <summary>Tarjetas y expulsiones (se añaden también a los partidos creados antes con esta plantilla).</summary>
+		public static readonly string[] Discipline = { "Amarilla", "Doble amarilla", "Roja", "Expulsión rival" };
+
+		/// <summary>
+		/// Añade a un panel de la plantilla de fútbol sala las tarjetas que le falten (partidos creados antes de existir).
+		/// Devuelve cuántas ha añadido. Solo toca paneles con el nombre de esta plantilla.
+		/// </summary>
+		public static int AddMissingDiscipline (Dashboard d)
+		{
+			if (d?.Name != NAME)
+				return 0;
+			var have = new HashSet<string> (d.List.OfType<AnalysisEventButton> ().Select (b => b.EventType.Name));
+			var missing = Catalog ().Where (b => Discipline.Contains (b.EventType.Name) && !have.Contains (b.EventType.Name)).ToList ();
+			double y = d.List.Count == 0 ? 10 : d.List.Max (b => b.Position.Y) + 90;
+			for (int i = 0; i < missing.Count; i++) {
+				missing [i].Position = new Point (10 + i * 130, y);
+				d.List.Add (missing [i]);
+			}
+			return missing.Count;
+		}
 
 		/// <summary>Eventos que se marcan en el campo (zona): jugadas a balón parado, pérdidas, recuperaciones, tiros, goles, paradas y faltas.</summary>
 		public static readonly HashSet<string> ZoneEvents = new HashSet<string> {

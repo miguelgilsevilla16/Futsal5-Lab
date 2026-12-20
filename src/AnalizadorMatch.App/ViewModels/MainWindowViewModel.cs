@@ -154,6 +154,9 @@ namespace AnalizadorMatch.App.ViewModels
 		void OnProjectOpened (AnalizadorMatch.Core.Store.Project p)
 		{
 			Project = p;
+			// Partidos creados antes de existir las tarjetas: se añaden a su panel de fútbol sala
+			if (AnalizadorMatch.App.Templates.FutsalTemplate.AddMissingDiscipline (p.Dashboard) > 0)
+				Projects?.Save (p);
 			Tagging = new TaggingViewModel (p, () => new AnalizadorMatch.Core.Store.Time ((int)(Player?.Position ?? 0)), Projects.Save);
 			Timeline = new TimelineViewModel (p, Tagging.Buttons, Projects.Save);
 			Timeline.Zoom = Prefs.DefaultZoom;

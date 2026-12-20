@@ -124,33 +124,56 @@ namespace AnalizadorMatch.App.ViewModels
 				Refresh ();
 		}
 
-		string Signature () => string.Join (",", Lineups.OnCourt (project, Visitor, now ()).Select (x => x.ID));
+		// Tramos con uno menos del equipo mostrado: se recalculan al refrescar (no en cada movimiento del vídeo)
+		List<(int From, int To)> penalties = new ();
+
+		(int From, int To)? PenaltyNow (int t) => penalties.Where (x => t >= x.From && t < x.To).Select (x => ((int, int)?)x).FirstOrDefault ();
+
+		// Cambia si cambia quién está en pista o si empieza o termina una inferioridad
+		string Signature ()
+		{
+			int t = now ();
+			return string.Join (",", Lineups.OnCourt (project, Visitor, t).Select (x => x.ID)) + "|" + PenaltyNow (t)?.From;
+		}
+
+		/// <summary>Jugadores en pista que corresponden en t: cinco, o cuatro con uno menos por expulsión.</summary>
+		[ObservableProperty] int expected = Lineups.ON_COURT;
 
 		public void Refresh ()
 		{
 			var team = Visitor ? project.VisitorTeamTemplate : project.LocalTeamTemplate;
-			var roster = (team?.List ?? new List<Player> ()).OrderBy (p => p.Number).ToList ();
-
 			int t = now ();
+			// El expulsado no vuelve: no aparece en el banquillo
+			var roster = (team?.List ?? new List<Player> ()).Where (p => Visitor || !Lineups.Expelled (project, p, t)).OrderBy (p => p.Number).ToList ();
+
+			penalties = Lineups.Penalties (project, Visitor);
+			var penalty = PenaltyNow (t);
+			Expected = Lineups.ON_COURT - (penalty == null ? 0 : 1);
 			var court = Lineups.OnCourt (project, Visitor, t);
 			shown = Signature ();
 			Chips = roster.Select (p => new PlayerChip { Player = p, IsOn = court.Any (x => x.ID == p.ID) }).ToList ();
 			CourtChips = Chips.Where (c => c.IsOn).ToList ();
 			BenchChips = Chips.Where (c => !c.IsOn).ToList ();
-			CourtFull = court.Count >= Lineups.ON_COURT;
+			CourtFull = court.Count >= Expected;
 			FlyingKeeperOn = Lineups.FlyingKeeperAt (project, Visitor, t);
 			if (Changing && !CourtFull)
 				CancelChange ();
 			bool keeper = court.Any (Lineups.IsGoalkeeper) || FlyingKeeperOn;
 			CourtWarning = !CourtFull || !keeper;
 			// Sin el instante del vídeo: el texto solo se recalcula cuando cambia quién está en pista
+			bool afterExpulsion = penalties.Any (x => x.From <= t);
+			string count = court.Count + "/" + Expected + " en pista";
 			TargetText = PickingKeepers
 				? "Porteros: pulse un jugador para poner o quitar la «P». «Porteros…» otra vez para terminar."
 				: !CourtFull
-					? "Quinteto inicial: elija " + Lineups.ON_COURT + " (" + court.Count + "/" + Lineups.ON_COURT + "). El portero lleva «P»."
-					: !keeper
-						? "5/5 en pista, sin portero: márquelo con «Porteros…»."
-						: "5/5 en pista" + (FlyingKeeperOn ? " · portero-jugador" : "") + ". Cambio: «Marcar cambio» o clic en un jugador.";
+					? afterExpulsion
+						? "Fin de la inferioridad: pulse un jugador del banquillo para que entre (" + count + ")."
+						: "Quinteto inicial: elija " + Lineups.ON_COURT + " (" + court.Count + "/" + Lineups.ON_COURT + "). El portero lleva «P»."
+					: penalty is (int, int) pen
+						? count + ": con uno menos por expulsión hasta " + StatRow.Fmt (pen.Item2) + " del vídeo (2 min) o gol del rival."
+						: !keeper
+							? count + ", sin portero: márquelo con «Porteros…»."
+							: count + (FlyingKeeperOn ? " · portero-jugador" : "") + ". Cambio: «Marcar cambio» o clic en un jugador.";
 			if (Changing)
 				UpdateChange ();
 
@@ -283,6 +306,9 @@ namespace AnalizadorMatch.App.ViewModels
 				ev.Players.Add (c.Player);
 			c.IsOn = Has (ev, c.Player);
 			changed ();
+			// Una tarjeta de expulsión saca al jugador de pista: el quinteto cambia
+			if (Lineups.IsExpulsion (ev))
+				Refresh ();
 		}
 	}
 

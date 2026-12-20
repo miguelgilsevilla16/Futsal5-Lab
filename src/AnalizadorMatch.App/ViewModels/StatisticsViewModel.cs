@@ -147,7 +147,18 @@ namespace AnalizadorMatch.App.ViewModels
 			FiveRows = Lineups.Fives (ps, LineupVisitor).Take (10).ToList ();
 			var pj = Lineups.FlyingKeeper (ps, LineupVisitor);
 			FlyingKeeperText = pj.Ms <= 0 ? null : "Portero-jugador: " + pj.Minutes + " jugados · goles a favor " + pj.For + ", en contra " + pj.Against + " (" + pj.PlusMinus + ")";
+			// Con uno menos o uno más por expulsión (siempre desde el punto de vista del equipo local)
+			var lines = new List<string> ();
+			foreach (bool rival in new [] { false, true }) {
+				var x = Lineups.ShortHanded (ps, rival);
+				if (x.Ms > 0)
+					lines.Add ((rival ? "Con uno más (expulsión rival): " : "Con uno menos (expulsión): ") + x.Minutes + " · goles a favor " + x.For + ", en contra " + x.Against);
+			}
+			ShortHandedText = lines.Count == 0 ? null : string.Join ("\n", lines);
 		}
+
+		/// <summary>Tiempo con uno menos o uno más por expulsiones y goles en ese tiempo (null si no hubo).</summary>
+		[ObservableProperty] string shortHandedText;
 
 		/// <summary>Tiempo con portero-jugador del equipo elegido y goles en ese tiempo (null si no lo hubo).</summary>
 		[ObservableProperty] string flyingKeeperText;
@@ -342,6 +353,8 @@ namespace AnalizadorMatch.App.ViewModels
 			public List<ReportMap> Maps;
 			/// <summary>Tiempo con portero-jugador del equipo local y goles en ese tiempo.</summary>
 			public OnCourtRow FlyingKeeper;
+			/// <summary>Tiempo con uno menos (expulsión propia) y con uno más (expulsión rival), con los goles en ese tiempo.</summary>
+			public OnCourtRow ShortHanded, PowerPlay;
 
 			double CountOf (PlayerLine p, int i) => i switch {
 				0 => p.Goals, 1 => p.Saves, 2 => p.Recoveries, 3 => p.OnTarget, 4 => p.FoulsReceived,
@@ -449,6 +462,8 @@ namespace AnalizadorMatch.App.ViewModels
 
 			// Quintetos del equipo local, ordenados por rendimiento
 			r.FlyingKeeper = Lineups.FlyingKeeper (r.Lineups, false);
+			r.ShortHanded = Lineups.ShortHanded (r.Lineups, false);
+			r.PowerPlay = Lineups.ShortHanded (r.Lineups, true);
 			r.Fives = FiveCounts (items, r.Lineups);
 			r.LocalFives = Lineups.Fives (r.Lineups, false).OrderByDescending (x => r.Rend (x) ?? double.MinValue).ThenByDescending (x => x.Ms).ToList ();
 
@@ -513,9 +528,10 @@ namespace AnalizadorMatch.App.ViewModels
 				var worst = m.Players.OrderBy (p => p.Balance).First ();
 				m.QuickRead.Add (("Jugador a revisar (peor balance balón)", worst.Label, worst.Balance.ToString ("+0;-0;0")));
 			}
-			if (rep.FlyingKeeper.Ms > 0)
-				m.QuickRead.Add (("Portero-jugador (tiempo y goles)", rep.FlyingKeeper.Minutes + " jugados",
-					rep.FlyingKeeper.For + " – " + rep.FlyingKeeper.Against));
+			foreach (var (row, label) in new [] { (rep.FlyingKeeper, "Portero-jugador (tiempo y goles)"), (rep.ShortHanded, "Con uno menos por expulsión (tiempo y goles)"),
+					(rep.PowerPlay, "Con uno más por expulsión rival (tiempo y goles)") })
+				if (row.Ms > 0)
+					m.QuickRead.Add ((label, row.Minutes + " jugados", row.For + " – " + row.Against));
 			var five = m.Fives.Where (f => f.Rend != null).OrderByDescending (f => f.Rend).FirstOrDefault ();
 			if (five != null)
 				m.QuickRead.Add (("Mejor quinteto (rendimiento / 20 min)", five.Label, One (five.Rend.Value)));
@@ -709,9 +725,11 @@ namespace AnalizadorMatch.App.ViewModels
 				foreach (var x in Lineups.Players (lineups, visitorTeam))
 					mRows.Add (new object[] { team, x.Label, ExcelStyle.Days (x.Ms), x.Ms / 1000, x.For, x.Against, x.For - x.Against });
 			}
-			var pj = rep.FlyingKeeper;
-			if (pj.Ms > 0)
-				mRows.Insert (localMinutes.Count, new object[] { "Local", "Portero-jugador (tiempo total)", ExcelStyle.Days (pj.Ms), pj.Ms / 1000, pj.For, pj.Against, pj.For - pj.Against });
+			int extra = localMinutes.Count;
+			foreach (var (sp, label) in new [] { (rep.FlyingKeeper, "Portero-jugador (tiempo total)"), (rep.ShortHanded, "Con uno menos por expulsión"),
+					(rep.PowerPlay, "Con uno más por expulsión rival") })
+				if (sp.Ms > 0)
+					mRows.Insert (extra++, new object[] { "Local", label, ExcelStyle.Days (sp.Ms), sp.Ms / 1000, sp.For, sp.Against, sp.For - sp.Against });
 			var mFormats = new Dictionary<int, string> { { 2, ExcelStyle.Clock } };
 			var mRange = ExcelStyle.Table (ms, 1, new[] { "Equipo", "Jugador", "Minutos", "Segundos jugados", "Goles a favor en pista", "Goles en contra en pista", "+/−" },
 				mRows.Count > 0 ? mRows : new List<object[]> { new object[] { null, "Sin quinteto registrado en el partido" } }, mFormats, freeze: true);
