@@ -16,6 +16,16 @@ using AnalizadorMatch.App.ViewModels;
 
 namespace AnalizadorMatch.App.ViewModels
 {
+	/// <summary>Fila de la ventana de atajos: tecla y acción.</summary>
+	public record ShortcutRow (string Key, string Action);
+
+	/// <summary>Paso de la guía para preparar el partido.</summary>
+	public record SetupStep (int Number, string Text, string Tip, bool Done, System.Windows.Input.ICommand Go)
+	{
+		public string Label => (Done ? "✓ " : Number + ". ") + Text;
+		public bool Pending => !Done;
+	}
+
 	public enum Section
 	{
 		Projects,
@@ -117,6 +127,77 @@ namespace AnalizadorMatch.App.ViewModels
 		[ObservableProperty] MatchClockViewModel clock;
 		[ObservableProperty] DrawingViewModel drawing;
 
+		/// <summary>Ventana «Atajos de teclado» abierta.</summary>
+		[ObservableProperty] bool shortcutsOpen;
+
+		[RelayCommand]
+		void ToggleShortcuts () => ShortcutsOpen = !ShortcutsOpen;
+
+		/// <summary>Atajos generales de la aplicación (tecla, qué hace).</summary>
+		public static List<ShortcutRow> GeneralShortcuts { get; } = new () {
+			new ("Espacio", "Reproducir o pausar"), new ("← / →", "Fotograma anterior o siguiente"),
+			new ("Mayús+← / Mayús+→", "Retroceder o avanzar 5 segundos"), new ("Intro", "Reproducir el evento seleccionado"),
+			new ("Supr", "Borrar el evento seleccionado"), new ("Ctrl+Z / Ctrl+Y", "Deshacer o rehacer"),
+			new ("Ctrl+P", "Parar o reanudar el reloj del partido"), new ("Ctrl+K", "Buscar eventos, jugadores y secciones"),
+			new ("Ctrl+1 … Ctrl+6", "Proyectos, Análisis, Paneles, Equipos, Estadísticas, Temporada"),
+			new ("F1 / F3 / F4", "Mostrar u ocultar el panel izquierdo, el derecho y la línea temporal"),
+			new ("M", "Silenciar o activar el sonido"), new ("Esc", "Cerrar la ventana del campo"),
+		};
+
+		/// <summary>Teclas de los eventos del panel del partido abierto (las que tienen tecla).</summary>
+		public List<ShortcutRow> EventShortcuts => Tagging?.Buttons.Where (b => b.Key != "").Select (b => new ShortcutRow (b.KeyText, b.Name)).ToList ()
+			?? new List<ShortcutRow> ();
+
+		partial void OnTaggingChanged (TaggingViewModel value) => OnPropertyChanged (nameof (EventShortcuts));
+
+		/// <summary>Aviso breve tras etiquetar: categoría y minuto, con «Deshacer» al lado (barra de estado).</summary>
+		[ObservableProperty] string toast;
+		int toastId;
+
+		void ShowToast (TimelineEvent e)
+		{
+			if (e == null)
+				return;
+			string minute = MatchTime.Minute (Project, e);
+			Toast = "✓ " + e.EventType.Name + " · " + (minute != "" ? "min " + minute : "vídeo " + StatRow.Fmt ((e.EventTime ?? e.Start).MSeconds));
+			int id = ++toastId;
+			// Se oculta a los 5 s si no ha llegado otro aviso entretanto
+			Avalonia.Threading.DispatcherTimer.RunOnce (() => {
+				if (id == toastId)
+					Toast = null;
+			}, TimeSpan.FromSeconds (5));
+		}
+
+		/// <summary>Pasos para preparar el partido (marcador, inicio de la parte, quinteto inicial).</summary>
+		[ObservableProperty] List<SetupStep> setupSteps = new ();
+		/// <summary>La guía se ve mientras falte algún paso y no se haya ocultado.</summary>
+		[ObservableProperty] bool setupVisible;
+		[ObservableProperty] bool setupDismissed;
+
+		partial void OnSetupDismissedChanged (bool value) => UpdateSetup ();
+
+		[RelayCommand]
+		void DismissSetup () => SetupDismissed = true;
+
+		/// <summary>Recalcula los pasos de preparación; cada paso pendiente lleva a su botón.</summary>
+		public void UpdateSetup ()
+		{
+			var p = Project;
+			if (p == null || Setup == null || Periods == null || Players == null) {
+				SetupVisible = false;
+				return;
+			}
+			var first = Periods.Items.FirstOrDefault ();
+			SetupSteps = new List<SetupStep> {
+				new (1, "Marcador", "Buscar el reloj del pabellón o indicar que no hay crono", !Setup.NeedsSetup, Setup.RedoCommand),
+				new (2, first == null ? "Inicio de la parte" : "Inicio de la " + PeriodsViewModel.Title (first.Name),
+					"Ponga el vídeo en el saque y pulse aquí", p.Periods?.Any (x => x.Nodes?.FirstOrDefault ()?.Start != null) == true, first?.Mark),
+				new (3, "Quinteto inicial", "Elija los 5 que empiezan en pista", Lineups.Changes (p, false).Any (),
+					new RelayCommand (() => Players.Expanded = true)),
+			};
+			SetupVisible = !SetupDismissed && SetupSteps.Any (x => !x.Done);
+		}
+
 		/// <summary>Ficha del partido abierto para el panel «Proyecto» (null sin proyecto).</summary>
 		[ObservableProperty] string projectSummary;
 
@@ -165,6 +246,7 @@ namespace AnalizadorMatch.App.ViewModels
 					Player.PlayPauseCommand.Execute (null);
 			};
 			Tagging.EventAdded += Timeline.Added;
+			Tagging.EventAdded += (t, ms) => ShowToast (Tagging.LastAdded);
 			Tagging.EventAdded += (t, ms) => {
 				var ev = Tagging.LastAdded;
 				Push ("Crear " + ev.EventType.Name, () => p.RemoveEvents (new List<TimelineEvent> { ev }), () => p.Timeline.Add (ev));
@@ -175,6 +257,7 @@ namespace AnalizadorMatch.App.ViewModels
 			Players = new PlayersViewModel (p, () => Timeline?.Selected ?? Tagging?.LastAdded, () => {
 				Projects.Save (p);
 				Timeline.Refresh ();
+				UpdateSetup ();
 			}, () => (int)(Player?.Position ?? 0), Push);
 			Zone = new ZoneViewModel (p, () => Timeline?.Selected ?? Tagging?.LastAdded, () => Projects.Save (p));
 			ClipExport = new ClipExportViewModel (p, () => Projects.Save (p));
@@ -204,6 +287,7 @@ namespace AnalizadorMatch.App.ViewModels
 			Periods = new PeriodsViewModel (p, () => new Time ((int)(Player?.Position ?? 0)), () => {
 				Projects.Save (p);
 				Clock?.Update ();
+				UpdateSetup ();
 			});
 			Clock = new MatchClockViewModel (p, () => (int)(Player?.Position ?? 0), () => Projects.Save (p));
 			Tagging.EventAdded += (t, ms) => Clock.Update ();
@@ -218,7 +302,10 @@ namespace AnalizadorMatch.App.ViewModels
 						Players?.PositionChanged ();
 					}
 				};
-			Setup = new ScoreboardSetupViewModel (p, FrameSourceFactory, () => Projects.Save (p));
+			Setup = new ScoreboardSetupViewModel (p, FrameSourceFactory, () => {
+				Projects.Save (p);
+				UpdateSetup ();
+			});
 			Drawing = new DrawingViewModel (p, () => (int)(Player?.Position ?? 0), ms => FrameAt (p, ms), () => Projects.Save (p));
 			Setup.StopsChanged += () => Clock?.Update ();
 			Tagging.EventAdded += (t, ms) => Players.Refresh ();
@@ -230,6 +317,8 @@ namespace AnalizadorMatch.App.ViewModels
 			ProjectName = string.IsNullOrWhiteSpace (d.Competition) ? d.LocalName + " – " + d.VisitorName :
 				d.LocalName + " – " + d.VisitorName + " · " + d.Competition;
 			ProjectSummary = Summary (d);
+			SetupDismissed = false;
+			UpdateSetup ();
 			Section = Section.Analysis;
 			if (p.Description.FileSet.Count > 0)
 				Player?.Open (p.Description.FileSet [0]);
@@ -334,6 +423,7 @@ namespace AnalizadorMatch.App.ViewModels
 			Tagging?.Recount ();
 			Statistics?.Refresh ();
 			Players?.Refresh ();
+			Toast = null;
 			Status = (isUndo ? "Deshecho: " : "Rehecho: ") + st.Item1;
 			UndoCommand.NotifyCanExecuteChanged ();
 			RedoCommand.NotifyCanExecuteChanged ();

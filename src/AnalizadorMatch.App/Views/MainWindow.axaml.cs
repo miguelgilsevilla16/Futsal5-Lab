@@ -27,6 +27,13 @@ namespace AnalizadorMatch.App.Views
 		{
 			InitializeComponent ();
 			AddHandler (KeyDownEvent, OnTagKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+			// Esc llega ya gestionada por Avalonia: este manejador la recibe igualmente para cerrar los atajos
+			AddHandler (KeyDownEvent, (s, e) => {
+				if (e.Key == Avalonia.Input.Key.Escape && DataContext is MainWindowViewModel m && m.ShortcutsOpen) {
+					m.ShortcutsOpen = false;
+					e.Handled = true;
+				}
+			}, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
 			var hs = this.FindControl<ScrollViewer> ("TimelineHScroll");
 			var rs = this.FindControl<ScrollViewer> ("TimelineRulerScroll");
 			hs.AddHandler (PointerWheelChangedEvent, OnTimelineWheel, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -105,6 +112,12 @@ namespace AnalizadorMatch.App.Views
 
 		void OnSearchPick (object sender, Avalonia.Input.TappedEventArgs e) => (DataContext as MainWindowViewModel)?.Search.Pick ();
 
+		void OnShortcutsBackdrop (object sender, Avalonia.Input.PointerPressedEventArgs e)
+		{
+			if (e.Source == sender && DataContext is MainWindowViewModel vm)
+				vm.ShortcutsOpen = false;
+		}
+
 		void OnSearchBackdrop (object sender, Avalonia.Input.PointerPressedEventArgs e)
 		{
 			if (e.Source == sender && DataContext is MainWindowViewModel vm)
@@ -156,6 +169,11 @@ namespace AnalizadorMatch.App.Views
 		void OnTagKey (object sender, Avalonia.Input.KeyEventArgs e)
 		{
 			var vm = DataContext as MainWindowViewModel;
+			// Con la ventana de atajos abierta las teclas no etiquetan (Esc la cierra en otro manejador)
+			if (vm?.ShortcutsOpen == true) {
+				e.Handled = true;
+				return;
+			}
 			if (vm?.Tagging == null || !vm.IsAnalysis || e.Source is TextBox || vm.Search.IsOpen)
 				return;
 			uint key;
@@ -178,8 +196,15 @@ namespace AnalizadorMatch.App.Views
 			if (DataContext is MainWindowViewModel vm) {
 				vm.PropertyChanged += OnViewModelChanged;
 				vm.Search.PropertyChanged += (s, e) => {
-					if (e.PropertyName == nameof (SearchViewModel.IsOpen) && vm.Search.IsOpen)
-						Avalonia.Threading.Dispatcher.UIThread.Post (() => this.FindControl<TextBox> ("SearchBox").Focus ());
+					if (e.PropertyName == nameof (SearchViewModel.IsOpen)) {
+						UpdateVideo (vm);
+						if (vm.Search.IsOpen)
+							Avalonia.Threading.Dispatcher.UIThread.Post (() => this.FindControl<TextBox> ("SearchBox").Focus ());
+					}
+				};
+				vm.PropertyChanged += (s, e) => {
+					if (e.PropertyName == nameof (MainWindowViewModel.ShortcutsOpen))
+						UpdateVideo (vm);
 				};
 				this.FindControl<TimelineControl> ("TimelineView").EventEdited += (ev, s0, t0) => vm.EventEdited (ev, s0, t0);
 				this.FindControl<TimelineControl> ("TimelineView").EventActivated += ev => {
@@ -233,7 +258,8 @@ namespace AnalizadorMatch.App.Views
 		void UpdateVideo (MainWindowViewModel vm)
 		{
 			var v = this.FindControl<VideoHost> ("Video");
-			bool blocked = vm.Setup?.BlocksVideo == true || vm.Zone?.Asking == true || vm.Drawing?.IsOpen == true;
+			bool blocked = vm.Setup?.BlocksVideo == true || vm.Zone?.Asking == true || vm.Drawing?.IsOpen == true
+				|| vm.ShortcutsOpen || vm.Search?.IsOpen == true;
 			v.IsVisible = vm.Player?.Loaded == true && !blocked;
 			v.Width = blocked ? 1 : double.NaN;
 			v.Height = blocked ? 1 : double.NaN;

@@ -77,6 +77,20 @@ namespace AnalizadorMatch.App.Templates
 			("Expulsión rival", "#8E3A5A", 3, 3, "m", "Shift_L"),
 		};
 
+		/// <summary>Grupos del panel de etiquetado, en orden, con sus categorías (las desconocidas van a «Otras»).</summary>
+		public static readonly (string Title, string[] Names)[] Groups = {
+			("Ataque", new [] { "Salida de presión", "Ataque posicional corto", "Ataque posicional largo", "Transición ofensiva", "5x4 corto", "5x4 largo", "3x4" }),
+			("Defensa", new [] { "Defensa alta", "Defensa posicional corta", "Defensa posicional larga", "Transición defensiva", "4x5 corto", "4x5 largo", "4x3" }),
+			("ABP ofensivas", new [] { "Banda corta", "Banda media", "Banda larga", "Córner", "Falta", "10 metros", "Penalti", "Saque de meta" }),
+			("ABP defensivas", new [] { "Defensa banda", "Defensa córner", "Defensa falta" }),
+			("Acciones", new [] { "Pérdida", "Recuperación", "Tiro", "Tiro a puerta", "Tiro bloqueado", "Gol a favor", "Gol en contra",
+				"Tiro rival", "Tiro a puerta rival", "Parada", "Parada de tiro a puerta", "Falta cometida", "Falta recibida" }),
+			("Disciplina", new [] { "Amarilla", "Doble amarilla", "Roja", "Expulsión rival" }),
+		};
+
+		/// <summary>Grupo de una categoría por su nombre, o null si no es de la plantilla.</summary>
+		public static string GroupOf (string name) => Groups.FirstOrDefault (g => g.Names.Contains (name)).Title;
+
 		/// <summary>Tarjetas y expulsiones (se añaden también a los partidos creados antes con esta plantilla).</summary>
 		public static readonly string[] Discipline = { "Amarilla", "Doble amarilla", "Roja", "Expulsión rival" };
 

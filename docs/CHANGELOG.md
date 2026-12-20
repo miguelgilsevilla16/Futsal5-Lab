@@ -1,5 +1,14 @@
 # Historial de versiones — AnalizadorMatch
 
+### Uso más intuitivo (20/12/2026)
+- Guía «Para empezar» bajo el marcador: 1. Marcador, 2. Inicio de la 1ª parte, 3. Quinteto inicial. Cada paso es un botón que lleva a hacerlo, se marca con ✓ al completarse y la guía desaparece al final (o con «Ocultar»).
+- Panel de etiquetado agrupado por fases con título: Ataque, Defensa, ABP ofensivas, ABP defensivas, Acciones, Disciplina y Otras. Ayuda de cada botón con su tecla.
+- Quinteto plegable: se despliega solo cuando hace falta (quinteto inicial, cambio, porteros) y si no queda en una línea con «Marcar cambio» y «Ver jugadores».
+- Los botones de las partes («1ª parte: marcar inicio…») pasan a la barra del marcador, junto al reloj.
+- Aviso al etiquetar en la barra inferior: «✓ Tiro a puerta · min 12:34» con «Deshacer (Ctrl+Z)» durante 5 segundos.
+- Ventana «? Atajos de teclado» (barra inferior): atajos de la aplicación y teclas de cada evento del panel. Esc la cierra; mientras está abierta las teclas no etiquetan. Esta ventana y la búsqueda (Ctrl+K) ocultan el vídeo para que no queden tapadas por él.
+- Accesibilidad: todos los botones visibles tienen un nombre legible para lectores de pantalla (antes los de icono se anunciaban como «Avalonia.Controls.StackPanel»). Comprobado con una prueba que recorre la ventana.
+
 ### Tarjetas y expulsiones (20/12/2026)
 - Nuevos eventos en la plantilla de fútbol sala: «Amarilla» (L), «Doble amarilla» (Mayús+L), «Roja» (M) y «Expulsión rival» (Mayús+M). Los partidos creados antes con la plantilla «Fútbol sala» los reciben al abrirlos (solo se añaden los que faltan).
 - Doble amarilla o roja con el jugador asignado: el jugador sale de pista en ese instante, desaparece del banquillo y el equipo juega con 4 durante 2 minutos de partido (con crono se descuentan las paradas del reloj; sin crono, tiempo corrido) o hasta que marca el rival. El panel lo indica, permite cambios 4 por 4 y, al terminar, avisa de que puede entrar un jugador. Si se borra la tarjeta, el jugador vuelve.

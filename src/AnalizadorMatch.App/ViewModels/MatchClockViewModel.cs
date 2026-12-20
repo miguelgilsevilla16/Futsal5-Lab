@@ -112,7 +112,7 @@ namespace AnalizadorMatch.App.ViewModels
 			// Marcar el inicio (cuando el reloj del pabellón empieza a correr) lo pone en marcha hacia atrás.
 			if (m == null) {
 				Clock = countdown ? StatRow.Fmt (periodMs) : "--:--";
-				PeriodText = "Marque el inicio de la " + MatchTime.FirstPeriod (project) + "ª parte";
+				PeriodText = "Antes del saque"; // el botón de la parte, al lado, dice qué marcar
 				FoulsLocal = FoulsVisitor = 0;
 			} else {
 				int upto = m.Stop.HasValue ? Math.Min (t, m.Stop.Value) : t;

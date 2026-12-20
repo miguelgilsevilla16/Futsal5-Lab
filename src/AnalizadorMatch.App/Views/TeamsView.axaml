@@ -14,7 +14,7 @@
         </DockPanel>
         <StackPanel Orientation="Horizontal" Spacing="4">
           <Button Command="{Binding DuplicateCommand}" ToolTip.Tip="Copiar la plantilla seleccionada">Duplicar</Button>
-          <Button Command="{Binding DeleteCommand}" ToolTip.Tip="Eliminar plantilla (pide confirmación)">
+          <Button AutomationProperties.Name="Eliminar plantilla" Command="{Binding DeleteCommand}" ToolTip.Tip="Eliminar plantilla (pide confirmación)">
             <TextBlock Text="{Binding ConfirmDelete, Converter={x:Static vm:Converters.DeleteLabel}}"/>
           </Button>
         </StackPanel>

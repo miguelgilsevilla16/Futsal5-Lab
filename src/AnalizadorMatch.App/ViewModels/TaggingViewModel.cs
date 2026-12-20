@@ -33,9 +33,21 @@ namespace AnalizadorMatch.App.ViewModels
 
 		[ObservableProperty] int count;
 
+		/// <summary>Ayuda del botón: nombre y tecla («Tiro a puerta · tecla D»).</summary>
+		public string Tip => Name + (Key == "" ? "" : " · tecla " + Key.Replace ("⇧", "Mayús+"));
+
+		/// <summary>Tecla en texto legible para la ventana de atajos («Mayús+G»).</summary>
+		public string KeyText => Key.Replace ("⇧", "Mayús+");
+
 		public string CountText => Count == 1 ? "1 evento" : Count + " eventos";
 
 		partial void OnCountChanged (int value) => OnPropertyChanged (nameof (CountText));
+	}
+
+	/// <summary>Grupo de botones del panel de etiquetado (título vacío: sin cabecera).</summary>
+	public record TagGroup (string Title, List<TagButtonViewModel> Buttons)
+	{
+		public bool HasTitle => !string.IsNullOrEmpty (Title);
 	}
 
 	/// <summary>Panel de etiquetado: un botón por categoría del panel del proyecto.</summary>
@@ -54,7 +66,19 @@ namespace AnalizadorMatch.App.ViewModels
 				.Select (b => new TagButtonViewModel (b, TagCommand)).ToList ();
 			foreach (var b in Buttons)
 				b.Count = project.EventsByType (b.Button.EventType).Count;
+			// Grupos por fase (Ataque, Defensa, ABP…). Un panel sin categorías conocidas queda en un solo grupo sin título.
+			var groups = Buttons.GroupBy (b => AnalizadorMatch.App.Templates.FutsalTemplate.GroupOf (b.Name) ?? "Otras").ToList ();
+			int Order (string t) {
+				int i = Array.FindIndex (AnalizadorMatch.App.Templates.FutsalTemplate.Groups, g => g.Title == t);
+				return i < 0 ? int.MaxValue : i;
+			}
+			Groups = groups.Count == 1 && groups [0].Key == "Otras"
+				? new List<TagGroup> { new TagGroup ("", Buttons) }
+				: groups.OrderBy (g => Order (g.Key)).Select (g => new TagGroup (g.Key, g.ToList ())).ToList ();
 		}
+
+		/// <summary>Botones agrupados por fase del juego, en el orden de la plantilla.</summary>
+		public List<TagGroup> Groups { get; }
 
 		public string Title => project.Dashboard.Name;
 

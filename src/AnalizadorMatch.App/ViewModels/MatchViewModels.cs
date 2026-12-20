@@ -85,6 +85,23 @@ namespace AnalizadorMatch.App.ViewModels
 		[NotifyPropertyChangedFor (nameof (CanStartChange))]
 		bool courtFull;
 		public bool CanStartChange => CourtFull && !Changing;
+
+		/// <summary>Jugadores desplegados a mano con «Ver jugadores».</summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor (nameof (ShowChips), nameof (ExpandText))]
+		bool expanded;
+
+		/// <summary>Los botones de los jugadores se ven solo cuando hacen falta: quinteto incompleto, cambio, porteros o a mano.</summary>
+		public bool ShowChips => !CourtFull || Changing || PickingKeepers || Expanded;
+
+		public string ExpandText => Expanded ? "Ocultar jugadores" : "Ver jugadores";
+
+		[RelayCommand]
+		void ToggleExpanded () => Expanded = !Expanded;
+
+		partial void OnCourtFullChanged (bool value) => OnPropertyChanged (nameof (ShowChips));
+		partial void OnChangingChanged (bool value) => OnPropertyChanged (nameof (ShowChips));
+		partial void OnPickingKeepersChanged (bool value) => OnPropertyChanged (nameof (ShowChips));
 		[ObservableProperty] bool flyingKeeperOn;
 		/// <summary>Modo «Porteros…»: un clic en un jugador lo marca o desmarca como portero en este partido.</summary>
 		[ObservableProperty] bool pickingKeepers;

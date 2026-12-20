@@ -11,10 +11,10 @@
       <Border DockPanel.Dock="Top" Classes="pane-header">
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
-            <Button Name="OpenButton" Command="{Binding OpenCommand}" ToolTip.Tip="Abrir proyecto (Intro)">
+            <Button AutomationProperties.Name="Abrir" Name="OpenButton" Command="{Binding OpenCommand}" ToolTip.Tip="Abrir proyecto (Intro)">
               <StackPanel Orientation="Horizontal" Spacing="4"><svg:Svg Classes="icon" Path="/Assets/icons/folder-open.svg"/><TextBlock Text="Abrir"/></StackPanel>
             </Button>
-            <Button Name="DeleteButton" Command="{Binding DeleteCommand}" ToolTip.Tip="Eliminar proyecto (pide confirmación)">
+            <Button AutomationProperties.Name="Eliminar proyecto" Name="DeleteButton" Command="{Binding DeleteCommand}" ToolTip.Tip="Eliminar proyecto (pide confirmación)">
               <TextBlock Text="{Binding ConfirmDelete, Converter={x:Static vm:Converters.DeleteLabel}}"/>
             </Button>
           </StackPanel>

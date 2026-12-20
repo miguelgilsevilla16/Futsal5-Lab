@@ -36,7 +36,7 @@
     <KeyBinding Gesture="Ctrl+D6" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Season}"/>
   </Window.KeyBindings>
 
-  <Grid RowDefinitions="32,*,22">
+  <Grid RowDefinitions="32,*,26">
     <!-- Barra superior -->
     <Border Grid.Row="0" Classes="pane" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,0,0,1">
       <DockPanel Margin="8,0" LastChildFill="False">
@@ -58,7 +58,7 @@
                        Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Season}"/>
         </StackPanel>
         <!-- Exportar clips: categorías, velocidad y un único vídeo de salida -->
-        <Button DockPanel.Dock="Right" Margin="0,0,4,0" Name="ExportClipsButton" IsVisible="{Binding IsAnalysis}"
+        <Button AutomationProperties.Name="Exportar clips" DockPanel.Dock="Right" Margin="0,0,4,0" Name="ExportClipsButton" IsVisible="{Binding IsAnalysis}"
                 ToolTip.Tip="Exportar a un vídeo los clips de las categorías elegidas">
           <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Exportar clips"/></StackPanel>
           <Button.Flyout>
@@ -102,7 +102,7 @@
           </Button.Flyout>
         </Button>
         <!-- Exportar vídeo y renderizar listas llegan en la fase 4 -->
-        <Button DockPanel.Dock="Right" Classes="ic" Name="PrefsButton" ToolTip.Tip="Preferencias">
+        <Button AutomationProperties.Name="Preferencias" DockPanel.Dock="Right" Classes="ic" Name="PrefsButton" ToolTip.Tip="Preferencias">
           <svg:Svg Classes="icon" Path="/Assets/icons/settings.svg"/>
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedRight">
@@ -120,7 +120,7 @@
             </Flyout>
           </Button.Flyout>
         </Button>
-        <Button DockPanel.Dock="Right" Margin="0,0,4,0" Command="{Binding OpenSearchCommand}" ToolTip.Tip="Buscar eventos, jugadores y secciones (Ctrl+K)">
+        <Button AutomationProperties.Name="Buscar" DockPanel.Dock="Right" Margin="0,0,4,0" Command="{Binding OpenSearchCommand}" ToolTip.Tip="Buscar eventos, jugadores y secciones (Ctrl+K)">
           <StackPanel Orientation="Horizontal" Spacing="4"><svg:Svg Classes="icon" Path="/Assets/icons/search.svg"/><TextBlock Text="Buscar"/><Border Classes="kbd" Margin="4,0,0,0"><TextBlock Text="Ctrl K"/></Border></StackPanel>
         </Button>
       </DockPanel>
@@ -134,7 +134,7 @@
         <DockPanel>
           <Border DockPanel.Dock="Top" Classes="pane-header">
             <DockPanel>
-              <Button DockPanel.Dock="Right" Classes="ic" Command="{Binding ToggleLeftPaneCommand}" ToolTip.Tip="Plegar panel (F1)">
+              <Button AutomationProperties.Name="Plegar panel" DockPanel.Dock="Right" Classes="ic" Command="{Binding ToggleLeftPaneCommand}" ToolTip.Tip="Plegar panel (F1)">
                 <svg:Svg Classes="icon" Path="/Assets/icons/panel-left-close.svg"/>
               </Button>
               <TextBlock Classes="pane-title" Text="PROYECTO"/>
@@ -171,34 +171,62 @@
               <TextBlock Classes="mono" FontSize="22" Foreground="#E8A33D" Text="{Binding Clock.Clock}"/>
             </Border>
             <TextBlock Classes="secondary" Text="{Binding Clock.PeriodText}" VerticalAlignment="Center" MinWidth="110"/>
+            <!-- Partes del partido: junto al reloj, que es donde se piensa en el tiempo -->
+            <ItemsControl Name="PeriodButtons" ItemsSource="{Binding Periods.Items}" VerticalAlignment="Center">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PeriodItem">
+                  <Button Command="{Binding Mark}" AutomationProperties.Name="{Binding Label}"
+                          ToolTip.Tip="Primer clic: inicio de la parte en la posición actual del vídeo. Segundo clic: fin.">
+                    <TextBlock Text="{Binding Label}" FontSize="11"/>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <TextBlock Classes="secondary" FontSize="11" Text="{Binding Setup.ScanText}" VerticalAlignment="Center"/>
             <Image Source="{Binding Clock.ClockThumb}" Height="26" Stretch="Uniform" VerticalAlignment="Center" ToolTip.Tip="Recorte del reloj guardado: comprueba que es el marcador correcto" IsVisible="{Binding Clock.ClockThumb, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-            <Button Command="{Binding Setup.RedoCommand}" ToolTip.Tip="Volver a buscar el marcador del vídeo">
+            <Button AutomationProperties.Name="Marcador…" Command="{Binding Setup.RedoCommand}" ToolTip.Tip="Volver a buscar el marcador del vídeo">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <!-- Icono propio: marco de escaneo (cuatro esquinas) -->
                 <Path Data="M0,4 L0,0 L4,0 M10,0 L14,0 L14,4 M14,10 L14,14 L10,14 M4,14 L0,14 L0,10" Stroke="{StaticResource AmTextBrush}" StrokeThickness="1.6" Width="14" Height="14" VerticalAlignment="Center"/>
                 <TextBlock Text="Marcador…" FontSize="11" VerticalAlignment="Center"/>
               </StackPanel>
             </Button>
-            <Button Command="{Binding Clock.ToggleStopCommand}" ToolTip.Tip="Parar / reanudar el reloj del partido en este punto del vídeo (Ctrl+P)">
+            <Button AutomationProperties.Name="{Binding Clock.StopLabel}" Command="{Binding Clock.ToggleStopCommand}" ToolTip.Tip="Parar / reanudar el reloj del partido en este punto del vídeo (Ctrl+P)">
               <TextBlock Text="{Binding Clock.StopLabel}" FontSize="11"/>
             </Button>
-            <Button Command="{Binding Clock.ResumeHereCommand}" ToolTip.Tip="Poner el vídeo en el fotograma donde el reloj vuelve a contar: corrige la reanudación de la parada que hay en ese punto">
+            <Button AutomationProperties.Name="Reanuda aquí" Command="{Binding Clock.ResumeHereCommand}" ToolTip.Tip="Poner el vídeo en el fotograma donde el reloj vuelve a contar: corrige la reanudación de la parada que hay en ese punto">
               <TextBlock Text="Reanuda aquí" FontSize="11"/>
             </Button>
           </WrapPanel>
         </Border>
+        <!-- Guía para preparar el partido: desaparece cuando están los tres pasos -->
+        <Border DockPanel.Dock="Top" Name="SetupBar" IsVisible="{Binding SetupVisible}" Background="#22324A" Padding="10,5">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Ocultar" FontSize="11" Command="{Binding DismissSetupCommand}" ToolTip.Tip="Ocultar la guía en este partido"/>
+            <TextBlock DockPanel.Dock="Left" Text="Para empezar:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <ItemsControl ItemsSource="{Binding SetupSteps}" VerticalAlignment="Center">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SetupStep">
+                  <Button Content="{Binding Label}" Command="{Binding Go}" IsEnabled="{Binding Pending}" Classes.accent="{Binding Pending}"
+                          FontSize="11" ToolTip.Tip="{Binding Tip}" ToolTip.ShowOnDisabled="True"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DockPanel>
+        </Border>
         <Border DockPanel.Dock="Bottom" Height="34" Classes="pane" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0">
           <StackPanel Name="TransportBar" Orientation="Horizontal" Margin="8,0" Spacing="2" VerticalAlignment="Center">
-            <Button Classes="ic" Command="{Binding Player.SkipBackCommand}" ToolTip.Tip="Retroceder 5 s (Mayús+←)"><svg:Svg Classes="icon" Path="/Assets/icons/skip-back.svg"/></Button>
-            <Button Classes="ic" Command="{Binding Player.PreviousFrameCommand}" ToolTip.Tip="Fotograma anterior (←)"><svg:Svg Classes="icon" Path="/Assets/icons/step-back.svg"/></Button>
-            <Button Classes="ic" Name="PlayButton" Command="{Binding Player.PlayPauseCommand}" ToolTip.Tip="Reproducir / Pausa (Espacio)"><svg:Svg Name="PlayIcon" Classes="icon" Path="{Binding Player.Playing, Converter={x:Static vm:Converters.PlayPauseIcon}}"/></Button>
-            <Button Classes="ic" Command="{Binding Player.NextFrameCommand}" ToolTip.Tip="Fotograma siguiente (→)"><svg:Svg Classes="icon" Path="/Assets/icons/step-forward.svg"/></Button>
-            <Button Classes="ic" Command="{Binding Player.SkipForwardCommand}" ToolTip.Tip="Avanzar 5 s (Mayús+→)"><svg:Svg Classes="icon" Path="/Assets/icons/skip-forward.svg"/></Button>
+            <Button AutomationProperties.Name="Retroceder 5 s" Classes="ic" Command="{Binding Player.SkipBackCommand}" ToolTip.Tip="Retroceder 5 s (Mayús+←)"><svg:Svg Classes="icon" Path="/Assets/icons/skip-back.svg"/></Button>
+            <Button AutomationProperties.Name="Fotograma anterior" Classes="ic" Command="{Binding Player.PreviousFrameCommand}" ToolTip.Tip="Fotograma anterior (←)"><svg:Svg Classes="icon" Path="/Assets/icons/step-back.svg"/></Button>
+            <Button AutomationProperties.Name="Reproducir / Pausa" Classes="ic" Name="PlayButton" Command="{Binding Player.PlayPauseCommand}" ToolTip.Tip="Reproducir / Pausa (Espacio)"><svg:Svg Name="PlayIcon" Classes="icon" Path="{Binding Player.Playing, Converter={x:Static vm:Converters.PlayPauseIcon}}"/></Button>
+            <Button AutomationProperties.Name="Fotograma siguiente" Classes="ic" Command="{Binding Player.NextFrameCommand}" ToolTip.Tip="Fotograma siguiente (→)"><svg:Svg Classes="icon" Path="/Assets/icons/step-forward.svg"/></Button>
+            <Button AutomationProperties.Name="Avanzar 5 s" Classes="ic" Command="{Binding Player.SkipForwardCommand}" ToolTip.Tip="Avanzar 5 s (Mayús+→)"><svg:Svg Classes="icon" Path="/Assets/icons/skip-forward.svg"/></Button>
             <TextBlock Classes="mono" Text="{Binding Player.Timecode}" Margin="8,0" VerticalAlignment="Center" FontSize="13"/>
             <Slider Width="360" Minimum="0" Maximum="{Binding Player.Duration}" Value="{Binding Player.Position}" IsEnabled="{Binding Player.Loaded}" VerticalAlignment="Center" ToolTip.Tip="Posición"/>
             <TextBlock Classes="mono secondary" Text="{Binding Player.DurationText}" Margin="8,0" VerticalAlignment="Center"/>
-            <Button Classes="ic" Command="{Binding Player.ToggleMuteCommand}" ToolTip.Tip="Silenciar / activar sonido (M)"><svg:Svg Classes="icon" Path="{Binding Player.Muted, Converter={x:Static vm:Converters.MuteIcon}}"/></Button>
+            <Button AutomationProperties.Name="Silenciar / activar sonido" Classes="ic" Command="{Binding Player.ToggleMuteCommand}" ToolTip.Tip="Silenciar / activar sonido (M)"><svg:Svg Classes="icon" Path="{Binding Player.Muted, Converter={x:Static vm:Converters.MuteIcon}}"/></Button>
             <Button Content="Dibujar" Command="{Binding Drawing.OpenCommand}" IsEnabled="{Binding Player.Loaded}" FontSize="11" ToolTip.Tip="Dibujar flechas, líneas, círculos o texto sobre el fotograma actual y guardarlo en este instante"/>
             <ComboBox ItemsSource="{Binding Player.RateOptions}" SelectedItem="{Binding Player.Rate}" IsEnabled="{Binding Player.Loaded}" ToolTip.Tip="Velocidad" MinHeight="24" Height="24"/>
             <TextBlock Foreground="#C25450" Text="{Binding Player.Error}" Margin="8,0" VerticalAlignment="Center"/>
@@ -218,7 +246,7 @@
         <DockPanel>
           <Border DockPanel.Dock="Top" Classes="pane-header">
             <DockPanel>
-              <Button DockPanel.Dock="Right" Classes="ic" Command="{Binding ToggleRightPaneCommand}" ToolTip.Tip="Plegar panel (F3)">
+              <Button AutomationProperties.Name="Plegar panel" DockPanel.Dock="Right" Classes="ic" Command="{Binding ToggleRightPaneCommand}" ToolTip.Tip="Plegar panel (F3)">
                 <svg:Svg Classes="icon" Path="/Assets/icons/panel-right-close.svg"/>
               </Button>
               <TextBlock Classes="pane-title" Text="{Binding Tagging.Title, StringFormat=ETIQUETADO · {0}, FallbackValue=ETIQUETADO, TargetNullValue=ETIQUETADO}"/>
@@ -251,7 +279,7 @@
                   </DockPanel>
                   <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Players.TargetText}"
                              Foreground="{Binding Players.CourtWarning, Converter={x:Static vm:Converters.CautionBrush}}"/>
-                  <ItemsControl Name="PlayerChips" ItemsSource="{Binding Players.CourtChips}">
+                  <ItemsControl Name="PlayerChips" IsVisible="{Binding Players.ShowChips}" ItemsSource="{Binding Players.CourtChips}">
                     <ItemsControl.Styles>
                       <!-- «Marcar cambio»: rojo = sale, verde = entra (fondo del botón, también si está marcado en pista) -->
                       <Style Selector="ToggleButton.sale.picked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C25450"/></Style>
@@ -273,7 +301,7 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <ItemsControl Name="BenchChipsList" ItemsSource="{Binding Players.BenchChips}">
+                  <ItemsControl Name="BenchChipsList" IsVisible="{Binding Players.ShowChips}" ItemsSource="{Binding Players.BenchChips}">
                     <ItemsControl.Styles>
                       <!-- «Marcar cambio»: rojo = sale, verde = entra (fondo del botón, también si está marcado en pista) -->
                       <Style Selector="ToggleButton.sale.picked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C25450"/></Style>
@@ -301,6 +329,8 @@
                             ToolTip.Tip="Elija quién sale (en pista) y quién entra (banquillo) en la posición actual del vídeo. Se activa con el quinteto inicial completo (5 en pista)."/>
                     <ToggleButton Content="Porteros…" FontSize="11" IsChecked="{Binding Players.PickingKeepers, Mode=OneWay}" Command="{Binding Players.PickKeepersCommand}"
                                   ToolTip.Tip="Marcar quién es portero en este partido (la «P» del botón)"/>
+                    <Button AutomationProperties.Name="{Binding Players.ExpandText}" Name="ExpandPlayersButton" Content="{Binding Players.ExpandText}" FontSize="11" Command="{Binding Players.ToggleExpandedCommand}"
+                            IsVisible="{Binding Players.CourtFull}" ToolTip.Tip="Mostrar u ocultar los jugadores en pista y en el banquillo"/>
                   </StackPanel>
                   <Border Name="ChangeBar" IsVisible="{Binding Players.Changing}" Background="{StaticResource AmControlBrush}" CornerRadius="3" Padding="6">
                     <StackPanel Spacing="6">
@@ -321,32 +351,31 @@
                   </Border>
                 </StackPanel>
               </Border>
-              <!-- Partes del partido -->
-              <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Periods.Items}" Margin="8,8,4,0">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:PeriodItem">
-                    <Button Margin="0,0,4,0" HorizontalAlignment="Stretch" Command="{Binding Mark}" ToolTip.Tip="Marca el inicio y luego el fin de la parte en la posición actual del vídeo">
-                      <TextBlock Text="{Binding Label}" FontSize="11" TextTrimming="CharacterEllipsis"/>
-                    </Button>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
               <ScrollViewer>
-                <ItemsControl Name="TagButtons" ItemsSource="{Binding Tagging.Buttons}" Margin="8,8,4,8">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl Name="TagButtons" ItemsSource="{Binding Tagging.Groups}" Margin="8,4,4,8">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:TagButtonViewModel">
-                      <Button Classes="tag" Margin="0,0,4,4" Command="{Binding Tag}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Name}">
-                        <Grid>
-                          <Border Classes="bar" Background="{Binding Color}"/>
-                          <StackPanel Margin="10,0,22,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Name}" FontWeight="Medium"/>
-                            <TextBlock Classes="secondary" FontSize="11" Text="{Binding CountText}"/>
-                          </StackPanel>
-                          <Border Classes="kbd" IsVisible="{Binding Key, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Key}"/></Border>
-                        </Grid>
-                      </Button>
+                    <DataTemplate x:DataType="vm:TagGroup">
+                      <StackPanel>
+                        <TextBlock Classes="pane-title" Text="{Binding Title}" IsVisible="{Binding HasTitle}" Margin="0,6,0,3"/>
+                        <ItemsControl ItemsSource="{Binding Buttons}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TagButtonViewModel">
+                              <Button Classes="tag" Margin="0,0,4,4" Command="{Binding Tag}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}"
+                                      ToolTip.Tip="{Binding Tip}">
+                                <Grid>
+                                  <Border Classes="bar" Background="{Binding Color}"/>
+                                  <StackPanel Margin="10,0,22,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Classes="secondary" FontSize="11" Text="{Binding CountText}"/>
+                                  </StackPanel>
+                                  <Border Classes="kbd" IsVisible="{Binding Key, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Key}"/></Border>
+                                </Grid>
+                              </Button>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -363,7 +392,7 @@
         <DockPanel>
           <Border DockPanel.Dock="Top" Classes="pane-header" Height="28">
             <DockPanel>
-              <Button DockPanel.Dock="Right" Classes="ic" Command="{Binding ToggleTimelineCommand}" ToolTip.Tip="Plegar línea temporal (F4)">
+              <Button AutomationProperties.Name="Plegar línea temporal" DockPanel.Dock="Right" Classes="ic" Command="{Binding ToggleTimelineCommand}" ToolTip.Tip="Plegar línea temporal (F4)">
                 <svg:Svg Classes="icon" Path="/Assets/icons/panel-bottom-close.svg"/>
               </Button>
               <StackPanel Orientation="Horizontal" Spacing="4">
@@ -411,10 +440,21 @@
 
     <!-- Barra de estado -->
     <Border Grid.Row="2" Classes="pane" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0">
-      <StackPanel Orientation="Horizontal" Margin="8,0" Spacing="16" VerticalAlignment="Center">
-        <TextBlock Classes="secondary" FontSize="{StaticResource AmFontSizeSmall}" Text="{Binding Status}"/>
-        <TextBlock Classes="secondary" FontSize="{StaticResource AmFontSizeSmall}" Text="F1 · F3 · F4: mostrar u ocultar paneles"/>
-      </StackPanel>
+      <DockPanel Margin="8,0" VerticalAlignment="Center">
+        <Button DockPanel.Dock="Right" Name="ShortcutsButton" Padding="8,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding ToggleShortcutsCommand}"
+                Content="? Atajos de teclado" ToolTip.Tip="Ver las teclas de cada evento y los atajos de la aplicación"/>
+        <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+          <!-- Aviso tras etiquetar: qué se ha registrado y cómo deshacerlo -->
+          <Border Name="TagToast" IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#1F4F33" CornerRadius="3" Padding="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding Toast}" FontSize="{StaticResource AmFontSizeSmall}" VerticalAlignment="Center"/>
+              <Button Content="Deshacer (Ctrl+Z)" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding UndoCommand}"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Classes="secondary" FontSize="{StaticResource AmFontSizeSmall}" Text="{Binding Status}" VerticalAlignment="Center"/>
+          <TextBlock Classes="secondary" FontSize="{StaticResource AmFontSizeSmall}" Text="F1 · F3 · F4: mostrar u ocultar paneles" VerticalAlignment="Center"/>
+        </StackPanel>
+      </DockPanel>
     </Border>
     <!-- Búsqueda y confirmación del marcador del partido -->
     <Border Grid.RowSpan="3" Name="ScoreboardOverlay" Background="#B3000000" IsVisible="{Binding Setup.IsOpen, FallbackValue=False}">
@@ -514,6 +554,50 @@
     <!-- Búsqueda global (Ctrl+K) -->
     <Border Grid.RowSpan="3" Name="DrawingOverlay" Background="#B3000000" IsVisible="{Binding Drawing.IsOpen, FallbackValue=False}">
     <v:DrawingView DataContext="{Binding Drawing}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+  </Border>
+  <!-- Atajos de teclado: generales y teclas de cada evento del panel -->
+  <Border Grid.RowSpan="3" Name="ShortcutsOverlay" Background="#99000000" IsVisible="{Binding ShortcutsOpen}" PointerPressed="OnShortcutsBackdrop">
+    <Border Width="760" MaxHeight="620" VerticalAlignment="Center" HorizontalAlignment="Center" Background="{StaticResource AmPanelBrush}"
+            BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="16">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+          <Button DockPanel.Dock="Right" Content="Cerrar" Command="{Binding ToggleShortcutsCommand}"/>
+          <TextBlock Text="Atajos de teclado" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <Grid ColumnDefinitions="*,24,*">
+          <StackPanel>
+            <TextBlock Classes="pane-title" Text="APLICACIÓN" Margin="0,0,0,6"/>
+            <ItemsControl ItemsSource="{x:Static vm:MainWindowViewModel.GeneralShortcuts}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ShortcutRow">
+                  <Grid ColumnDefinitions="130,*" Margin="0,2">
+                    <Border Classes="kbd" HorizontalAlignment="Left"><TextBlock Text="{Binding Key}"/></Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Action}" TextWrapping="Wrap" FontSize="12"/>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <DockPanel Grid.Column="2">
+            <TextBlock DockPanel.Dock="Top" Classes="pane-title" Text="EVENTOS DEL PANEL" Margin="0,0,0,6"/>
+            <TextBlock DockPanel.Dock="Top" Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="Abra un partido para ver las teclas de sus eventos."
+                       IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNull}}"/>
+            <ScrollViewer>
+              <ItemsControl ItemsSource="{Binding EventShortcuts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ShortcutRow">
+                    <Grid ColumnDefinitions="90,*" Margin="0,2">
+                      <Border Classes="kbd" HorizontalAlignment="Left"><TextBlock Text="{Binding Key}"/></Border>
+                      <TextBlock Grid.Column="1" Text="{Binding Action}" FontSize="12"/>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Grid>
+      </DockPanel>
+    </Border>
   </Border>
   <Border Grid.RowSpan="3" Name="SearchOverlay" Background="#99000000" IsVisible="{Binding Search.IsOpen}" PointerPressed="OnSearchBackdrop">
       <Border Width="560" VerticalAlignment="Top" Margin="0,80,0,0" Background="{StaticResource AmPanelBrush}" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="8">
