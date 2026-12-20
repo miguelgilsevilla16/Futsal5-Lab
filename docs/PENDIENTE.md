@@ -23,6 +23,24 @@
 
 ## Por hacer
 
+### Primera versión pública (evaluación del 20/12/2026)
+Imprescindible:
+- [ ] Arreglar la prueba de fps `RendersClipsWithRateTitleImageAndRoi`, que falla solo en Windows, para que el CI quede en verde.
+- [ ] Actualizar `System.Security.Cryptography.Pkcs` 8.0.1, que tiene un aviso de seguridad.
+- [ ] Añadir PDFsharp-MigraDoc (MIT) a `THIRD-PARTY-NOTICES.md`.
+- [ ] Probar el instalador en un PC limpio, sin GStreamer ni .NET.
+- [ ] Fijar la versión 1.0.0 y publicar una release en GitHub con el instalador.
+
+Añadir si hay tiempo:
+- [ ] No congelar la interfaz al crear un proyecto: analizar el vídeo en segundo plano, con un indicador de progreso.
+- [ ] Abrir la app maximizada por defecto (el panel de etiquetado se queda pequeño en ventana).
+- [ ] Decidir con el usuario si el gol cuenta como tiro a puerta en la puntería. Hoy un jugador que marca de su único tiro sale con 0 %.
+- [ ] Añadir columnas de tarjetas por jugador (Excel y PDF).
+- [ ] Escribir un manual de una página para el entrenador.
+- [ ] Investigar por qué el vídeo empezó a reproducirse solo una vez en la prueba del 20/12 (no reproducido).
+
+Para la versión 2: firma del instalador, reloj de marcadores difíciles (Pilaristas, abajo) y prueba con usuarios reales.
+
 ### Reloj (Pilaristas, mitad de parte)
 - Corrección de fase única: un solo grid de cambios por tramo, elegido por evidencia, y validación en `partido-largo.mp4` (98 paradas, 1200 ticks, inicio en 100883 ms) antes de tocar el detector. Motivo: el relleno de huecos inserta ticks en x.0 mientras la app los tiene en x.66, y el error cambia de signo (−1 s a +1 s). Estimación: ~2 h, con riesgo de no cerrarlo.
 - Paquete `ClockPersistence.cs` (persistencia por canal, diagnóstico): no integrado. Solo sirve como herramienta de revisión, y busca en huecos de 1,75–2,25 s, que no es el caso de Pilaristas.
