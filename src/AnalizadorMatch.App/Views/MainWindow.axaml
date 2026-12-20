@@ -296,8 +296,9 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                   <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button Name="StartChangeButton" Content="Marcar cambio" IsVisible="{Binding Players.CanStartChange}"
-                            Command="{Binding Players.StartChangeCommand}" ToolTip.Tip="Elija quién sale (en pista) y quién entra (banquillo) en la posición actual del vídeo"/>
+                    <Button Name="StartChangeButton" Classes="accent" Content="Marcar cambio" IsEnabled="{Binding Players.CanStartChange}"
+                            Command="{Binding Players.StartChangeCommand}" ToolTip.ShowOnDisabled="True"
+                            ToolTip.Tip="Elija quién sale (en pista) y quién entra (banquillo) en la posición actual del vídeo. Se activa con el quinteto inicial completo (5 en pista)."/>
                     <ToggleButton Content="Porteros…" FontSize="11" IsChecked="{Binding Players.PickingKeepers, Mode=OneWay}" Command="{Binding Players.PickKeepersCommand}"
                                   ToolTip.Tip="Marcar quién es portero en este partido (la «P» del botón)"/>
                   </StackPanel>

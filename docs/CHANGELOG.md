@@ -2,7 +2,7 @@
 
 ### Quinteto: cambios con «sale / entra» y portero-jugador (20/12/2026)
 - Quinteto inicial: el panel pide elegir 5 (x/5). El portero lleva una «P» en su botón y se avisa si no hay portero en pista.
-- Con cinco en pista los jugadores ya no entran o salen con un clic suelto: «Marcar cambio» (o un clic en un jugador) abre el cambio, se elige quién sale (rojo) y quién entra (verde) y se confirma. Se guarda como un SubstitutionEvent con In y Out por pareja (formato del Programa A). Se deshace con Ctrl+Z.
+- Botón «Marcar cambio» siempre visible en el panel (activo con 5 en pista). Con cinco en pista los jugadores ya no entran o salen con un clic suelto: «Marcar cambio» (o un clic en un jugador) abre el cambio, se elige quién sale (rojo) y quién entra (verde) y se confirma. Se guarda como un SubstitutionEvent con In y Out por pareja (formato del Programa A). Se deshace con Ctrl+Z.
 - Portero: casilla «Portero» en Equipos (escribe «Portero» en la posición; también se reconocen «POR», «PT» y «Guardameta»). El 1 es portero en las plantillas nuevas. Como cada proyecto guarda su copia de la plantilla, el botón «Porteros…» del panel marca los porteros del partido abierto.
 - Portero-jugador: si sale el portero y no queda ninguno en pista, se pregunta «¿Juega con portero-jugador?». Con «Sí» el cambio se guarda con el motivo «cambio de posición» del Programa A y cuenta como tiempo de PJ hasta que vuelve a entrar un portero. Estadísticas muestra el tiempo de PJ y los goles a favor y en contra en ese tiempo; el Excel lo añade en la hoja Minutos y el PDF en la lectura rápida.
 

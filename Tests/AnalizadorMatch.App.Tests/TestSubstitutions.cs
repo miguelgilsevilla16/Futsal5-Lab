@@ -9,6 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia.Controls;
 using AnalizadorMatch.App.ViewModels;
 using AnalizadorMatch.Core.Common;
 using AnalizadorMatch.Core.Store;
@@ -90,6 +91,32 @@ namespace Tests.App
 			Assert.That (undo.Peek ().Label, Is.EqualTo ("Cambio: 4 por 7"));
 			undo.Pop ().Undo ();
 			Assert.That (Lineups.OnCourt (project, false, 300000).Select (p => p.Number), Is.EquivalentTo (new [] { 1, 2, 3, 4, 5 }));
+		}
+
+		// El botón «Marcar cambio» siempre se ve; se activa con el quinteto completo
+		[Avalonia.Headless.NUnit.AvaloniaTest]
+		public void MarkChangeButtonIsAlwaysVisibleAndEnabledWithFiveOnCourt ()
+		{
+			var dir = System.IO.Path.Combine (System.IO.Path.GetTempPath (), "am-chg-" + Guid.NewGuid ().ToString ("N"));
+			try {
+				var projects = new ProjectsViewModel (new AnalizadorMatch.App.AppServices (dir),
+					f => new MediaFile { FilePath = f, Duration = new Time (1200000), Fps = 25, HasVideo = true });
+				var vm = new MainWindowViewModel (projects);
+				var w = new AnalizadorMatch.App.Views.MainWindow { DataContext = vm, Width = 1366, Height = 768 };
+				w.Show ();
+				projects.VideoPath = "/v.mp4";
+				projects.CreateCommand.Execute (null);
+				Avalonia.Threading.Dispatcher.UIThread.RunJobs ();
+				var button = w.FindControl<Avalonia.Controls.Button> ("StartChangeButton");
+				Assert.That (button.IsVisible, Is.True);
+				Assert.That (button.IsEffectivelyEnabled, Is.False, "sin quinteto inicial");
+				foreach (var c in vm.Players.Chips.Take (5).ToList ())
+					vm.Players.ToggleCommand.Execute (c);
+				Avalonia.Threading.Dispatcher.UIThread.RunJobs ();
+				Assert.That (button.IsEffectivelyEnabled, Is.True);
+			} finally {
+				System.IO.Directory.Delete (dir, true);
+			}
 		}
 
 		[Test]
