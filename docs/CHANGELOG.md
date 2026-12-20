@@ -1,5 +1,10 @@
 # Historial de versiones — AnalizadorMatch
 
+### Informe PDF con la estructura del Excel (20/12/2026)
+- El PDF de Estadísticas tiene ahora el mismo contenido y colores que el Excel: banda con el partido, tarjetas KPI, comparativa con el rival (tabla y gráfico), lectura rápida (MVP, más rentable, jugador a revisar, mejor quinteto), categorías con color y gráfico, partes; en horizontal, jugadores con balance, puntería, +/−, PIR y Val./20 (verde/rojo como el Excel), quintetos con dominio y rendimiento, gráfico de minutos; y los tres mapas del campo.
+- No incluye la línea temporal (en el Excel es una tabla de un evento por fila). La PIR usa los pesos de partida; en el Excel siguen siendo editables.
+- Los cálculos se hacen una sola vez (`Prepare()`) para los dos informes, así que el PDF y el Excel dan las mismas cifras. Comprobado: el Excel generado es idéntico celda a celda antes y después del cambio, y el MVP del PDF coincide con la fórmula del Excel.
+
 ### Revisión en Windows (20/12/2026)
 Probado con el build portable de `main` en el PC de desarrollo (control de la app en segundo plano) y con el CI de Windows.
 - Funciona: la app abre, reproduce el vídeo, la pestaña Temporada y el panel Dibujar (captura del fotograma y herramientas).

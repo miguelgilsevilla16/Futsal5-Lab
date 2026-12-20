@@ -7,56 +7,111 @@
 //  (at your option) any later version.
 //
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Avalonia.Headless.NUnit;
 using AnalizadorMatch.App.Export;
-using AnalizadorMatch.App.ViewModels;
+using MigraDoc.DocumentObjectModel;
 using MigraDoc.DocumentObjectModel.Tables;
 using NUnit.Framework;
+using PdfSharp.Fonts;
 
 namespace Tests.App
 {
 	public class TestPdfReport
 	{
-		static List<StatRow> Categories () => new List<StatRow> {
-			new StatRow { Name = "Tiro", Count = 3, TotalMs = 0 },
-			new StatRow { Name = "Falta cometida", Count = 0, TotalMs = 0 },
-		};
+		string dir;
 
-		static List<PlayerStatRow> Players () => new List<PlayerStatRow> {
-			new PlayerStatRow { Label = "Dorsal 7 Ana", Events = 4, Shots = 2, OnTarget = 1, Goals = 1 },
-		};
+		[SetUp]
+		public void SetUp () => dir = Path.Combine (Path.GetTempPath (), "am-pdf-" + Guid.NewGuid ().ToString ("N"));
 
-		// Modelo del documento: no necesita fuentes del sistema, así que se prueba en cualquier plataforma
-		[Test]
-		public void DocumentHasCategoriesAndPlayersTablesWithoutEmptyCategories ()
+		[TearDown]
+		public void TearDown ()
 		{
-			var doc = PdfReport.Build ("Local – Visitante", "Resumen", Categories (), Players ());
-			var tables = doc.Sections [0].Elements.OfType<Table> ().ToList ();
-			Assert.That (tables.Count, Is.EqualTo (2));
-			Assert.That (tables [0].Rows.Count, Is.EqualTo (2), "cabecera + la categoría con eventos");
-			Assert.That (tables [1].Rows.Count, Is.EqualTo (2), "cabecera + un jugador");
+			if (Directory.Exists (dir))
+				Directory.Delete (dir, true);
+		}
+
+		// Modelo del documento: no necesita fuentes, así que se prueba en cualquier plataforma
+		[Test]
+		public void SmallReportHasSummaryOnlyAndNoEmptySections ()
+		{
+			var r = new PdfMatchReport { Title = "Local – Visitante", Subtitle = "Liga" };
+			r.Cards.Add (("GOLES", "1 – 0", "Local – Visitante"));
+			r.Categories.Add (new PdfCategory ("Tiro", "#1E293B", 3, "100 %", "0:10", "0:03"));
+			var doc = PdfReport.Build (r);
+			Assert.That (doc.Sections.Count, Is.EqualTo (1), "sin jugadores, quintetos ni mapas no hay más páginas");
 			Assert.That (doc.Info.Title, Is.EqualTo ("Local – Visitante"));
 		}
 
-		[Test]
-		public void NoPlayersMeansNoPlayersTable ()
+		[AvaloniaTest]
+		public void FullMatchReportHasTheSameSectionsAsTheExcel ()
 		{
-			var doc = PdfReport.Build ("T", "", Categories (), null);
-			Assert.That (doc.Sections [0].Elements.OfType<Table> ().Count (), Is.EqualTo (1));
+			var st = ReportFixture.Build (dir);
+			var m = st.PdfModel ();
+			Assert.That (m.Cards.Count, Is.EqualTo (5));
+			Assert.That (m.Cards [0].Value, Is.EqualTo ("1 – 1"));
+			Assert.That (m.Team.Select (t => t.Concept), Does.Contain ("Asistencia jugada"), "acciones personalizadas como en el Excel");
+			Assert.That (m.CompareChart, Is.Not.Null);
+			Assert.That (m.CategoriesChart, Is.Not.Null);
+			Assert.That (m.MinutesChart, Is.Not.Null);
+			Assert.That (m.Fives.Select (f => f.Label), Is.EquivalentTo (new [] { "1 · 2 · 3 · 4 · 5", "1 · 2 · 3 · 4 · 6" }));
+			Assert.That (m.Maps.Count, Is.EqualTo (3));
+			Assert.That (m.QuickRead.Count, Is.EqualTo (4));
+
+			var doc = PdfReport.Build (m);
+			Assert.That (doc.Sections.Count, Is.EqualTo (3), "resumen, jugadores y quintetos (horizontal), mapas");
+			Assert.That (doc.Sections [1].PageSetup.Orientation, Is.EqualTo (Orientation.Landscape));
 		}
 
-		// Renderizado con las fuentes instaladas en Windows; en Linux PDFsharp Core no encuentra fuentes del sistema
-		[Test]
+		// Las cifras del PDF salen de los mismos cálculos que el Excel: el MVP coincide con la fórmula del Excel
+		[AvaloniaTest]
+		public void QuickReadMatchesTheExcelFormulas ()
+		{
+			var st = ReportFixture.Build (dir);
+			var m = st.PdfModel ();
+			using var ms = new MemoryStream ();
+			st.SaveExcel (ms);
+			ms.Position = 0;
+			using var wb = new ClosedXML.Excel.XLWorkbook (ms);
+			var rs = wb.Worksheet ("Resumen y Equipo");
+			var mvpRow = rs.CellsUsed ().First (c => c.GetString () == "MVP (mayor valoración PIR)").Address.RowNumber;
+			Assert.That (m.QuickRead [0].Who, Is.EqualTo (rs.Cell (mvpRow, 2).GetString ()));
+			Assert.That (m.QuickRead [0].Value, Is.EqualTo (rs.Cell (mvpRow, 3).GetDouble ().ToString ("0.0", System.Globalization.CultureInfo.GetCultureInfo ("es-ES"))));
+			var fiveRow = mvpRow + 3;
+			Assert.That (m.QuickRead [3].Who, Is.EqualTo (rs.Cell (fiveRow, 2).GetString ()));
+		}
+
+		// Renderizado: en Windows con las fuentes del sistema; en Linux con Liberation Sans (mismas medidas que Arial), solo en la prueba
+		[AvaloniaTest]
 		public void RendersAPdfFile ()
 		{
-			Assume.That (OperatingSystem.IsWindows (), "el renderizado PDF se verifica en Windows");
-			var doc = PdfReport.Build ("Local – Visitante", "Resumen", Categories (), Players ());
+			if (!OperatingSystem.IsWindows ()) {
+				Assume.That (File.Exists (LiberationResolver.REGULAR), "falta Liberation Sans para renderizar en Linux");
+				if (GlobalFontSettings.FontResolver == null)
+					GlobalFontSettings.FontResolver = new LiberationResolver ();
+			}
+			var st = ReportFixture.Build (dir);
+			var doc = PdfReport.Build (st.PdfModel ());
 			using var ms = new MemoryStream ();
 			PdfReport.Render (doc, ms);
-			Assert.That (Encoding.ASCII.GetString (ms.ToArray (), 0, 5), Is.EqualTo ("%PDF-"));
+			var bytes = ms.ToArray ();
+			Assert.That (Encoding.ASCII.GetString (bytes, 0, 5), Is.EqualTo ("%PDF-"));
+			string outFile = Environment.GetEnvironmentVariable ("AM_PDF_OUT");
+			if (!string.IsNullOrEmpty (outFile))
+				File.WriteAllBytes (outFile, bytes);
+		}
+
+		sealed class LiberationResolver : IFontResolver
+		{
+			public const string REGULAR = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf";
+			const string BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf";
+
+			public FontResolverInfo ResolveTypeface (string familyName, bool bold, bool italic) =>
+				new FontResolverInfo (bold ? "lib-bold" : "lib-regular");
+
+			public byte[] GetFont (string faceName) => File.ReadAllBytes (faceName == "lib-bold" ? BOLD : REGULAR);
 		}
 	}
 }
