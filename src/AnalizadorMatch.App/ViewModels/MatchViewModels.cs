@@ -210,11 +210,16 @@ namespace AnalizadorMatch.App.ViewModels
 			EventPlayersVisible = true;
 			int at = (ev.EventTime ?? ev.Start).MSeconds;
 			var onCourt = Lineups.OnCourt (project, Visitor, at);
-			var eligible = roster.Where (p => onCourt.Any (x => x.ID == p.ID) || Has (ev, p)).ToList ();
+			// Una tarjeta puede ser para cualquiera del equipo (también del banquillo); el resto, solo los que estaban en pista
+			bool card = Lineups.IsCard (ev.EventType);
+			var full = (team?.List ?? new List<Player> ()).OrderBy (p => p.Number);
+			var eligible = card ? full.ToList () : roster.Where (p => onCourt.Any (x => x.ID == p.ID) || Has (ev, p)).ToList ();
 			EventChips = eligible.Select (p => new PlayerChip { Player = p, IsOn = Has (ev, p) }).ToList ();
-			EventHeading = eligible.Count == 0
-				? "No hay quinteto en pista en " + StatRow.Fmt (at) + ". Marque antes los jugadores en el panel lateral."
-				: "¿Quiere asignar un jugador antes de marcar el evento en el mapa?";
+			EventHeading = card
+				? "¿A qué jugador se le muestra la tarjeta?" + (Lineups.IsExpulsion (ev) ? " Al expulsarlo sale de pista y el equipo juega 2 minutos con uno menos." : "")
+				: eligible.Count == 0
+					? "No hay quinteto en pista en " + StatRow.Fmt (at) + ". Marque antes los jugadores en el panel lateral."
+					: "¿Quiere asignar un jugador antes de marcar el evento en el mapa?";
 		}
 
 		/// <summary>
@@ -446,6 +451,8 @@ namespace AnalizadorMatch.App.ViewModels
 
 		/// <summary>Ventana grande abierta para marcar la zona del evento.</summary>
 		[ObservableProperty] bool asking;
+		/// <summary>La ventana solo pide el jugador (tarjetas y otros eventos que no van al campo).</summary>
+		[ObservableProperty] bool playersOnly;
 		[ObservableProperty] string askTitle;
 
 		/// <summary>Sentido de ataque del local en la parte del evento: "→", "←" o "" si aún no se sabe.</summary>
@@ -481,7 +488,9 @@ namespace AnalizadorMatch.App.ViewModels
 			if (ev == null)
 				return;
 			string minute = MatchTime.Minute (project, ev);
-			AskTitle = "¿Dónde ha ocurrido? · " + ev.EventType.Name + " · " + (minute != "" ? "min " + minute : StatRow.Fmt ((ev.EventTime ?? ev.Start).MSeconds));
+			PlayersOnly = !UsesZone (project, ev.EventType);
+			AskTitle = (PlayersOnly ? "¿A qué jugador? · " : "¿Dónde ha ocurrido? · ") + ev.EventType.Name + " · "
+				+ (minute != "" ? "min " + minute : StatRow.Fmt ((ev.EventTime ?? ev.Start).MSeconds));
 			Refresh ();
 			Asking = true;
 		}
@@ -562,7 +571,7 @@ namespace AnalizadorMatch.App.ViewModels
 			ZoneText = ev == null ? "Etiquete o seleccione un evento para marcar dónde ocurrió." :
 				p != null ? ev.EventType.Name + ": " + Label (p.X, p.Y) :
 				UsesZone (project, ev.EventType) ? "Haga clic en el campo para marcar dónde ocurrió: " + ev.EventType.Name :
-				"«" + ev.EventType.Name + "» no se marca en el campo.";
+				"«" + ev.EventType.Name + "» no se marca en el campo. Clic en el campo pequeño para elegir el jugador.";
 		}
 
 		[RelayCommand]

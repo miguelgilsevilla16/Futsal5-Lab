@@ -166,6 +166,37 @@ namespace Tests.App
 			Assert.That (vm.ShortcutsOpen, Is.False);
 		}
 
+		// Probado en Windows (20/12/2026): las tarjetas no dejaban elegir jugador y la expulsión no podía sacar a nadie
+		[AvaloniaTest]
+		public void CardsAskForThePlayerWithoutThePitchAndTheRedCardExpels ()
+		{
+			Open ();
+			vm.Project.Scoreboard = new ScoreboardInfo { NoClock = true };
+			vm.Periods.Items [0].Mark.Execute (null);
+			foreach (var c in vm.Players.Chips.Take (5).ToList ())
+				vm.Players.ToggleCommand.Execute (c);
+			player.Position = 60000;
+			var red = vm.Tagging.Buttons.First (x => x.Name == "Roja");
+			red.Tag.Execute (red);
+			Assert.That (vm.Zone.Asking, Is.True, "la tarjeta pide el jugador aunque no vaya al campo");
+			Assert.That (vm.Zone.PlayersOnly, Is.True);
+			Assert.That (vm.Zone.AskTitle, Does.StartWith ("¿A qué jugador?"));
+			Assert.That (vm.Players.EventChips.Count, Is.EqualTo (vm.Project.LocalTeamTemplate.List.Count), "toda la plantilla, también el banquillo");
+			Dispatcher.UIThread.RunJobs ();
+			Assert.That (w.FindControl<Button> ("PlayersAskDone").IsVisible, Is.True);
+			Assert.That (w.FindControl<Button> ("ZoneAskClose").IsVisible, Is.False);
+
+			vm.Players.ToggleEventCommand.Execute (vm.Players.EventChips.First (c => c.Player.Number == 3));
+			Assert.That (Lineups.OnCourt (vm.Project, false, 60000).Any (x => x.Number == 3), Is.False, "el expulsado sale de pista");
+			Assert.That (vm.Players.Expected, Is.EqualTo (4));
+			vm.Zone.CloseAskCommand.Execute (null);
+
+			// Un tiro sigue pidiendo el campo
+			var shot = vm.Tagging.Buttons.First (x => x.Name == "Tiro a puerta");
+			shot.Tag.Execute (shot);
+			Assert.That (vm.Zone.PlayersOnly, Is.False);
+		}
+
 		// Un lector de pantalla no debe anunciar ningún botón como «Avalonia.Controls…»
 		[AvaloniaTest]
 		public void EveryVisibleButtonHasAReadableName ()

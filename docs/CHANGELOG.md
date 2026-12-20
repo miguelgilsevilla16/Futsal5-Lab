@@ -1,5 +1,11 @@
 # Historial de versiones — AnalizadorMatch
 
+### Prueba de un partido en Windows (20/12/2026)
+Partido de prueba con el build `0b3763f` en el PC de desarrollo: marcador automático, inicio de parte, quinteto, 14 eventos con jugador y zona, cambio 5 por 6, portero-jugador, expulsión rival, cierre de parte, Excel y PDF.
+- Funciona: guía «Para empezar», quinteto plegable, aviso al etiquetar, cambio sale/entra, pregunta y tiempo de portero-jugador (0:58), superioridad terminada por nuestro gol (0:08), Excel (6 hojas, filas de PJ y superioridad en Minutos) y PDF (4 páginas, Arial incrustada).
+- Corregido: las tarjetas no dejaban elegir jugador (la ventana solo se abría para eventos con zona), así que una doble amarilla o una roja no podían sacar a nadie de pista. Ahora las tarjetas abren la ventana solo con los jugadores («¿A qué jugador?», toda la plantilla) aunque la pregunta de zona esté desactivada.
+- Corregido: la ayuda de «Exportar PDF» describía el informe antiguo.
+
 ### Uso más intuitivo (20/12/2026)
 - Guía «Para empezar» bajo el marcador: 1. Marcador, 2. Inicio de la 1ª parte, 3. Quinteto inicial. Cada paso es un botón que lleva a hacerlo, se marca con ✓ al completarse y la guía desaparece al final (o con «Ocultar»).
 - Panel de etiquetado agrupado por fases con título: Ataque, Defensa, ABP ofensivas, ABP defensivas, Acciones, Disciplina y Otras. Ayuda de cada botón con su tecla.

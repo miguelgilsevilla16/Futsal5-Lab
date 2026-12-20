@@ -43,6 +43,9 @@ namespace AnalizadorMatch.App.ViewModels
 		/// <summary>Tiempo de partido con uno menos tras una expulsión (reglas de fútbol sala).</summary>
 		public const int PENALTY_MS = 120000;
 
+		/// <summary>Tarjeta a un jugador nuestro (amarilla, doble amarilla o roja): se le asigna siempre el jugador.</summary>
+		public static bool IsCard (EventType t) => t?.Name is YELLOW or SECOND_YELLOW or RED;
+
 		/// <summary>Expulsión de un jugador nuestro: doble amarilla o roja.</summary>
 		public static bool IsExpulsion (TimelineEvent e) => e?.EventType?.Name is SECOND_YELLOW or RED;
 

@@ -483,7 +483,7 @@
         <StackPanel Spacing="10">
           <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Zone.AskTitle}"/>
           <TextBlock FontSize="22" FontWeight="Bold" TextWrapping="Wrap" Text="{Binding Players.EventHeading}"/>
-          <DockPanel>
+          <DockPanel IsVisible="{Binding !Zone.PlayersOnly}">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
               <ToggleButton Name="AttackLeftButton" Content="← Izquierda" IsChecked="{Binding Zone.AttacksLeft, Mode=OneWay}" Command="{Binding Zone.SetSideCommand}" CommandParameter="L"/>
               <ToggleButton Name="AttackRightButton" Content="Derecha →" IsChecked="{Binding Zone.AttacksRight, Mode=OneWay}" Command="{Binding Zone.SetSideCommand}" CommandParameter="R"/>
@@ -518,7 +518,7 @@
                 </ItemsControl>
               </ScrollViewer>
             </StackPanel>
-            <Panel>
+            <Panel IsVisible="{Binding !Zone.PlayersOnly}">
               <v:PitchControl Name="ZoneAskPitch" Width="800" Height="410" Points="{Binding Zone.Marks}" Attack="{Binding Zone.Attack}"
                               PickCommand="{Binding Zone.PickCommand}" Cursor="Hand" IsEnabled="{Binding !Zone.NeedsSide}"/>
               <Border IsVisible="{Binding Zone.NeedsSide}" Background="#99000000" CornerRadius="3" Padding="16,10" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -526,12 +526,13 @@
               </Border>
             </Panel>
           </DockPanel>
-          <TextBlock Classes="secondary" Text="Haga clic donde ha ocurrido la acción, tal como se ve en el vídeo."/>
+          <TextBlock Classes="secondary" Text="Haga clic donde ha ocurrido la acción, tal como se ve en el vídeo." IsVisible="{Binding !Zone.PlayersOnly}"/>
           <DockPanel>
-            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Prefs.AskZone}" Content="Preguntar al etiquetar"/>
+            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Prefs.AskZone}" Content="Preguntar al etiquetar" IsVisible="{Binding !Zone.PlayersOnly}"/>
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
               <Button Content="Quitar zona" Command="{Binding Zone.ClearCommand}" IsVisible="{Binding Zone.HasZone}"/>
-              <Button Content="Sin zona (Esc)" Command="{Binding Zone.CloseAskCommand}"/>
+              <Button Name="ZoneAskClose" Content="Sin zona (Esc)" Command="{Binding Zone.CloseAskCommand}" IsVisible="{Binding !Zone.PlayersOnly}"/>
+              <Button Name="PlayersAskDone" Classes="accent" Content="Hecho (Esc)" Command="{Binding Zone.CloseAskCommand}" IsVisible="{Binding Zone.PlayersOnly}"/>
             </StackPanel>
           </DockPanel>
         </StackPanel>

@@ -264,8 +264,9 @@ namespace AnalizadorMatch.App.ViewModels
 			bool resume = false;
 			Tagging.EventAdded += (t, ms) => {
 				Zone.Refresh ();
-				// Campo grande para marcar dónde ha ocurrido; el vídeo espera mientras se elige
-				if (Prefs.AskZone && ZoneViewModel.UsesZone (p, t)) {
+				// Campo grande para marcar dónde ha ocurrido; el vídeo espera mientras se elige.
+				// Las tarjetas no van al campo, pero siempre piden el jugador (la expulsión lo saca de pista).
+				if ((Prefs.AskZone && ZoneViewModel.UsesZone (p, t)) || Lineups.IsCard (t)) {
 					if (Player?.IsPlaying == true) {
 						Player.PlayPauseCommand.Execute (null);
 						resume = true;

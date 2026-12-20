@@ -9,7 +9,7 @@
     <Border DockPanel.Dock="Top" Classes="pane-header">
       <DockPanel>
         <Button DockPanel.Dock="Right" Classes="primary" Margin="4,0,0,0" Click="OnExportExcel" ToolTip.Tip="Libro Excel con resumen, categorías, partes, jugadores y lista de eventos">Exportar Excel</Button>
-        <Button DockPanel.Dock="Right" Margin="4,0,0,0" Click="OnExportPdf" ToolTip.Tip="Informe PDF con el resumen, las categorías y los jugadores">Exportar PDF</Button>
+        <Button DockPanel.Dock="Right" Margin="4,0,0,0" Click="OnExportPdf" ToolTip.Tip="Informe PDF como el Excel: resumen, comparativa, lectura rápida, categorías, jugadores, quintetos, minutos y mapas">Exportar PDF</Button>
         <Button DockPanel.Dock="Right" Click="OnExport" ToolTip.Tip="Guardar la tabla de categorías como CSV">Exportar CSV</Button>
         <CheckBox DockPanel.Dock="Right" Margin="0,0,12,0" IsChecked="{Binding ShowAll}" Content="Mostrar categorías sin eventos"/>
         <CheckBox DockPanel.Dock="Right" Margin="0,0,12,0" IsChecked="{Binding WholeMatch}" IsVisible="{Binding HasPartner}" Content="Partido completo (las dos partes)" ToolTip.Tip="Incluye los eventos del proyecto con la otra parte del partido"/>
