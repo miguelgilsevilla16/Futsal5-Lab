@@ -131,5 +131,14 @@ namespace Tests.App
 				Assert.That (right, Is.LessThanOrEqualTo (bar.Bounds.Width + 0.5), c.GetType ().Name + " queda fuera de la barra");
 			}
 		}
+
+		// MatchDate se guarda en UTC: en España un partido del 15/12 a las 00:00 es el 14/12 a las 23:00 UTC.
+		[Test]
+		public void ProjectListShowsTheMatchDateInLocalTime ()
+		{
+			var stored = new DateTime (2026, 12, 15, 0, 0, 0, DateTimeKind.Local).ToUniversalTime ();
+			var text = Converters.LocalDate.Convert (stored, typeof (string), null, System.Globalization.CultureInfo.InvariantCulture);
+			Assert.That (text, Is.EqualTo ("15/12/2026"));
+		}
 	}
 }

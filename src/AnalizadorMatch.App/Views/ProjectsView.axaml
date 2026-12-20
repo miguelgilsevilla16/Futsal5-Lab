@@ -57,7 +57,7 @@
                     <Run Text="{Binding PartLabel}"/><Run Text="  ·  "/><Run Text="{Binding FileSet[0].FilePath}"/>
                   </TextBlock>
                 </StackPanel>
-                <TextBlock Grid.Column="1" Classes="mono secondary" VerticalAlignment="Center" Text="{Binding MatchDate, StringFormat=dd/MM/yyyy}"/>
+                <TextBlock Grid.Column="1" Classes="mono secondary" VerticalAlignment="Center" Text="{Binding MatchDate, Converter={x:Static vm:Converters.LocalDate}}"/>
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>

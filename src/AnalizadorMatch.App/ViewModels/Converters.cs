@@ -13,6 +13,10 @@ namespace AnalizadorMatch.App.ViewModels
 {
 	public static class Converters
 	{
+		/// <summary>Fecha del partido en hora local: <c>MatchDate</c> se guarda en UTC y, sin convertir, sale un día antes en España.</summary>
+		public static readonly IValueConverter LocalDate =
+			new FuncValueConverter<System.DateTime, string> (d => d.ToLocalTime ().ToString ("dd/MM/yyyy"));
+
 		public static readonly IValueConverter DeleteLabel =
 			new FuncValueConverter<bool, string> (confirm => confirm ? "Confirmar eliminación" : "Eliminar");
 

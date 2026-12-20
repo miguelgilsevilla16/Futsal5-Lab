@@ -9,6 +9,7 @@ Probado con el build portable de `main` en el PC de desarrollo (control de la ap
 - Corregido: el panel «Proyecto» decía «Abra un proyecto…» con el proyecto abierto. Ahora muestra la ficha del partido (vídeo, fecha, parte, competición, temporada).
 - Corregido: la barra del marcador se cortaba con la ventana estrecha («Reanuda aquí» no se veía). Ahora los botones pasan a una segunda línea.
 - Corregido: el PDF fallaba al renderizar («Courier New cannot be resolved»). PDFsharp 6.2 en su build Core no usa las fuentes de Windows si no se activa `UseWindowsFontsUnderWindows`. Se usan las fuentes instaladas en Windows; no se redistribuye ninguna.
+- Corregido: la lista de Proyectos y la portada del Excel de estadísticas mostraban la fecha en UTC (un día antes en España para partidos a medianoche). Ahora en hora local, igual que la ficha y Temporada.
 - Sin verificar todavía: trazos del dibujo con el ratón, guardar el PDF/Excel desde la app y la miniatura del reloj (el proyecto de prueba no tenía marcador configurado).
 
 ### Dibujo sobre el fotograma (rama limpieza-tecnica)

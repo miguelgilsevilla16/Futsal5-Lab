@@ -370,7 +370,7 @@ namespace AnalizadorMatch.App.ViewModels
 			var rs = wb.Worksheets.Add ("Resumen y Equipo");
 			long videoMs = desc.FileSet?.Sum (f => f.Duration?.MSeconds ?? 0) ?? 0;
 			ExcelStyle.Banner (rs, 1, 10, local + " – " + visitor, 18);
-			var subtitle = new[] { desc.Competition, desc.MatchDate.ToString ("dd/MM/yyyy"), "Tiempo analizado " + TimeSpan.FromMilliseconds (videoMs).ToString (@"h\:mm\:ss") };
+			var subtitle = new[] { desc.Competition, desc.MatchDate.ToLocalTime ().ToString ("dd/MM/yyyy") /* se guarda en UTC */, "Tiempo analizado " + TimeSpan.FromMilliseconds (videoMs).ToString (@"h\:mm\:ss") };
 			ExcelStyle.Banner (rs, 2, 10, string.Join ("   ·   ", subtitle.Where (x => !string.IsNullOrWhiteSpace (x))), 11, bold: false);
 
 			int goalsFor = N ("Gol a favor"), goalsAgainst = N ("Gol en contra");
