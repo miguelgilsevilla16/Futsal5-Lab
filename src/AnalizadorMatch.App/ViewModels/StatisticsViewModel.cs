@@ -145,7 +145,12 @@ namespace AnalizadorMatch.App.ViewModels
 			HasLineups = ps.Any (x => x.Item1.Timeline.OfType<SubstitutionEvent> ().Any ());
 			CourtRows = Lineups.Players (ps, LineupVisitor);
 			FiveRows = Lineups.Fives (ps, LineupVisitor).Take (10).ToList ();
+			var pj = Lineups.FlyingKeeper (ps, LineupVisitor);
+			FlyingKeeperText = pj.Ms <= 0 ? null : "Portero-jugador: " + pj.Minutes + " jugados · goles a favor " + pj.For + ", en contra " + pj.Against + " (" + pj.PlusMinus + ")";
 		}
+
+		/// <summary>Tiempo con portero-jugador del equipo elegido y goles en ese tiempo (null si no lo hubo).</summary>
+		[ObservableProperty] string flyingKeeperText;
 
 		// ---- Mapa de calor: eventos con zona del campo, filtrables por categoría y jugador ----
 		public const string ALL_CATEGORIES = "Todas las categorías", ALL_PLAYERS = "Todos los jugadores";
@@ -335,6 +340,8 @@ namespace AnalizadorMatch.App.ViewModels
 			public List<OnCourtRow> LocalMinutes, LocalFives;
 			public Dictionary<string, FiveCount> Fives;
 			public List<ReportMap> Maps;
+			/// <summary>Tiempo con portero-jugador del equipo local y goles en ese tiempo.</summary>
+			public OnCourtRow FlyingKeeper;
 
 			double CountOf (PlayerLine p, int i) => i switch {
 				0 => p.Goals, 1 => p.Saves, 2 => p.Recoveries, 3 => p.OnTarget, 4 => p.FoulsReceived,
@@ -441,6 +448,7 @@ namespace AnalizadorMatch.App.ViewModels
 			r.MinutesChart = squadBars.Count > 0 ? AnalizadorMatch.App.Export.ChartRenderer.Bars ("Minutos jugados · " + local, squadBars) : null;
 
 			// Quintetos del equipo local, ordenados por rendimiento
+			r.FlyingKeeper = Lineups.FlyingKeeper (r.Lineups, false);
 			r.Fives = FiveCounts (items, r.Lineups);
 			r.LocalFives = Lineups.Fives (r.Lineups, false).OrderByDescending (x => r.Rend (x) ?? double.MinValue).ThenByDescending (x => x.Ms).ToList ();
 
@@ -505,6 +513,9 @@ namespace AnalizadorMatch.App.ViewModels
 				var worst = m.Players.OrderBy (p => p.Balance).First ();
 				m.QuickRead.Add (("Jugador a revisar (peor balance balón)", worst.Label, worst.Balance.ToString ("+0;-0;0")));
 			}
+			if (rep.FlyingKeeper.Ms > 0)
+				m.QuickRead.Add (("Portero-jugador (tiempo y goles)", rep.FlyingKeeper.Minutes + " jugados",
+					rep.FlyingKeeper.For + " – " + rep.FlyingKeeper.Against));
 			var five = m.Fives.Where (f => f.Rend != null).OrderByDescending (f => f.Rend).FirstOrDefault ();
 			if (five != null)
 				m.QuickRead.Add (("Mejor quinteto (rendimiento / 20 min)", five.Label, One (five.Rend.Value)));
@@ -698,6 +709,9 @@ namespace AnalizadorMatch.App.ViewModels
 				foreach (var x in Lineups.Players (lineups, visitorTeam))
 					mRows.Add (new object[] { team, x.Label, ExcelStyle.Days (x.Ms), x.Ms / 1000, x.For, x.Against, x.For - x.Against });
 			}
+			var pj = rep.FlyingKeeper;
+			if (pj.Ms > 0)
+				mRows.Insert (localMinutes.Count, new object[] { "Local", "Portero-jugador (tiempo total)", ExcelStyle.Days (pj.Ms), pj.Ms / 1000, pj.For, pj.Against, pj.For - pj.Against });
 			var mFormats = new Dictionary<int, string> { { 2, ExcelStyle.Clock } };
 			var mRange = ExcelStyle.Table (ms, 1, new[] { "Equipo", "Jugador", "Minutos", "Segundos jugados", "Goles a favor en pista", "Goles en contra en pista", "+/−" },
 				mRows.Count > 0 ? mRows : new List<object[]> { new object[] { null, "Sin quinteto registrado en el partido" } }, mFormats, freeze: true);

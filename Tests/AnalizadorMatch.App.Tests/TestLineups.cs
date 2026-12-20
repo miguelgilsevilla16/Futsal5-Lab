@@ -122,12 +122,13 @@ namespace Tests.App
 				foreach (var c in pv.Chips.Take (5).ToList ())
 					pv.ToggleCommand.Execute (pv.Chips.First (x => x.Player.ID == c.Player.ID));
 				Assert.That (pv.CourtWarning, Is.False);
-				Assert.That (pv.TargetText, Does.StartWith ("En pista: 5/5"));
-				// Cambio a los 5 minutos: sale el 5, entra el 6
+				Assert.That (pv.TargetText, Does.StartWith ("5/5 en pista"));
+				// Cambio a los 5 minutos con «Marcar cambio»: sale el 5, entra el 6
 				player.Position = 310000;
 				pv.ToggleCommand.Execute (pv.Chips.First (x => x.Player.Number == 5));
-				Assert.That (pv.TargetText, Does.StartWith ("En pista: 4/5"));
-				pv.ToggleCommand.Execute (pv.Chips.First (x => x.Player.Number == 6));
+				Assert.That (pv.Changing, "con cinco en pista un clic abre el cambio");
+				pv.ToggleCommand.Execute (pv.BenchChips.First (x => x.Player.Number == 6));
+				pv.ConfirmChangeCommand.Execute (null);
 				// Al volver atrás en el vídeo, los botones muestran el quinteto de ese momento
 				player.Position = 100000;
 				Assert.That (pv.Chips.Where (x => x.IsOn).Select (x => x.Player.Number), Is.EquivalentTo (new [] { 1, 2, 3, 4, 5 }));

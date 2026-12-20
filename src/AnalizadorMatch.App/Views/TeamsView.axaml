@@ -47,15 +47,15 @@
           <Button Name="ShieldButton" Click="OnShield" ToolTip.Tip="Elegir imagen del escudo (PNG o JPG)">Elegir…</Button>
           <Button Command="{Binding ClearShieldCommand}" IsVisible="{Binding Shield, Converter={x:Static ObjectConverters.IsNotNull}}">Quitar</Button>
         </StackPanel>
-        <Grid ColumnDefinitions="40,6,70,6,*,6,*,6,140,6,90,6,32" Classes="secondary">
-          <TextBlock Text="Foto"/><TextBlock Grid.Column="2" Text="Dorsal"/><TextBlock Grid.Column="4" Text="Nombre"/><TextBlock Grid.Column="6" Text="Apellidos"/><TextBlock Grid.Column="8" Text="Posición"/>
+        <Grid ColumnDefinitions="40,6,70,6,*,6,*,6,140,6,70,6,90,6,32" Classes="secondary">
+          <TextBlock Text="Foto"/><TextBlock Grid.Column="2" Text="Dorsal"/><TextBlock Grid.Column="4" Text="Nombre"/><TextBlock Grid.Column="6" Text="Apellidos"/><TextBlock Grid.Column="8" Text="Posición"/><TextBlock Grid.Column="10" Text="Portero"/>
         </Grid>
       </StackPanel>
       <ScrollViewer IsEnabled="{Binding !IsStatic}">
         <ItemsControl ItemsSource="{Binding Rows}" Margin="8,0,8,8">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:PlayerRow">
-              <Grid ColumnDefinitions="40,6,70,6,*,6,*,6,140,6,90,6,32" Margin="0,2">
+              <Grid ColumnDefinitions="40,6,70,6,*,6,*,6,140,6,70,6,90,6,32" Margin="0,2">
                 <Border Width="32" Height="32" CornerRadius="16" ClipToBounds="True" Background="{StaticResource AmControlBrush}">
                   <Image Source="{Binding Photo}" Stretch="UniformToFill"/>
                 </Border>
@@ -63,12 +63,13 @@
                 <TextBox Grid.Column="4" Text="{Binding Name}"/>
                 <TextBox Grid.Column="6" Text="{Binding LastName}"/>
                 <TextBox Grid.Column="8" Text="{Binding Position}" Watermark="Pívot, cierre…"/>
-                <StackPanel Grid.Column="10" Orientation="Horizontal" Spacing="2">
+                <CheckBox Grid.Column="10" IsChecked="{Binding IsGoalkeeper}" ToolTip.Tip="Portero: en el quinteto lleva una «P» y cuenta para el portero-jugador"/>
+                <StackPanel Grid.Column="12" Orientation="Horizontal" Spacing="2">
                   <Button Click="OnPhoto" Padding="6,2" ToolTip.Tip="Elegir foto del jugador">Foto…</Button>
                   <Button Classes="ic" Padding="4,2" ToolTip.Tip="Quitar foto" IsVisible="{Binding Photo, Converter={x:Static ObjectConverters.IsNotNull}}"
                           Command="{Binding $parent[ItemsControl].((vm:TeamEditorViewModel)DataContext).ClearPhotoCommand}" CommandParameter="{Binding}">−</Button>
                 </StackPanel>
-                <Button Grid.Column="12" Classes="ic" ToolTip.Tip="Quitar"
+                <Button Grid.Column="14" Classes="ic" ToolTip.Tip="Quitar"
                         Command="{Binding $parent[ItemsControl].((vm:TeamEditorViewModel)DataContext).RemoveRowCommand}" CommandParameter="{Binding}">✕</Button>
               </Grid>
             </DataTemplate>

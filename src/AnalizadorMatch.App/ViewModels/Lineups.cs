@@ -151,6 +151,81 @@ namespace AnalizadorMatch.App.ViewModels
 			return rows.Values.Where (r => r.Ms > 0).OrderByDescending (r => r.Ms).ToList ();
 		}
 
+		/// <summary>Posición que marca al portero en la plantilla (campo Posición del Programa A).</summary>
+		public const string GOALKEEPER = "Portero";
+
+		/// <summary>¿Es portero según su posición en la plantilla? Acepta «Portero», «POR», «PT» y «Guardameta».</summary>
+		public static bool IsGoalkeeper (Player p)
+		{
+			string pos = (p?.Position ?? "").Trim ().ToLowerInvariant ();
+			return pos.StartsWith ("porter") || pos == "por" || pos == "pt" || pos.StartsWith ("guardameta");
+		}
+
+		/// <summary>
+		/// Cambio en t: cada «sale» se empareja con un «entra» en un mismo SubstitutionEvent (In y Out, como el Programa A).
+		/// Con portero-jugador el motivo es «cambio de posición» (PositionChange): marca el inicio del tiempo de PJ.
+		/// </summary>
+		public static List<SubstitutionEvent> Substitute (Project p, bool visitor, IList<Player> outs, IList<Player> ins, int t, bool flyingKeeper)
+		{
+			if (outs.Count != ins.Count || outs.Count == 0)
+				throw new ArgumentException ("Un cambio necesita el mismo número de jugadores que salen y que entran.");
+			var added = new List<SubstitutionEvent> ();
+			for (int i = 0; i < outs.Count; i++) {
+				var s = new SubstitutionEvent {
+					EventType = p.SubstitutionsEventType, Team = Side (visitor), EventTime = new Time (t), Out = outs [i], In = ins [i],
+					Reason = flyingKeeper ? SubstitutionReason.PositionChange : SubstitutionReason.PlayersSubstitution
+				};
+				p.Timeline.Add (s);
+				added.Add (s);
+			}
+			return added;
+		}
+
+		/// <summary>¿Hay que preguntar si es portero-jugador? Sale algún portero y, tras el cambio, no queda ninguno en pista.</summary>
+		public static bool AsksFlyingKeeper (Project p, bool visitor, IList<Player> outs, IList<Player> ins, int t)
+		{
+			if (!outs.Any (IsGoalkeeper))
+				return false;
+			var after = OnCourt (p, visitor, t).Where (x => !outs.Any (o => o.ID == x.ID)).Concat (ins);
+			return !after.Any (IsGoalkeeper);
+		}
+
+		/// <summary>
+		/// ¿Juega con portero-jugador en t? Empieza con un cambio marcado como portero-jugador y termina cuando vuelve
+		/// a haber un portero en pista.
+		/// </summary>
+		public static bool FlyingKeeperAt (Project p, bool visitor, int t)
+		{
+			bool on = false;
+			var court = new List<Player> ();
+			foreach (var g in Changes (p, visitor).Where (s => s.EventTime.MSeconds <= t).GroupBy (s => s.EventTime.MSeconds)) {
+				foreach (var s in g) {
+					if (s.Out != null)
+						court.RemoveAll (x => x.ID == s.Out.ID);
+					if (s.In != null && !court.Any (x => x.ID == s.In.ID))
+						court.Add (s.In);
+				}
+				if (g.Any (s => s.Reason == SubstitutionReason.PositionChange))
+					on = true;
+				if (court.Any (IsGoalkeeper))
+					on = false;
+			}
+			return on;
+		}
+
+		/// <summary>Tiempo de partido con portero-jugador y goles a favor y en contra en ese tiempo, sumando los proyectos.</summary>
+		public static OnCourtRow FlyingKeeper (IEnumerable<(Project P, int EndMs)> projects, bool visitor)
+		{
+			var r = new OnCourtRow { Label = "Portero-jugador" };
+			foreach (var (p, end) in projects)
+				foreach (var st in Stints (p, visitor, end).Where (s => FlyingKeeperAt (p, visitor, s.From))) {
+					r.Ms += st.Ms;
+					r.For += st.For;
+					r.Against += st.Against;
+				}
+			return r;
+		}
+
 		/// <summary>Duración del vídeo del proyecto (ms), para cerrar el último tramo.</summary>
 		public static int End (Project p) => (int)(p.Description?.FileSet?.FirstOrDefault ()?.Duration?.MSeconds ?? int.MaxValue / 2);
 	}

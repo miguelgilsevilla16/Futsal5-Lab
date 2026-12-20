@@ -73,6 +73,8 @@
           </ComboBox>
           <TextBlock Classes="pane-title" Text="MINUTOS EN PISTA Y +/−" VerticalAlignment="Center"/>
         </DockPanel>
+        <TextBlock Name="FlyingKeeperLine" FontWeight="SemiBold" Margin="0,4,0,0" Text="{Binding FlyingKeeperText}"
+                   IsVisible="{Binding FlyingKeeperText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         <Grid ColumnDefinitions="220,90,80,80,60" Margin="0,4,0,0"><TextBlock Text="Jugador"/><TextBlock Grid.Column="1" Text="Minutos"/><TextBlock Grid.Column="2" Text="GF en pista"/><TextBlock Grid.Column="3" Text="GC en pista"/><TextBlock Grid.Column="4" Text="+/−"/></Grid>
         <ItemsControl ItemsSource="{Binding CourtRows}">
           <ItemsControl.ItemTemplate>

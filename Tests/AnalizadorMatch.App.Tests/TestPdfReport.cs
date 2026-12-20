@@ -83,6 +83,29 @@ namespace Tests.App
 			Assert.That (m.QuickRead [3].Who, Is.EqualTo (rs.Cell (fiveRow, 2).GetString ()));
 		}
 
+		// Portero-jugador: sale el portero (1) a los 15:00 por el 7 y se juega con PJ hasta el final de la parte (20:00)
+		[AvaloniaTest]
+		public void FlyingKeeperTimeReachesStatisticsExcelAndPdf ()
+		{
+			var st = ReportFixture.Build (dir);
+			var p = (AnalizadorMatch.Core.Store.Project)typeof (AnalizadorMatch.App.ViewModels.StatisticsViewModel)
+				.GetField ("project", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue (st);
+			var squad = p.LocalTeamTemplate.List.OrderBy (x => x.Number).ToList ();
+			AnalizadorMatch.App.ViewModels.Lineups.Substitute (p, false, new [] { squad [0] }, new [] { squad [6] }, 900000, true);
+			st.Refresh ();
+			Assert.That (st.FlyingKeeperText, Does.StartWith ("Portero-jugador: 5:00 jugados"));
+
+			using var ms = new MemoryStream ();
+			st.SaveExcel (ms);
+			ms.Position = 0;
+			using var wb = new ClosedXML.Excel.XLWorkbook (ms);
+			var row = wb.Worksheet ("Minutos").CellsUsed ().First (c => c.GetString () == "Portero-jugador (tiempo total)").Address.RowNumber;
+			Assert.That (wb.Worksheet ("Minutos").Cell (row, 4).GetDouble (), Is.EqualTo (300));
+
+			var m = st.PdfModel ();
+			Assert.That (m.QuickRead.Any (q => q.Label.StartsWith ("Portero-jugador") && q.Who == "5:00 jugados"));
+		}
+
 		// Renderizado: en Windows con las fuentes del sistema; en Linux con Liberation Sans (mismas medidas que Arial), solo en la prueba
 		[AvaloniaTest]
 		public void RendersAPdfFile ()

@@ -247,15 +247,21 @@
                       <RadioButton Classes="tab" GroupName="team" Content="{Binding Players.VisitorName}" IsChecked="{Binding Players.Visitor}"/>
                     </StackPanel>
                     <TextBlock Name="CourtModeTab" VerticalAlignment="Center" FontWeight="SemiBold" Text="Quinteto en pista"
-                               ToolTip.Tip="Marque quién entra o sale en la posición actual del vídeo. Los jugadores de cada evento se eligen al marcarlo en el campo."/>
+                               ToolTip.Tip="Marque el quinteto inicial y después cada cambio (quién sale y quién entra) en la posición actual del vídeo. Los jugadores de cada evento se eligen al marcarlo en el campo."/>
                   </DockPanel>
                   <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Players.TargetText}"
                              Foreground="{Binding Players.CourtWarning, Converter={x:Static vm:Converters.CautionBrush}}"/>
-                  <ItemsControl Name="PlayerChips" ItemsSource="{Binding Players.Chips}">
+                  <ItemsControl Name="PlayerChips" ItemsSource="{Binding Players.CourtChips}">
+                    <ItemsControl.Styles>
+                      <!-- «Marcar cambio»: rojo = sale, verde = entra (fondo del botón, también si está marcado en pista) -->
+                      <Style Selector="ToggleButton.sale.picked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C25450"/></Style>
+                      <Style Selector="ToggleButton.sale.picked:checked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C25450"/></Style>
+                      <Style Selector="ToggleButton.entra.picked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#3E8E63"/></Style>
+                    </ItemsControl.Styles>
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:PlayerChip">
-                        <ToggleButton Margin="0,0,3,3" MinWidth="32" Padding="4,2" Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=OneWay}"
+                        <ToggleButton Classes="sale" Classes.picked="{Binding Picked}" Margin="0,0,3,3" MinWidth="32" Padding="4,2" Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=OneWay}"
                                       Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Players.ToggleCommand}" CommandParameter="{Binding}">
                           <ToolTip.Tip>
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -267,6 +273,51 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
+                  <ItemsControl Name="BenchChipsList" ItemsSource="{Binding Players.BenchChips}">
+                    <ItemsControl.Styles>
+                      <!-- «Marcar cambio»: rojo = sale, verde = entra (fondo del botón, también si está marcado en pista) -->
+                      <Style Selector="ToggleButton.sale.picked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C25450"/></Style>
+                      <Style Selector="ToggleButton.sale.picked:checked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C25450"/></Style>
+                      <Style Selector="ToggleButton.entra.picked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#3E8E63"/></Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PlayerChip">
+                        <ToggleButton Classes="entra" Classes.picked="{Binding Picked}" Margin="0,0,3,3" MinWidth="32" Padding="4,2" Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=OneWay}"
+                                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Players.ToggleCommand}" CommandParameter="{Binding}">
+                          <ToolTip.Tip>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <Image Source="{Binding Photo}" Width="56" Height="56" Stretch="UniformToFill" IsVisible="{Binding Photo, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                              <TextBlock Text="{Binding Tip}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                          </ToolTip.Tip>
+                        </ToggleButton>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Name="StartChangeButton" Content="Marcar cambio" IsVisible="{Binding Players.CanStartChange}"
+                            Command="{Binding Players.StartChangeCommand}" ToolTip.Tip="Elija quién sale (en pista) y quién entra (banquillo) en la posición actual del vídeo"/>
+                    <ToggleButton Content="Porteros…" FontSize="11" IsChecked="{Binding Players.PickingKeepers, Mode=OneWay}" Command="{Binding Players.PickKeepersCommand}"
+                                  ToolTip.Tip="Marcar quién es portero en este partido (la «P» del botón)"/>
+                  </StackPanel>
+                  <Border Name="ChangeBar" IsVisible="{Binding Players.Changing}" Background="{StaticResource AmControlBrush}" CornerRadius="3" Padding="6">
+                    <StackPanel Spacing="6">
+                      <TextBlock FontSize="11" TextWrapping="Wrap" Text="{Binding Players.ChangeText}"/>
+                      <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !Players.AskFlyingKeeper}">
+                        <Button Classes="accent" Content="Confirmar cambio" Command="{Binding Players.ConfirmChangeCommand}"/>
+                        <Button Content="Cancelar" Command="{Binding Players.CancelChangeCommand}"/>
+                      </StackPanel>
+                      <StackPanel Name="FlyingKeeperAsk" Spacing="6" IsVisible="{Binding Players.AskFlyingKeeper}">
+                        <TextBlock FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" Text="Sale el portero y no queda ninguno en pista. ¿Juega con portero-jugador?"/>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Button Classes="accent" Content="Sí, portero-jugador" Command="{Binding Players.AnswerFlyingKeeperCommand}" CommandParameter="true"
+                                  ToolTip.Tip="Se cuenta el tiempo de portero-jugador hasta que vuelva a entrar un portero"/>
+                          <Button Content="No, cambio normal" Command="{Binding Players.AnswerFlyingKeeperCommand}" CommandParameter="false"/>
+                        </StackPanel>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
                 </StackPanel>
               </Border>
               <!-- Partes del partido -->

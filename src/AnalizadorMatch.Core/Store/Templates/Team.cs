@@ -222,7 +222,7 @@ namespace AnalizadorMatch.Core.Store.Templates
 				Height = 1.80f,
 				Weight = 80,
 				Number = i + 1,
-				Position = "",
+				Position = i == 0 ? "Portero" : "", // el 1 es el portero en las plantillas por defecto
 				Photo = null,
 				Playing = true,
 			};

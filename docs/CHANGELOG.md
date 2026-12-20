@@ -1,5 +1,11 @@
 # Historial de versiones — AnalizadorMatch
 
+### Quinteto: cambios con «sale / entra» y portero-jugador (20/12/2026)
+- Quinteto inicial: el panel pide elegir 5 (x/5). El portero lleva una «P» en su botón y se avisa si no hay portero en pista.
+- Con cinco en pista los jugadores ya no entran o salen con un clic suelto: «Marcar cambio» (o un clic en un jugador) abre el cambio, se elige quién sale (rojo) y quién entra (verde) y se confirma. Se guarda como un SubstitutionEvent con In y Out por pareja (formato del Programa A). Se deshace con Ctrl+Z.
+- Portero: casilla «Portero» en Equipos (escribe «Portero» en la posición; también se reconocen «POR», «PT» y «Guardameta»). El 1 es portero en las plantillas nuevas. Como cada proyecto guarda su copia de la plantilla, el botón «Porteros…» del panel marca los porteros del partido abierto.
+- Portero-jugador: si sale el portero y no queda ninguno en pista, se pregunta «¿Juega con portero-jugador?». Con «Sí» el cambio se guarda con el motivo «cambio de posición» del Programa A y cuenta como tiempo de PJ hasta que vuelve a entrar un portero. Estadísticas muestra el tiempo de PJ y los goles a favor y en contra en ese tiempo; el Excel lo añade en la hoja Minutos y el PDF en la lectura rápida.
+
 ### Informe PDF con la estructura del Excel (20/12/2026)
 - El PDF de Estadísticas tiene ahora el mismo contenido y colores que el Excel: banda con el partido, tarjetas KPI, comparativa con el rival (tabla y gráfico), lectura rápida (MVP, más rentable, jugador a revisar, mejor quinteto), categorías con color y gráfico, partes; en horizontal, jugadores con balance, puntería, +/−, PIR y Val./20 (verde/rojo como el Excel), quintetos con dominio y rendimiento, gráfico de minutos; y los tres mapas del campo.
 - No incluye la línea temporal (en el Excel es una tabla de un evento por fila). La PIR usa los pesos de partida; en el Excel siguen siendo editables.

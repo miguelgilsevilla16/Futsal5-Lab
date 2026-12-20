@@ -172,7 +172,7 @@ namespace AnalizadorMatch.App.ViewModels
 			Players = new PlayersViewModel (p, () => Timeline?.Selected ?? Tagging?.LastAdded, () => {
 				Projects.Save (p);
 				Timeline.Refresh ();
-			}, () => (int)(Player?.Position ?? 0));
+			}, () => (int)(Player?.Position ?? 0), Push);
 			Zone = new ZoneViewModel (p, () => Timeline?.Selected ?? Tagging?.LastAdded, () => Projects.Save (p));
 			ClipExport = new ClipExportViewModel (p, () => Projects.Save (p));
 			bool resume = false;
@@ -330,6 +330,7 @@ namespace AnalizadorMatch.App.ViewModels
 			Timeline?.Refresh ();
 			Tagging?.Recount ();
 			Statistics?.Refresh ();
+			Players?.Refresh ();
 			Status = (isUndo ? "Deshecho: " : "Rehecho: ") + st.Item1;
 			UndoCommand.NotifyCanExecuteChanged ();
 			RedoCommand.NotifyCanExecuteChanged ();

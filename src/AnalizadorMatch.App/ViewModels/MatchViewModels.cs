@@ -19,7 +19,11 @@ namespace AnalizadorMatch.App.ViewModels
 	public partial class PlayerChip : ObservableObject
 	{
 		public Player Player { get; set; }
-		public string Label => Player.Number.ToString ();
+		public bool IsGoalkeeper => Lineups.IsGoalkeeper (Player);
+		/// <summary>Dorsal; el portero lleva una «P».</summary>
+		public string Label => Player.Number + (IsGoalkeeper ? " P" : "");
+		/// <summary>En «Marcar cambio»: elegido para salir (en pista) o para entrar (banquillo).</summary>
+		[ObservableProperty] bool picked;
 		public string Tip => (Player.Name + " " + Player.LastName).Trim () + (string.IsNullOrEmpty (Player.Position) ? "" : " · " + Player.Position);
 		[ObservableProperty] bool isOn;
 		Avalonia.Media.Imaging.Bitmap photo;
@@ -46,15 +50,51 @@ namespace AnalizadorMatch.App.ViewModels
 		readonly Func<TimelineEvent> target;
 		readonly Action changed;
 		readonly Func<int> now;
+		readonly Action<string, Action, Action> push;
 		string shown;
 
 		/// <param name="now">Posición del vídeo (ms), para el quinteto en pista.</param>
-		public PlayersViewModel (Project project, Func<TimelineEvent> target, Action changed, Func<int> now = null)
+		/// <param name="push">Registra un paso de deshacer/rehacer (etiqueta, deshacer, rehacer).</param>
+		public PlayersViewModel (Project project, Func<TimelineEvent> target, Action changed, Func<int> now = null,
+			Action<string, Action, Action> push = null)
 		{
 			this.project = project;
 			this.target = target;
 			this.changed = changed;
 			this.now = now ?? (() => 0);
+			this.push = push;
+			Refresh ();
+		}
+
+		/// <summary>Jugadores en pista en la posición del vídeo.</summary>
+		[ObservableProperty] List<PlayerChip> courtChips;
+		/// <summary>Jugadores en el banquillo en la posición del vídeo.</summary>
+		[ObservableProperty] List<PlayerChip> benchChips;
+		/// <summary>Modo «Marcar cambio»: se eligen los que salen y los que entran y se confirma.</summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor (nameof (CanStartChange))]
+		bool changing;
+		/// <summary>Pregunta «¿Portero-jugador?» abierta (sale el portero y no queda ninguno en pista).</summary>
+		[ObservableProperty] bool askFlyingKeeper;
+		[ObservableProperty] string changeText;
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor (nameof (ConfirmChangeCommand))]
+		bool canConfirm;
+		/// <summary>Quinteto completo: los movimientos se hacen con «Marcar cambio».</summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor (nameof (CanStartChange))]
+		bool courtFull;
+		public bool CanStartChange => CourtFull && !Changing;
+		[ObservableProperty] bool flyingKeeperOn;
+		/// <summary>Modo «Porteros…»: un clic en un jugador lo marca o desmarca como portero en este partido.</summary>
+		[ObservableProperty] bool pickingKeepers;
+
+		/// <summary>Marca los porteros del partido abierto (cada proyecto guarda su copia de la plantilla).</summary>
+		[RelayCommand]
+		void PickKeepers ()
+		{
+			CancelChange ();
+			PickingKeepers = !PickingKeepers;
 			Refresh ();
 		}
 
@@ -91,12 +131,28 @@ namespace AnalizadorMatch.App.ViewModels
 			var team = Visitor ? project.VisitorTeamTemplate : project.LocalTeamTemplate;
 			var roster = (team?.List ?? new List<Player> ()).OrderBy (p => p.Number).ToList ();
 
-			var court = Lineups.OnCourt (project, Visitor, now ());
+			int t = now ();
+			var court = Lineups.OnCourt (project, Visitor, t);
 			shown = Signature ();
 			Chips = roster.Select (p => new PlayerChip { Player = p, IsOn = court.Any (x => x.ID == p.ID) }).ToList ();
-			CourtWarning = court.Count != Lineups.ON_COURT;
-			TargetText = "En pista: " + court.Count + "/" + Lineups.ON_COURT + " en " + StatRow.Fmt (now ()) +
-				" del vídeo. Clic en un jugador: entra o sale (el quinteto inicial, en el saque).";
+			CourtChips = Chips.Where (c => c.IsOn).ToList ();
+			BenchChips = Chips.Where (c => !c.IsOn).ToList ();
+			CourtFull = court.Count >= Lineups.ON_COURT;
+			FlyingKeeperOn = Lineups.FlyingKeeperAt (project, Visitor, t);
+			if (Changing && !CourtFull)
+				CancelChange ();
+			bool keeper = court.Any (Lineups.IsGoalkeeper) || FlyingKeeperOn;
+			CourtWarning = !CourtFull || !keeper;
+			// Sin el instante del vídeo: el texto solo se recalcula cuando cambia quién está en pista
+			TargetText = PickingKeepers
+				? "Porteros: pulse un jugador para poner o quitar la «P». «Porteros…» otra vez para terminar."
+				: !CourtFull
+					? "Quinteto inicial: elija " + Lineups.ON_COURT + " (" + court.Count + "/" + Lineups.ON_COURT + "). El portero lleva «P»."
+					: !keeper
+						? "5/5 en pista, sin portero: márquelo con «Porteros…»."
+						: "5/5 en pista" + (FlyingKeeperOn ? " · portero-jugador" : "") + ". Cambio: «Marcar cambio» o clic en un jugador.";
+			if (Changing)
+				UpdateChange ();
 
 			var ev = target ();
 			if (ev == null) {
@@ -121,11 +177,94 @@ namespace AnalizadorMatch.App.ViewModels
 				: "¿Quiere asignar un jugador antes de marcar el evento en el mapa?";
 		}
 
-		/// <summary>Quinteto: entra o sale el jugador en la posición actual del vídeo (panel lateral).</summary>
+		/// <summary>
+		/// Clic en un jugador del panel lateral. Sin quinteto completo, entra o sale (quinteto inicial). Con cinco en pista,
+		/// abre «Marcar cambio» con él elegido; dentro del cambio, lo elige o lo quita. Un segundo clic en el mismo instante
+		/// sobre quien acaba de entrar lo deshace (corrige el quinteto inicial).
+		/// </summary>
 		[RelayCommand]
 		void Toggle (PlayerChip c)
 		{
-			Lineups.Toggle (project, Visitor, c.Player, now ());
+			int t = now ();
+			if (PickingKeepers) {
+				c.Player.Position = c.IsGoalkeeper ? "" : Lineups.GOALKEEPER;
+				changed ();
+				Refresh ();
+				return;
+			}
+			if (Changing) {
+				c.Picked = !c.Picked;
+				UpdateChange ();
+				return;
+			}
+			bool justEntered = Lineups.Changes (project, Visitor).Any (s => s.In?.ID == c.Player.ID && s.Out == null && Math.Abs (s.EventTime.MSeconds - t) <= 1000);
+			if (CourtFull && !justEntered) {
+				StartChange ();
+				CourtChips.Concat (BenchChips).First (x => x.Player.ID == c.Player.ID).Picked = true;
+				UpdateChange ();
+				return;
+			}
+			Lineups.Toggle (project, Visitor, c.Player, t);
+			changed ();
+			Refresh ();
+		}
+
+		[RelayCommand]
+		void StartChange ()
+		{
+			foreach (var c in Chips)
+				c.Picked = false;
+			AskFlyingKeeper = false;
+			Changing = true;
+			UpdateChange ();
+		}
+
+		[RelayCommand]
+		void CancelChange ()
+		{
+			Changing = false;
+			AskFlyingKeeper = false;
+			foreach (var c in Chips ?? new List<PlayerChip> ())
+				c.Picked = false;
+			CanConfirm = false;
+		}
+
+		List<Player> Outs => (CourtChips ?? new List<PlayerChip> ()).Where (c => c.Picked).Select (c => c.Player).ToList ();
+		List<Player> Ins => (BenchChips ?? new List<PlayerChip> ()).Where (c => c.Picked).Select (c => c.Player).ToList ();
+
+		void UpdateChange ()
+		{
+			var outs = Outs;
+			var ins = Ins;
+			CanConfirm = outs.Count > 0 && outs.Count == ins.Count;
+			string Names (List<Player> l) => l.Count == 0 ? "—" : string.Join (", ", l.Select (p => p.Number.ToString ()));
+			ChangeText = "Cambio en " + StatRow.Fmt (now ()) + " · Sale: " + Names (outs) + " · Entra: " + Names (ins) +
+				(outs.Count != ins.Count ? " (tienen que ser los mismos que salen y que entran)" : "");
+		}
+
+		/// <summary>Confirma el cambio; si sale el portero y no queda ninguno, antes pregunta si es portero-jugador.</summary>
+		[RelayCommand (CanExecute = nameof (CanConfirm))]
+		void ConfirmChange ()
+		{
+			if (Lineups.AsksFlyingKeeper (project, Visitor, Outs, Ins, now ())) {
+				AskFlyingKeeper = true;
+				return;
+			}
+			Apply (false);
+		}
+
+		/// <summary>Respuesta a «¿Portero-jugador?»: sí cuenta el tiempo de PJ hasta que vuelva a entrar un portero.</summary>
+		[RelayCommand]
+		void AnswerFlyingKeeper (string yes) => Apply (yes == "true");
+
+		void Apply (bool flyingKeeper)
+		{
+			var outs = Outs;
+			var ins = Ins;
+			var added = Lineups.Substitute (project, Visitor, outs, ins, now (), flyingKeeper);
+			string label = (flyingKeeper ? "Portero-jugador: " : "Cambio: ") + string.Join (", ", outs.Select (p => p.Number)) + " por " + string.Join (", ", ins.Select (p => p.Number));
+			push?.Invoke (label, () => { foreach (var s in added) project.Timeline.Remove (s); }, () => project.Timeline.AddRange (added));
+			CancelChange ();
 			changed ();
 			Refresh ();
 		}

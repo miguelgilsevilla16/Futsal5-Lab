@@ -301,7 +301,20 @@ namespace AnalizadorMatch.App.ViewModels
 		[ObservableProperty] decimal number;
 		[ObservableProperty] string name;
 		[ObservableProperty] string lastName;
-		[ObservableProperty] string position;
+		[ObservableProperty]
+		[NotifyPropertyChangedFor (nameof (IsGoalkeeper))]
+		string position;
+
+		/// <summary>Casilla «Portero»: escribe o quita «Portero» en la posición (formato del Programa A).</summary>
+		public bool IsGoalkeeper {
+			get => Lineups.IsGoalkeeper (new Player { Position = Position });
+			set {
+				if (value == IsGoalkeeper)
+					return;
+				Position = value ? Lineups.GOALKEEPER : "";
+			}
+		}
+
 		/// <summary>Foto del jugador (AnalizadorMatch.Core.Common.Image) y su vista previa.</summary>
 		public AnalizadorMatch.Core.Common.Image PhotoImage { get; set; }
 		[ObservableProperty] Avalonia.Media.Imaging.Bitmap photo;
