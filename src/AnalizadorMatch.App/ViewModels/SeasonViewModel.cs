@@ -139,6 +139,9 @@ namespace AnalizadorMatch.App.ViewModels
 
 		public bool HasPlayers => Players?.Count > 0;
 		partial void OnPlayersChanged (List<PlayerStatRow> value) => OnPropertyChanged (nameof (HasPlayers));
+		/// <summary>Hay partidos en la temporada elegida: sin ellos no hay nada que exportar.</summary>
+		public bool HasMatches => Matches?.Count > 0;
+		partial void OnMatchesChanged (List<SeasonMatch> value) => OnPropertyChanged (nameof (HasMatches));
 		partial void OnSelectedSeasonChanged (string value) => Calculate ();
 
 		/// <summary>Vuelve a leer las temporadas disponibles (tras crear, editar o borrar partidos).</summary>
@@ -148,10 +151,11 @@ namespace AnalizadorMatch.App.ViewModels
 			Seasons = all.Select (d => (d.Season ?? "").Trim ()).Where (s => s.Length > 0)
 				.Distinct (StringComparer.OrdinalIgnoreCase).OrderBy (s => s).ToList ();
 			OnPropertyChanged (nameof (Seasons));
-			if (SelectedSeason == null || !Seasons.Contains (SelectedSeason))
-				SelectedSeason = Seasons.FirstOrDefault ();
+			var pick = SelectedSeason != null && Seasons.Contains (SelectedSeason) ? SelectedSeason : Seasons.FirstOrDefault ();
+			if (pick == SelectedSeason)
+				Calculate (); // sin cambio de selección no salta OnSelectedSeasonChanged (p. ej. sin temporadas: null → null)
 			else
-				Calculate ();
+				SelectedSeason = pick;
 		}
 
 		public void Calculate ()
@@ -178,7 +182,7 @@ namespace AnalizadorMatch.App.ViewModels
 			Matches = list;
 			Categories = SeasonTotals.Categories (cats);
 			Players = SeasonTotals.Players (pls);
-			Summary = SelectedSeason == null ? "Sin temporada: pon el campo Temporada en los partidos."
+			Summary = SelectedSeason == null ? "Ningún partido tiene temporada: rellénala en Proyectos, en el partido seleccionado."
 				: list.Count + " partidos · " + Categories.Sum (c => c.Count) + " eventos";
 		}
 

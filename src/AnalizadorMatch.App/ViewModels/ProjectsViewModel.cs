@@ -69,6 +69,8 @@ namespace AnalizadorMatch.App.ViewModels
 		[ObservableProperty] int editPart;
 		[ObservableProperty] decimal? editMinutes = 20;
 		[ObservableProperty] PartnerOption editPartner;
+		[ObservableProperty] string editCompetition;
+		[ObservableProperty] string editSeason;
 		[ObservableProperty] string editMessage;
 
 		public static string[] VideoParts { get; } = { "Partido completo", "Solo la 1ª parte", "Solo la 2ª parte" };
@@ -179,11 +181,13 @@ namespace AnalizadorMatch.App.ViewModels
 			if (value == null)
 				return;
 			EditPart = value.VideoPart;
+			EditCompetition = value.Competition;
+			EditSeason = value.Season;
 			EditMinutes = value.PeriodMinutes > 0 ? value.PeriodMinutes : 20;
 			EditPartner = EditPartnerChoices.FirstOrDefault (o => o.ID == value.MatchPartner) ?? NONE;
 		}
 
-		/// <summary>Guarda la parte, la duración y la unión con la otra parte del proyecto seleccionado.</summary>
+		/// <summary>Guarda la parte, la duración, la competición, la temporada y la unión con la otra parte del proyecto seleccionado.</summary>
 		[RelayCommand (CanExecute = nameof (HasSelection))]
 		void SaveMatch ()
 		{
@@ -193,6 +197,8 @@ namespace AnalizadorMatch.App.ViewModels
 				var p = services.DB.GetProject (id);
 				p.Description.VideoPart = Math.Clamp (EditPart, 0, 2);
 				p.Description.PeriodMinutes = Minutes (EditMinutes);
+				p.Description.Competition = EditCompetition?.Trim ();
+				p.Description.Season = EditSeason?.Trim ();
 				Link (p, EditPartner?.ID ?? Guid.Empty);
 				services.DB.UpdateProject (p);
 				Refresh ();

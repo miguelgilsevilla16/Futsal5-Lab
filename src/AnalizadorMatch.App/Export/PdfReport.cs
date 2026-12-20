@@ -20,10 +20,14 @@ namespace AnalizadorMatch.App.Export
 {
 	/// <summary>
 	/// Informe PDF del partido (PDFsharp/MigraDoc, MIT). Primero se construye el documento (sin fuentes del sistema) y después
-	/// se renderiza; en Windows PDFsharp usa las fuentes instaladas por defecto.
+	/// se renderiza con las fuentes instaladas en Windows (no se redistribuye ninguna fuente).
 	/// </summary>
 	public static class PdfReport
 	{
+		// La build Core de PDFsharp 6.2 no busca fuentes del sistema si no se pide: sin esto el render falla
+		// ("Courier New cannot be resolved"). Solo tiene efecto en Windows, que es la plataforma de la app.
+		static PdfReport () => PdfSharp.Fonts.GlobalFontSettings.UseWindowsFontsUnderWindows = true;
+
 		public static Document Build (string title, string summary, IEnumerable<StatRow> categories, IEnumerable<PlayerStatRow> players)
 		{
 			var doc = new Document { Info = { Title = title, Subject = "Informe de análisis" } };

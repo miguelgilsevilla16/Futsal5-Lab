@@ -41,7 +41,18 @@ namespace AnalizadorMatch.App.Views
 			rs.ScrollChanged += (s, e) => ruler.InvalidateVisual ();
 			// Las categorías de «Exportar clips» se releen cada vez que se abre el desplegable
 			this.FindControl<Button> ("ExportClipsButton").Flyout.Opened += (s, e) => (DataContext as MainWindowViewModel)?.ClipExport?.Refresh ();
+			// La sección sigue a la pestaña marcada, no solo al clic: teclado, lectores de pantalla y automatización marcan sin clic.
+			foreach (var (name, section) in NavTabs)
+				this.FindControl<RadioButton> (name).IsCheckedChanged += (s, e) => {
+					if (((RadioButton)s).IsChecked == true && DataContext is MainWindowViewModel vm && vm.Section != section)
+						vm.Section = section;
+				};
 		}
+
+		static readonly (string Name, Section Section) [] NavTabs = {
+			("TabProjects", Section.Projects), ("TabAnalysis", Section.Analysis), ("TabDashboards", Section.Dashboards),
+			("TabTeams", Section.Teams), ("TabStatistics", Section.Statistics), ("TabSeason", Section.Season),
+		};
 
 		async void OnExportClipsClick (object sender, RoutedEventArgs e)
 		{
@@ -264,15 +275,7 @@ namespace AnalizadorMatch.App.Views
 			this.FindControl<Control> ("Timeline").IsVisible = vm.TimelineVisible;
 			this.FindControl<Control> ("BottomSplitter").IsVisible = vm.TimelineVisible;
 
-			RadioButton tab = vm.Section switch {
-				Section.Projects => this.FindControl<RadioButton> ("TabProjects"),
-				Section.Analysis => this.FindControl<RadioButton> ("TabAnalysis"),
-				Section.Dashboards => this.FindControl<RadioButton> ("TabDashboards"),
-				Section.Teams => this.FindControl<RadioButton> ("TabTeams"),
-				Section.Season => this.FindControl<RadioButton> ("TabSeason"),
-				_ => this.FindControl<RadioButton> ("TabStatistics"),
-			};
-			tab.IsChecked = true;
+			this.FindControl<RadioButton> (System.Array.Find (NavTabs, t => t.Section == vm.Section).Name).IsChecked = true;
 			bool projectsPage = vm.Section == Section.Projects && vm.Projects != null;
 			this.FindControl<Control> ("ProjectsPage").IsVisible = projectsPage;
 			this.FindControl<Control> ("DashboardsPage").IsVisible = vm.Section == Section.Dashboards && vm.Dashboards != null;

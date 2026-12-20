@@ -1,5 +1,16 @@
 # Historial de versiones — AnalizadorMatch
 
+### Revisión en Windows (20/12/2026)
+Probado con el build portable de `main` en el PC de desarrollo (control de la app en segundo plano) y con el CI de Windows.
+- Funciona: la app abre, reproduce el vídeo, la pestaña Temporada y el panel Dibujar (captura del fotograma y herramientas).
+- Corregido: las pestañas cambian de sección al quedar marcadas, no solo con el clic (teclado, lectores de pantalla, automatización).
+- Corregido: la sección Temporada sin temporadas explica dónde rellenarla, y «Exportar Excel» se desactiva si no hay partidos. Antes el aviso no se calculaba y la pantalla salía vacía.
+- Nuevo: competición y temporada se pueden editar en un proyecto ya creado (Proyectos → partido seleccionado). Antes solo al crearlo, y los partidos existentes no podían entrar en Temporada.
+- Corregido: el panel «Proyecto» decía «Abra un proyecto…» con el proyecto abierto. Ahora muestra la ficha del partido (vídeo, fecha, parte, competición, temporada).
+- Corregido: la barra del marcador se cortaba con la ventana estrecha («Reanuda aquí» no se veía). Ahora los botones pasan a una segunda línea.
+- Corregido: el PDF fallaba al renderizar («Courier New cannot be resolved»). PDFsharp 6.2 en su build Core no usa las fuentes de Windows si no se activa `UseWindowsFontsUnderWindows`. Se usan las fuentes instaladas en Windows; no se redistribuye ninguna.
+- Sin verificar todavía: trazos del dibujo con el ratón, guardar el PDF/Excel desde la app y la miniatura del reloj (el proyecto de prueba no tenía marcador configurado).
+
 ### Dibujo sobre el fotograma (rama limpieza-tecnica)
 - Botón **Dibujar** en la barra del vídeo: captura el fotograma del instante actual y permite dibujar flechas, líneas, círculos y textos (arrastrar para dibujar; deshacer y borrar).
 - **Guardar en este instante** guarda el dibujo en el partido (`Project.FrameSketches`, ordenado por tiempo). La lista «Guardados en el partido» vuelve a abrir cada dibujo. **Exportar PNG** guarda el fotograma con los dibujos.

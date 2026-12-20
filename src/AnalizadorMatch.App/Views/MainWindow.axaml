@@ -140,7 +140,12 @@
               <TextBlock Classes="pane-title" Text="PROYECTO"/>
             </DockPanel>
           </Border>
-          <TextBlock Name="LeftPlaceholder" Classes="secondary" Margin="8" TextWrapping="Wrap" Text="Abra un proyecto para ver sus vídeos, listas de reproducción y filtros."/>
+          <StackPanel>
+            <TextBlock Name="LeftPlaceholder" Classes="secondary" Margin="8" TextWrapping="Wrap" Text="Abra un proyecto para ver la ficha del partido."
+                       IsVisible="{Binding ProjectSummary, Converter={x:Static ObjectConverters.IsNull}}"/>
+            <TextBlock Margin="8" TextWrapping="Wrap" LineHeight="20" Text="{Binding ProjectSummary}"
+                       IsVisible="{Binding ProjectSummary, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+          </StackPanel>
         </DockPanel>
       </Border>
       <GridSplitter Grid.Column="1" Grid.Row="0" ResizeDirection="Columns" Name="LeftSplitter"/>
@@ -148,8 +153,9 @@
       <!-- Reproductor central -->
       <DockPanel Grid.Column="2" Grid.Row="0">
         <!-- Zona del marcador: fuera de la imagen del vídeo -->
-        <Border DockPanel.Dock="Top" Name="ScoreBar" Classes="pane" Height="46" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,0,0,1">
-          <StackPanel Orientation="Horizontal" Spacing="12" Margin="10,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Border DockPanel.Dock="Top" Name="ScoreBar" Classes="pane" MinHeight="46" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,0,0,1">
+          <!-- WrapPanel: con la ventana estrecha los botones bajan a otra línea en vez de cortarse -->
+          <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="4" ItemsAlignment="Center" Margin="10,6" VerticalAlignment="Center">
             <Image Source="{Binding Clock.LocalShield}" Width="28" Height="28" Stretch="Uniform" IsVisible="{Binding Clock.LocalShield, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             <TextBlock FontWeight="SemiBold" Text="{Binding Clock.LocalName}" VerticalAlignment="Center"/>
             <Border CornerRadius="2" Padding="6,1" Background="{StaticResource AmControlBrush}" ToolTip.Tip="Faltas acumuladas del local en esta parte (a partir de la 5ª, la siguiente es tiro libre sin barrera)">
@@ -180,7 +186,7 @@
             <Button Command="{Binding Clock.ResumeHereCommand}" ToolTip.Tip="Poner el vídeo en el fotograma donde el reloj vuelve a contar: corrige la reanudación de la parada que hay en ese punto">
               <TextBlock Text="Reanuda aquí" FontSize="11"/>
             </Button>
-          </StackPanel>
+          </WrapPanel>
         </Border>
         <Border DockPanel.Dock="Bottom" Height="34" Classes="pane" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0">
           <StackPanel Name="TransportBar" Orientation="Horizontal" Margin="8,0" Spacing="2" VerticalAlignment="Center">

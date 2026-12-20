@@ -21,7 +21,7 @@
           <TextBlock Classes="pane-title" Text="PROYECTOS"/>
         </DockPanel>
       </Border>
-      <!-- Partido: parte del vídeo, duración y unión con la otra parte del proyecto seleccionado -->
+      <!-- Partido: parte del vídeo, duración, otra parte, competición y temporada del proyecto seleccionado -->
       <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0" Padding="8" IsVisible="{Binding HasSelection}">
         <StackPanel Spacing="4">
           <TextBlock Classes="pane-title" Text="PARTIDO DEL PROYECTO SELECCIONADO"/>
@@ -33,6 +33,12 @@
             <TextBlock Grid.Column="8" Classes="secondary" Text="Otra parte" VerticalAlignment="Center" ToolTip.Tip="Proyecto con el vídeo de la otra parte del mismo partido: las estadísticas se pueden ver del partido completo"/>
             <ComboBox Grid.Column="10" ItemsSource="{Binding EditPartnerChoices}" SelectedItem="{Binding EditPartner}" HorizontalAlignment="Stretch"/>
             <Button Grid.Column="12" Command="{Binding SaveMatchCommand}">Guardar</Button>
+          </Grid>
+          <Grid ColumnDefinitions="Auto,8,*,16,Auto,8,*" Margin="0,2,0,0">
+            <TextBlock Classes="secondary" Text="Competición" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="2" Text="{Binding EditCompetition}"/>
+            <TextBlock Grid.Column="4" Classes="secondary" Text="Temporada" VerticalAlignment="Center" ToolTip.Tip="Los partidos con la misma temporada se suman en la pestaña Temporada"/>
+            <TextBox Grid.Column="6" Text="{Binding EditSeason}" Watermark="p. ej. 2026-27"/>
           </Grid>
           <TextBlock Classes="secondary" Text="{Binding EditMessage}" IsVisible="{Binding EditMessage, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         </StackPanel>

@@ -117,6 +117,22 @@ namespace AnalizadorMatch.App.ViewModels
 		[ObservableProperty] MatchClockViewModel clock;
 		[ObservableProperty] DrawingViewModel drawing;
 
+		/// <summary>Ficha del partido abierto para el panel «Proyecto» (null sin proyecto).</summary>
+		[ObservableProperty] string projectSummary;
+
+		static string Partes (int part) => part == 1 ? "Solo la 1ª parte" : part == 2 ? "Solo la 2ª parte" : "Partido completo";
+
+		public static string Summary (ProjectDescription d)
+		{
+			string Or (string v, string empty) => string.IsNullOrWhiteSpace (v) ? empty : v.Trim ();
+			var file = d.FileSet?.FirstOrDefault ()?.FilePath;
+			return "Vídeo: " + (file == null ? "—" : System.IO.Path.GetFileName (file))
+				+ "\nFecha: " + d.MatchDate.ToLocalTime ().ToString ("dd/MM/yyyy") // MatchDate se guarda en UTC
+				+ "\nEl vídeo es: " + Partes (d.VideoPart)
+				+ "\nCompetición: " + Or (d.Competition, "—")
+				+ "\nTemporada: " + Or (d.Season, "sin rellenar (se edita en Proyectos)");
+		}
+
 		partial void OnSectionChanged (Section value)
 		{
 			if (value == Section.Statistics)
@@ -210,6 +226,7 @@ namespace AnalizadorMatch.App.ViewModels
 			var d = p.Description;
 			ProjectName = string.IsNullOrWhiteSpace (d.Competition) ? d.LocalName + " – " + d.VisitorName :
 				d.LocalName + " – " + d.VisitorName + " · " + d.Competition;
+			ProjectSummary = Summary (d);
 			Section = Section.Analysis;
 			if (p.Description.FileSet.Count > 0)
 				Player?.Open (p.Description.FileSet [0]);

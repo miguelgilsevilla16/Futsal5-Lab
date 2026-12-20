@@ -48,7 +48,7 @@ namespace Tests.App
 			Assert.That (doc.Sections [0].Elements.OfType<Table> ().Count (), Is.EqualTo (1));
 		}
 
-		// Renderizado: PDFsharp usa las fuentes de Windows; en Linux no hay resolvedor de fuentes configurado
+		// Renderizado con las fuentes instaladas en Windows; en Linux PDFsharp Core no encuentra fuentes del sistema
 		[Test]
 		public void RendersAPdfFile ()
 		{
