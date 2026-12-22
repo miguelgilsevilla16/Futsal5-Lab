@@ -62,6 +62,8 @@ Section "AnalizadorMatch" SecApp
   CreateDirectory "$SMPROGRAMS\AnalizadorMatch"
   CreateShortcut "$SMPROGRAMS\AnalizadorMatch\AnalizadorMatch.lnk" "$INSTDIR\AnalizadorMatch.exe"
   CreateShortcut "$SMPROGRAMS\AnalizadorMatch\Desinstalar.lnk" "$INSTDIR\Desinstalar.exe"
+  IfFileExists "$INSTDIR\Guia-rapida.pdf" 0 +2
+  CreateShortcut "$SMPROGRAMS\AnalizadorMatch\Guía rápida.lnk" "$INSTDIR\Guia-rapida.pdf"
   CreateShortcut "$DESKTOP\AnalizadorMatch.lnk" "$INSTDIR\AnalizadorMatch.exe"
   WriteRegStr HKLM "${UNINST}" "DisplayName" "AnalizadorMatch"
   WriteRegStr HKLM "${UNINST}" "DisplayVersion" "${VERSION}"

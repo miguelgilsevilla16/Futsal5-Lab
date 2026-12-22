@@ -94,6 +94,7 @@ jobs:
         run: |
           dotnet publish src/AnalizadorMatch.App -c Release -r win-x64 --self-contained true -p:Version=$env:VERSION -o publicado/AnalizadorMatch
           Copy-Item COPYING publicado/AnalizadorMatch/LICENSE.txt
+          Copy-Item docs/MANUAL.pdf publicado/AnalizadorMatch/Guia-rapida.pdf
           $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
           & $nsis -V2 "-DVERSION=$env:VERSION" "-DSRC=$PWD\publicado\AnalizadorMatch" installer/AnalizadorMatch.nsi
@@ -107,6 +108,7 @@ jobs:
           $p = Start-Process $setup -ArgumentList "/S", "/D=C:\AMPrueba" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "El instalador terminó con código $($p.ExitCode)" }
           if (-not (Test-Path "C:\AMPrueba\AnalizadorMatch.exe")) { throw "No se instaló AnalizadorMatch.exe" }
+          if (-not (Test-Path "C:\AMPrueba\Guia-rapida.pdf")) { throw "Falta la guía rápida" }
           $reg = Get-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AnalizadorMatch"
           if ($reg.DisplayVersion -ne $env:VERSION) { throw "Versión registrada: $($reg.DisplayVersion)" }
           Write-Host "Instalado $($reg.DisplayName) $($reg.DisplayVersion)"
