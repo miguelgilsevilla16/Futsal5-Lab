@@ -220,6 +220,13 @@ namespace AnalizadorMatch.App.ViewModels
 				Statistics?.Refresh ();
 			if (value == Section.Season)
 				Season?.Reload ();
+			// La lista muestra el resultado guardado: se relee al volver, manteniendo el partido elegido
+			if (value == Section.Projects && Projects != null) {
+				var id = Projects.Selected?.ProjectID;
+				Projects.Refresh ();
+				if (id != null)
+					Projects.Selected = Projects.Projects.FirstOrDefault (x => x.ProjectID == id);
+			}
 		}
 
 		/// <summary>Fotograma del vídeo del partido en el instante indicado, o null si no se puede leer.</summary>

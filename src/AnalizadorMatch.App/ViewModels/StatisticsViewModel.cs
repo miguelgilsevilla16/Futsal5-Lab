@@ -367,8 +367,8 @@ namespace AnalizadorMatch.App.ViewModels
 
 			double CountOf (PlayerLine p, int i) => i switch {
 				0 => p.Goals, 1 => p.Saves, 2 => p.Recoveries, 3 => p.OnTarget, 4 => p.FoulsReceived,
-				5 => p.Shots - p.OnTarget, 6 => p.FoulsCommitted, 7 => p.Losses,
-				_ => p.Custom.TryGetValue (CustomNames [i - 8], out var c) ? c : 0 };
+				5 => p.Shots - p.OnTarget, 6 => p.FoulsCommitted, 7 => p.Losses, 8 => p.Yellow, 9 => p.Red,
+				_ => p.Custom.TryGetValue (CustomNames [i - 10], out var c) ? c : 0 };
 
 			/// <summary>Valoración PIR con los pesos de partida (en el Excel se recalcula con fórmulas si se cambian).</summary>
 			public double PirOf (PlayerLine p) => Enumerable.Range (0, Weights.Count).Sum (i => Weights [i].W * CountOf (p, i));
@@ -407,6 +407,7 @@ namespace AnalizadorMatch.App.ViewModels
 			r.Weights = new List<(string Label, double W)> {
 				("Gol a favor", 4), ("Parada", 2), ("Recuperación", 1.5), ("Tiro a puerta", 1), ("Falta recibida", 0.5),
 				("Tiro fuera/bloq.", -0.5), ("Falta cometida", -1), ("Pérdida", -2),
+				("Amarilla", -1), ("Roja o doble amarilla", -3),
 			};
 			r.Weights.AddRange (customNames.Select (n => (Label: n, W: DefaultCustomWeight (n))));
 
@@ -651,7 +652,8 @@ namespace AnalizadorMatch.App.ViewModels
 			string Term (int i, int r) => i switch {
 				0 => ColName (6) + r, 1 => ColName (11) + r, 2 => ColName (8) + r, 3 => ColName (5) + r, 4 => ColName (10) + r,
 				5 => "(" + ColName (4) + r + "-" + ColName (5) + r + ")", 6 => ColName (9) + r, 7 => ColName (7) + r,
-				_ => ColName (12 + i - 8) + r };
+				8 => ColName (12 + K) + r, 9 => ColName (13 + K) + r,
+				_ => ColName (12 + i - 10) + r };
 			for (int i = 0; i < lines.Count; i++) {
 				int r = 2 + i;
 				js.Cell (r, cBal).FormulaA1 = $"={ColName (8)}{r}-{ColName (7)}{r}";

@@ -53,6 +53,23 @@ namespace Tests.App
 			}
 		}
 
+		// Primera versión (22/12/2026): la lista y la temporada mostraban «(0-0)» en todos los partidos
+		[Test]
+		public void SavingAProjectStoresTheScoreForTheList ()
+		{
+			var vm = new ProjectsViewModel (new AppServices (dir), FakeDiscover);
+			Project opened = null;
+			vm.ProjectOpened += p => opened = p;
+			vm.VideoPath = "/videos/j13.mp4";
+			vm.CreateCommand.Execute (null);
+			foreach (var n in new[] { "Gol a favor", "Gol a favor", "Gol en contra", "Tiro" })
+				opened.Timeline.Add (new TimelineEvent { EventType = new AnalysisEventType { Name = n }, Start = new Time (1000), Stop = new Time (2000) });
+			vm.Save (opened);
+			vm.Refresh ();
+			Assert.That ((vm.Projects [0].LocalGoals, vm.Projects [0].VisitorGoals), Is.EqualTo ((2, 1)));
+			Assert.That (vm.Projects [0].Title, Does.Contain ("(2-1)"));
+		}
+
 		[Test]
 		public void CreateListOpenAndDeleteProject ()
 		{

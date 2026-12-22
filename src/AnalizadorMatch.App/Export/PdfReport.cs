@@ -137,7 +137,7 @@ namespace AnalizadorMatch.App.Export
 						row.Cells [16].Format.Font.Bold = true;
 					}
 					Note (wide, "Balance: recuperaciones menos pérdidas. Puntería: tiros a puerta sobre el total de tiros (un gol cuenta como tiro a puerta). Rojas: doble amarilla o roja directa. +/−: goles a favor menos en contra con el jugador en pista. "
-						+ "PIR: valoración global con los pesos de partida (gol +4, parada +2, recuperación +1,5, tiro a puerta +1, falta recibida +0,5, tiro fuera −0,5, falta cometida −1, pérdida −2). "
+						+ "PIR: valoración global con los pesos de partida (gol +4, parada +2, recuperación +1,5, tiro a puerta +1, falta recibida +0,5, tiro fuera −0,5, falta cometida −1, pérdida −2, amarilla −1, roja o doble amarilla −3). "
 						+ "Val./20: PIR llevada a 20 minutos (con al menos 3 minutos jugados). En el Excel los pesos son editables.");
 				}
 				if (r.Fives.Count > 0) {

@@ -113,6 +113,12 @@ namespace AnalizadorMatch.App.Storage
 		public void UpdateProject (Project project)
 		{
 			project.ConsolidateDescription ();
+			// El marcador del original solo cuenta eventos de puntuación; en fútbol sala los goles son «Gol a favor»
+			// y «Gol en contra». Sin esto la lista de proyectos y la temporada mostraban siempre (0-0).
+			if (project.Timeline != null) {
+				project.Description.LocalGoals += project.Timeline.Count (e => e.EventType?.Name == ViewModels.Lineups.GOAL_FOR);
+				project.Description.VisitorGoals += project.Timeline.Count (e => e.EventType?.Name == ViewModels.Lineups.GOAL_AGAINST);
+			}
 			AddProject (project);
 		}
 

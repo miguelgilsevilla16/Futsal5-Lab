@@ -57,6 +57,8 @@ namespace Tests.App
 			Assert.That (m.Players.Sum (p => p.Yellow), Is.EqualTo (1));
 			Assert.That (m.Players.Sum (p => p.Red), Is.EqualTo (1));
 			Assert.That (m.Players.Single (p => p.Red == 1).Label, Does.StartWith ("3"));
+			// Las tarjetas restan en la valoración: pérdida (−2) + roja (−3)
+			Assert.That (m.Players.Single (p => p.Red == 1).Pir, Is.EqualTo (-5));
 
 			var ms = new MemoryStream ();
 			st.SaveExcel (ms);
@@ -71,6 +73,11 @@ namespace Tests.App
 			var rows = Enumerable.Range (2, total - 1).Where (r => js.Cell (r, 1).GetString () != "" && js.Cell (r, 1).GetString () != "Total").ToList ();
 			Assert.That (rows.Sum (r => js.Cell (r, yellow).GetValue<double?> () ?? 0), Is.EqualTo (1));
 			Assert.That (rows.Sum (r => js.Cell (r, red).GetValue<double?> () ?? 0), Is.EqualTo (1));
+			int pir = head.IndexOf ("Valoración (PIR)") + 1;
+			int redRow = rows.Single (r => (js.Cell (r, red).GetValue<double?> () ?? 0) == 1);
+			Assert.That (js.Cell (redRow, pir).Value.GetNumber (), Is.EqualTo (-5), "la fórmula del Excel usa los pesos de las tarjetas");
+			var weightLabels = js.Column (head.IndexOf ("Valoración (PIR)") + 4).CellsUsed ().Select (c => c.GetString ()).ToList ();
+			Assert.That (weightLabels, Does.Contain ("Amarilla").And.Contain ("Roja o doble amarilla"));
 		}
 
 		[AvaloniaTest]
