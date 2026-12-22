@@ -1,8 +1,9 @@
 ; Instalador de AnalizadorMatch (NSIS 3). Se genera con installer/build.sh.
 ; Instala la app publicada (self-contained) y, si falta, el runtime oficial de GStreamer.
+; Silencioso: Setup.exe /S [/D=carpeta]. En silencio no pregunta ni descarga GStreamer.
 Unicode true
 !ifndef VERSION
-  !define VERSION "0.1.0"
+  !define VERSION "1.0.0"
 !endif
 !ifndef SRC
   !define SRC "/tmp/pub/AnalizadorMatch"
@@ -34,7 +35,7 @@ SetCompressor /SOLID lzma
 
 Function .onInit
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP "AnalizadorMatch necesita Windows de 64 bits."
+    MessageBox MB_ICONSTOP "AnalizadorMatch necesita Windows de 64 bits." /SD IDOK
     Abort
   ${EndIf}
   SetRegView 64
@@ -74,7 +75,7 @@ SectionEnd
 Section "GStreamer (vídeo)" SecGst
   Call HasGStreamer
   StrCmp $0 "1" done
-  MessageBox MB_YESNO|MB_ICONQUESTION "Falta GStreamer ${GST_VER}, necesario para reproducir vídeo.$\n$\n¿Descargarlo de gstreamer.freedesktop.org e instalarlo ahora?" IDNO manual
+  MessageBox MB_YESNO|MB_ICONQUESTION "Falta GStreamer ${GST_VER}, necesario para reproducir vídeo.$\n$\n¿Descargarlo de gstreamer.freedesktop.org e instalarlo ahora?" /SD IDNO IDNO manual
   ; curl.exe viene con Windows 10 1803+ y es mucho más rápido que Invoke-WebRequest (que tarda minutos con un archivo de cientos de MB).
   ; El progreso sale en el detalle de la instalación.
   DetailPrint "Descargando GStreamer ${GST_VER} (varios cientos de MB, puede tardar)..."
@@ -88,7 +89,7 @@ Section "GStreamer (vídeo)" SecGst
   Call HasGStreamer
   StrCmp $0 "1" done
   manual:
-  MessageBox MB_ICONEXCLAMATION "GStreamer no está instalado. La app se abrirá, pero sin vídeo.$\n$\nInstálalo desde:$\n${GST_URL}"
+  MessageBox MB_ICONEXCLAMATION "GStreamer no está instalado. La app se abrirá, pero sin vídeo.$\n$\nInstálalo desde:$\n${GST_URL}" /SD IDOK
   done:
 SectionEnd
 

@@ -1,0 +1,28 @@
+# AnalizadorMatch 1.0.0
+
+Primera versión pública. Análisis de partidos de fútbol sala en Windows 10/11 de 64 bits.
+
+## Instalación
+1. Descarga `AnalizadorMatch-1.0.0-setup-win64.exe` y ábrelo.
+2. Si el equipo no tiene GStreamer (el motor de vídeo), el instalador ofrece descargarlo e instalarlo (unos 500 MB).
+3. Abre AnalizadorMatch desde el escritorio o el menú Inicio.
+
+Windows puede avisar de que el instalador no está firmado («Windows protegió su PC»): pulsa «Más información» y «Ejecutar de todas formas».
+
+## Qué incluye
+- Proyectos por partido con el vídeo, los equipos y la competición.
+- Minutaje leyendo el reloj del marcador del pabellón, o tiempo corrido desde el saque si no hay crono.
+- Panel de etiquetado de fútbol sala por fases (ataque, defensa, transiciones, ABP, disciplina) con atajos de teclado.
+- Zona de la pista en cada acción y mapas de calor.
+- Quinteto inicial, cambios (sale/entra), portero-jugador con su tiempo y tarjetas con inferioridad de 2 minutos.
+- Estadísticas del partido, de jugadores (minutos, +/−, valoración PIR, tarjetas) y de quintetos.
+- Exportación a Excel y a PDF; resumen de temporada.
+- Exportación de clips.
+
+## Límites conocidos
+- Solo Windows x64.
+- El instalador no está firmado digitalmente.
+- La lectura del reloj puede desfasar 1–2 s en marcadores muy pequeños o con poco contraste; la app pide confirmación y permite corregirlo.
+
+## Licencia
+GPL v3 o posterior. Avisos de terceros en `THIRD-PARTY-NOTICES.md`.

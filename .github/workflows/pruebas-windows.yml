@@ -3,6 +3,7 @@ name: Pruebas en Windows
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -67,3 +68,84 @@ jobs:
           name: resultados-pruebas
           path: "**/TestResults/*.trx"
           if-no-files-found: warn
+
+  # Instalador en un Windows sin GStreamer ni proyectos previos (lo más parecido a un PC limpio):
+  # se genera, se instala en silencio, se abre la app, se comprueba que sigue viva y se desinstala.
+  instalador:
+    runs-on: windows-latest
+    env:
+      AVALONIA_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Versión
+        shell: pwsh
+        run: |
+          $v = "1.0.0"
+          if ("${{ github.ref }}" -like "refs/tags/v*") { $v = "${{ github.ref_name }}".TrimStart("v") }
+          "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Generar instalador
+        shell: pwsh
+        run: |
+          dotnet publish src/AnalizadorMatch.App -c Release -r win-x64 --self-contained true -p:Version=$env:VERSION -o publicado/AnalizadorMatch
+          Copy-Item COPYING publicado/AnalizadorMatch/LICENSE.txt
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          & $nsis -V2 "-DVERSION=$env:VERSION" "-DSRC=$PWD\publicado\AnalizadorMatch" installer/AnalizadorMatch.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis falló" }
+
+      - name: Instalar, abrir y desinstalar
+        shell: pwsh
+        run: |
+          if (Get-Command gst-inspect-1.0.exe -ErrorAction SilentlyContinue) { throw "Este runner ya tiene GStreamer: no es una prueba limpia" }
+          $setup = "installer\AnalizadorMatch-$env:VERSION-setup-win64.exe"
+          $p = Start-Process $setup -ArgumentList "/S", "/D=C:\AMPrueba" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "El instalador terminó con código $($p.ExitCode)" }
+          if (-not (Test-Path "C:\AMPrueba\AnalizadorMatch.exe")) { throw "No se instaló AnalizadorMatch.exe" }
+          $reg = Get-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AnalizadorMatch"
+          if ($reg.DisplayVersion -ne $env:VERSION) { throw "Versión registrada: $($reg.DisplayVersion)" }
+          Write-Host "Instalado $($reg.DisplayName) $($reg.DisplayVersion)"
+          # Sin GStreamer la app debe abrir igualmente (sin vídeo) y no cerrarse sola
+          $app = Start-Process "C:\AMPrueba\AnalizadorMatch.exe" -PassThru
+          Start-Sleep -Seconds 25
+          if ($app.HasExited) { throw "La app se cerró sola con código $($app.ExitCode)" }
+          Write-Host "La app sigue abierta tras 25 s (memoria: $([int]($app.WorkingSet64/1MB)) MB)"
+          Stop-Process -Id $app.Id -Force
+          Start-Sleep -Seconds 2
+          Start-Process "C:\AMPrueba\Desinstalar.exe" -ArgumentList "/S" -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path "C:\AMPrueba\AnalizadorMatch.exe"); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "C:\AMPrueba\AnalizadorMatch.exe") { throw "La desinstalación no borró la app" }
+          if (Test-Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AnalizadorMatch") { throw "Quedó la entrada de desinstalación" }
+          Write-Host "Desinstalado correctamente"
+
+      - name: Subir instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnalizadorMatch-${{ env.VERSION }}-setup-win64
+          path: installer/AnalizadorMatch-${{ env.VERSION }}-setup-win64.exe
+
+  # Con una etiqueta vX.Y.Z: borrador de release con el instalador (se publica a mano desde GitHub).
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [pruebas, instalador]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: AnalizadorMatch-*-setup-win64
+          merge-multiple: true
+          path: dist
+      - name: Crear borrador de release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" dist/*.exe --draft --verify-tag \
+            --title "AnalizadorMatch ${{ github.ref_name }}" --notes-file docs/NOTAS-VERSION.md
