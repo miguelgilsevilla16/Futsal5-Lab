@@ -14,12 +14,13 @@ Lee primero `docs/desarrollo/01-ANALISIS-Y-PLAN.md` (diagnóstico, tabla compara
 - Sin alternativas a Longocloud ni a la app móvil (decisión del usuario).
 
 ## Estructura
-- `src/LongoMatch.Core`, `src/LongoMatch.Services`, `src/LongoMatch.Drawing`: código del original portado a .NET 10.
-  Se conservan los nombres `LongoMatch.*` internos a propósito: garantizan compatibilidad de ficheros `.lct/.ltt/.lgm` y BD `.ldb` en ambos sentidos con el Programa A. La interfaz no debe mostrar la marca LongoMatch.
-- `src/LongoMatch.Multimedia.GStreamer`: P/Invoke propio sobre GStreamer 1.x (sin bindings de terceros). Hecho: `GstDiscoverer`, `GstFramesCapturer`, `GstPlayer`.
-- `tests/*`: NUnit 3.14 + Moq. Vídeos de prueba generados al vuelo con GStreamer (sin binarios en el repo). Prueba opcional con vídeo real: variable `AM_SAMPLE_VIDEO`.
+- `src/Futsal5Lab.Core`: modelo y almacenamiento portados de LongoMatch 1.1.1. `SafeTypeBinder` traduce los nombres de tipo antiguos
+  (`LongoMatch.*`, `AnalizadorMatch.*`) a `Futsal5Lab.*`: así se siguen abriendo plantillas `.lct/.ltt` y proyectos antiguos. La interfaz no muestra la marca LongoMatch.
+- `src/Futsal5Lab.Multimedia.GStreamer`: P/Invoke propio sobre GStreamer 1.x (sin bindings de terceros).
+- `src/Futsal5Lab.App`: interfaz Avalonia. `DataMigration` mueve al arrancar las carpetas de datos de AnalizadorMatch a Futsal5Lab.
+- `Tests/*`: NUnit 3.14 + Moq. Vídeos de prueba generados al vuelo con GStreamer (sin binarios en el repo). Prueba opcional con vídeo real: variable `AM_SAMPLE_VIDEO`.
 - El código original no portado (GUI GTK, libcesarplayer, Addins, Plugins, Migration…) se retiró del árbol el 22/12/2026; está en el historial de git.
-- Solución: `Futsal5Lab.sln` (no usar `LongoMatch.sln`, es la original).
+- Solución: `Futsal5Lab.sln`. Repositorio: github.com/miguelgilsevilla16/Futsal5-Lab (rama `main`).
 
 ## Decisiones técnicas que no hay que deshacer
 - **C# 13 fijado** (`<LangVersion>13.0</LangVersion>`) en el código portado: en C# 14 `field` es palabra clave en accesores y cambia la semántica del original.
