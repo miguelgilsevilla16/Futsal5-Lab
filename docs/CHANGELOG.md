@@ -82,7 +82,7 @@ Probado con el build portable de `main` en el PC de desarrollo (control de la ap
 ### Marcador: miniatura del reloj y «Reanuda aquí» (rama limpieza-tecnica)
 - Al confirmar la zona del marcador se guarda un recorte ampliado del reloj con el proyecto (`ScoreboardInfo.CropPng`). La zona Marcador lo muestra junto al botón «Marcador…» para comprobar que es el reloj correcto.
 - Botón «Reanuda aquí»: si el reloj vuelve a contar en un fotograma distinto al detectado, se pone el vídeo en ese punto y se añaden los cambios de segundo que faltan (no se inventan los que no hay). Solo actúa dentro de una parada con cambios medidos.
-- Limitación conocida: el detector automático puede llegar tarde (unos 1,5 s) al reanudar tras una parada en marcadores con poco contraste, como el partido de muestra «pilaristas». En ese caso, usar «Reanuda aquí». La detección automática no se ha ajustado a un solo vídeo.
+- Limitación conocida: el detector automático puede llegar tarde (unos 1,5 s) al reanudar tras una parada en marcadores con poco contraste, como el partido de muestra «clip A». En ese caso, usar «Reanuda aquí». La detección automática no se ha ajustado a un solo vídeo.
 - Pruebas: tamaño y nulos del recorte, miniatura que no se redecodifica, corrección de reanudación y comando del ViewModel.
 - Pendiente de verificar en Windows: el aspecto de la miniatura y el botón «Reanuda aquí» en la barra.
 
@@ -149,7 +149,7 @@ Probado con el build portable de `main` en el PC de desarrollo (control de la ap
   con fondo #101010, línea temporal inferior y barra de estado. Sin proyecto abierto no muestra datos
   ficticios y Exportar/Renderizar quedan deshabilitados.
 - Una sola versión de SkiaSharp nativa (3.119) en toda la solución.
-- 5 pruebas de interfaz sin pantalla (Avalonia.Headless) + captura en `docs/diseno/`.
+- 5 pruebas de interfaz sin pantalla (Avalonia.Headless) + captura en `docs/desarrollo/diseno/`.
 
 ### Fase 2 (completada, alcance reducido): motor multimedia GStreamer 1.x
 - Nueva capa propia de P/Invoke sobre la API C de GStreamer 1.x (`src/LongoMatch.Multimedia.GStreamer`),
@@ -230,7 +230,7 @@ Probado con el build portable de `main` en el PC de desarrollo (control de la ap
 
 ### Fase 0
 - Repositorio con el código exacto del Programa A (etiqueta `original-1.1.1`), rama
-  `desarrollo`, diagnóstico y plan (`docs/01-ANALISIS-Y-PLAN.md`).
+  `desarrollo`, diagnóstico y plan (`docs/desarrollo/01-ANALISIS-Y-PLAN.md`).
 
 ## Fase 3 (bloque 4a): editores de paneles y equipos
 - Paneles: lista de plantillas (crear, duplicar, eliminar con confirmación); edición de categorías: nombre, color, tecla (⇧ opcional), segundos antes/después; validación de teclas repetidas, colores y nombres.

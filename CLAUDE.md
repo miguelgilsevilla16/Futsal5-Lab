@@ -2,7 +2,7 @@
 
 Versión avanzada e independiente de LongoMatch 1.1.1 (GPL v2+), distribuida como **AnalizadorMatch** bajo **GPL v3+**, solo **Windows x64**, sobre **.NET 10 LTS + Avalonia + SkiaSharp + GStreamer 1.x**.
 
-Lee primero `docs/01-ANALISIS-Y-PLAN.md` (diagnóstico, tabla comparativa, fases) y `docs/CHANGELOG.md` (estado real).
+Lee primero `docs/desarrollo/01-ANALISIS-Y-PLAN.md` (diagnóstico, tabla comparativa, fases) y `docs/CHANGELOG.md` (estado real).
 
 ## Reglas del proyecto (del usuario)
 - Respetar licencias. **Nada** del Programa B (LongoMatch Video Analysis, propietario): ni código, ni SVG, ni plantillas, ni textos, ni copiar su interfaz. No tocar sus licencias/activación. Solo es referencia funcional.
@@ -35,7 +35,7 @@ Lee primero `docs/01-ANALISIS-Y-PLAN.md` (diagnóstico, tabla comparativa, fases
 4. Editores de paneles y equipos, estadísticas, preferencias; plantilla propia de fútbol sala
    (fases de juego + ABP: banda larga/media/corta, córner, falta, 10 m, penalti, saque de meta).
 Extras acordados para la fase 3: búsqueda global (Ctrl+K) y autoguardado/deshacer.
-Diseño de referencia: `docs/diseno/maqueta-analisis.html`. Exportar `AVALONIA_TELEMETRY_OPTOUT=1` al compilar.
+Diseño de referencia: `docs/desarrollo/diseno/maqueta-analisis.html`. Exportar `AVALONIA_TELEMETRY_OPTOUT=1` al compilar.
 
 ## Siguiente trabajo
 Fase 2 completada (reproductor, descubridor, fotogramas, renderizador/conversor `GstVideoEditor`,

@@ -9,7 +9,7 @@ namespace Tests.App
 {
 	public class TestClockCorrection
 	{
-		// Caso Pilaristas: parada que termina en 127,66 s y el reloj vuelve a contar en 2:05 (125,7 s)
+		// Caso clip A: parada que termina en 127,66 s y el reloj vuelve a contar en 2:05 (125,7 s)
 		[Test]
 		public void AddsTheMissedSecondsUpToTheMarkedResume ()
 		{

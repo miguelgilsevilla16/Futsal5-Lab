@@ -25,7 +25,7 @@ namespace Tests.App
 {
 	/// <summary>
 	/// Vista previa de diseño de la ventana completa con datos de EJEMPLO inyectados solo en
-	/// esta prueba (la aplicación nunca muestra datos ficticios). Genera docs/diseno/fase3-vista-general.png.
+	/// esta prueba (la aplicación nunca muestra datos ficticios). Genera docs/desarrollo/diseno/fase3-vista-general.png.
 	/// </summary>
 	public class DesignPreview
 	{

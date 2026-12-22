@@ -79,9 +79,9 @@ namespace Tests.App
 			var d = new ProjectDescription { MatchDate = new DateTime (2026, 11, 15, 12, 0, 0), Competition = "Liga" };
 			Assert.That (MainWindowViewModel.Summary (d), Does.Contain ("Vídeo: —"), "sin vídeo no falla");
 			d.FileSet = new MediaFileSet ();
-			d.FileSet.Add (new MediaFile { FilePath = Path.Combine ("videos", "pilaristas.mp4") });
+			d.FileSet.Add (new MediaFile { FilePath = Path.Combine ("videos", "clip-a.mp4") });
 			var text = MainWindowViewModel.Summary (d);
-			Assert.That (text, Does.Contain ("pilaristas.mp4"));
+			Assert.That (text, Does.Contain ("clip-a.mp4"));
 			Assert.That (text, Does.Contain ("Liga"));
 			Assert.That (text, Does.Contain ("Temporada: sin rellenar"));
 		}

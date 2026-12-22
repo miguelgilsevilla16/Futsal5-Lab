@@ -186,7 +186,7 @@ namespace Tests.App
 			string d = TestContext.CurrentContext.TestDirectory;
 			while (d != null && !Directory.Exists (Path.Combine (d, "docs", "muestras")))
 				d = Path.GetDirectoryName (d);
-			string path = d == null ? null : Path.Combine (d, "docs", "muestras", "pilaristas-inicio.mp4");
+			string path = d == null ? null : Path.Combine (d, "docs", "muestras", "clip-a-inicio.mp4");
 			if (path == null || !File.Exists (path) || Environment.GetEnvironmentVariable ("GSTREAMER_1_0_ROOT_MSVC_X86_64") == null && !File.Exists ("/usr/lib/x86_64-linux-gnu/libgstreamer-1.0.so.0"))
 				Assert.Ignore ("sin muestra o GStreamer");
 			var info = new AnalizadorMatch.Core.Store.ScoreboardInfo { X = 1091.0 / 1910, Y = 268.0 / 1080, W = 46.0 / 1910, H = 18.0 / 1080 };

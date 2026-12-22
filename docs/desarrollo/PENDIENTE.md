@@ -1,7 +1,7 @@
 
-## Reloj: desfases a mitad de parte (Pilaristas, 1.ª parte) — anotado 15/12/2026
+## Reloj: desfases a mitad de parte (clip A, 1.ª parte) — anotado 15/12/2026
 - Tras corregir el inicio, a mitad de parte vuelve a descuadrar: en pantalla 16:50 la app muestra 16:49 (1 s); parado en 16:43 la app muestra 16:41 (2 s).
-- Muestra: `docs/muestras/pilaristas-min16.mp4` (recorte del usuario, no versionado). Zona del reloj en su equipo: 1000,256 161x48 → ajustada a 42x12 px (1910x1080).
+- Muestra: `docs/muestras/clip-a-min16.mp4` (recorte del usuario, no versionado). Zona del reloj en su equipo: 1000,256 161x48 → ajustada a 42x12 px (1910x1080).
 - Hipótesis: cambios tenues de un solo trazo (9→8, 6→5) perdidos al final de un tramo o reanudaciones; la lectura de cifras (anclaje) no corrige porque la correlación es baja (~0,39). Probar plantillas de la cifra de las unidades aprendidas del propio partido.
 - Propuesta del usuario: mejorar la imagen solo de la zona del reloj antes de leerla. Plan: la app prueba varios filtros sobre el recorte y se queda con el que da más cambios a 1 s exacto y mejor lectura de cifras (como ya hace con el ancho de la zona):
   1. Canal de color con más contraste cifra/fondo (cifras blancas sobre azul: rojo o verde, no la suma RGB).
@@ -43,14 +43,14 @@ Pendiente menor:
 - La valoración PIR no resta por tarjetas (sin peso definido).
 - La lista de proyectos muestra el resultado «(0-0)» aunque el partido tenga goles.
 
-Para la versión 2: firma del instalador, reloj de marcadores difíciles (Pilaristas, abajo) y prueba con usuarios reales.
+Para la versión 2: firma del instalador, reloj de marcadores difíciles (clip A, abajo) y prueba con usuarios reales.
 
-### Reloj (Pilaristas, mitad de parte)
+### Reloj (clip A, mitad de parte)
 - Corrección de fase única: un solo grid de cambios por tramo, elegido por evidencia, y validación en `partido-largo.mp4` (98 paradas, 1200 ticks, inicio en 100883 ms) antes de tocar el detector. Motivo: el relleno de huecos inserta ticks en x.0 mientras la app los tiene en x.66, y el error cambia de signo (−1 s a +1 s). Estimación: ~2 h, con riesgo de no cerrarlo.
-- Paquete `ClockPersistence.cs` (persistencia por canal, diagnóstico): no integrado. Solo sirve como herramienta de revisión, y busca en huecos de 1,75–2,25 s, que no es el caso de Pilaristas.
+- Paquete `ClockPersistence.cs` (persistencia por canal, diagnóstico): no integrado. Solo sirve como herramienta de revisión, y busca en huecos de 1,75–2,25 s, que no es el caso de clip A.
 
 ### Marcadores de otros tipos
-- Dehesa Villalba (1274×720): lectura correcta en los tramos 0–3 s y 15–18 s, con zona 107×32. Pendiente de una comprobación fotograma a fotograma de la parada 3–15 s.
+- clip B (1274×720): lectura correcta en los tramos 0–3 s y 15–18 s, con zona 107×32. Pendiente de una comprobación fotograma a fotograma de la parada 3–15 s.
 - Clip del 12/12 (1920×1080, 30 s): lectura de 18 ticks con zona 120×48, que incluye nombres de equipos. Pendiente de comprobar a qué fotograma corresponde cada tick.
 - `prueba.mp4` (1274×720): lectura correcta con la zona automática 107×32 en (100,277), 23 ticks en 101–112 s.
 - Mejora de imagen por tipo de marcador: no hace falta con los cuatro clips actuales. Queda como plan B si aparece un marcador en el que falle la lectura.
@@ -65,7 +65,7 @@ Para la versión 2: firma del instalador, reloj de marcadores difíciles (Pilari
 
 ## Estado frente al plan (revisión del 15/12/2026)
 
-Comprobado en el código de `desarrollo` (búsqueda de módulos, paquetes y funciones, sin ejecutar la app). Sección 7 de `docs/01-ANALISIS-Y-PLAN.md`.
+Comprobado en el código de `desarrollo` (búsqueda de módulos, paquetes y funciones, sin ejecutar la app). Sección 7 de `docs/desarrollo/01-ANALISIS-Y-PLAN.md`.
 
 ### Fase 3 — Interfaz Avalonia
 - Hecho: bienvenida y gestor de proyectos (`ProjectsView`), editores de dashboard y equipo (`DashboardsView`, `TeamsView`), vista de análisis con línea de tiempo (`MainWindow`, `TimelineControl`), búsqueda (`SearchViewModel`), estadísticas (`StatisticsView`), preferencias (botón y panel en `MainWindow.axaml`), zoom de la línea de tiempo con Ctrl+rueda.
