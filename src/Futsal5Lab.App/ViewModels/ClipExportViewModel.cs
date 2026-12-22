@@ -54,7 +54,8 @@ namespace Futsal5Lab.App.ViewModels
 		public List<ClipCategory> Categories { get; private set; } = new List<ClipCategory> ();
 
 		/// <summary>Listas guardadas en el proyecto.</summary>
-		public List<Playlist> SavedPlaylists => project.Playlists;
+		// Copia nueva cada vez: con la misma lista la interfaz no se enteraba de las listas añadidas
+		public List<Playlist> SavedPlaylists => project.Playlists.ToList ();
 
 		[ObservableProperty] bool slowMotion;
 		[ObservableProperty] bool running;

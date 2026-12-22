@@ -88,7 +88,11 @@ namespace Tests.App
 				vm.Categories.First (c => c.Name == "Tiro a puerta").IsChecked = true;
 				vm.Categories.First (c => c.Name == "Falta cometida").IsChecked = false;
 				vm.PlaylistName = "Tiros";
+				var shown = vm.SavedPlaylists;
 				vm.SaveAsPlaylistCommand.Execute (null);
+				// La interfaz recibe una lista nueva (con la misma no se refrescaba «Listas guardadas»)
+				Assert.That (vm.SavedPlaylists, Is.Not.SameAs (shown));
+				Assert.That (vm.SavedPlaylists.Select (l => l.Name), Is.EqualTo (new [] { "Tiros" }));
 
 				Assert.That (saves, Is.EqualTo (1));
 				Assert.That (p.Playlists.Select (l => l.Name), Is.EqualTo (new [] { "Tiros" }));
