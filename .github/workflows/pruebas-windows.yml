@@ -4,7 +4,16 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  # Botón «Run workflow» en Actions: con «release» marcado crea la release en borrador (la etiqueta se crea al publicarla)
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión (sin la v), p. ej. 1.0.0"
+        default: "1.0.0"
+      release:
+        description: "Crear la release en borrador con el instalador"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -87,6 +96,7 @@ jobs:
         run: |
           $v = "1.0.0"
           if ("${{ github.ref }}" -like "refs/tags/v*") { $v = "${{ github.ref_name }}".TrimStart("v") }
+          if ("${{ inputs.version }}" -ne "") { $v = "${{ inputs.version }}" }
           "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Generar instalador
@@ -131,7 +141,7 @@ jobs:
 
   # Con una etiqueta vX.Y.Z: borrador de release con el instalador (se publica a mano desde GitHub).
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release)
     needs: [pruebas, instalador]
     runs-on: ubuntu-latest
     permissions:
@@ -147,5 +157,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ github.ref_name }}" dist/*.exe --draft --verify-tag \
-            --title "AnalizadorMatch ${{ github.ref_name }}" --notes-file docs/NOTAS-VERSION.md
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tag="v${{ inputs.version }}"
+            # Borrador sobre este commit: la etiqueta se crea en GitHub al pulsar «Publish release»
+            gh release create "$tag" dist/*.exe --draft --target "${{ github.sha }}" \
+              --title "AnalizadorMatch $tag" --notes-file docs/NOTAS-VERSION.md
+          else
+            gh release create "${{ github.ref_name }}" dist/*.exe --draft --verify-tag \
+              --title "AnalizadorMatch ${{ github.ref_name }}" --notes-file docs/NOTAS-VERSION.md
+          fi
