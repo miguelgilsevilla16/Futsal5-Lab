@@ -1,3 +1,4 @@
+using System.ComponentModel;
 //
 //  Copyright (C) 2026 Futsal5Lab contributors
 //
@@ -63,16 +64,78 @@ namespace Futsal5Lab.App.ViewModels
 			SelectedName = select != null && Names.Contains (select) ? select : Names.FirstOrDefault ();
 		}
 
+		// --- Cambios sin guardar: se guardan solos al cambiar de plantilla o de sección ---
+		/// <summary>Hay cambios en la plantilla abierta que aún no se han guardado.</summary>
+		public bool HasChanges { get; protected set; }
+		bool loading, skipLoad;
+		string blocked;
+
+		protected void MarkDirty ()
+		{
+			if (!loading)
+				HasChanges = true;
+		}
+
+		/// <summary>Marca cambios al añadir, quitar o editar filas.</summary>
+		protected void Watch<T> (ObservableCollection<T> rows) where T : INotifyPropertyChanged
+		{
+			rows.CollectionChanged += (s, e) => {
+				if (e.NewItems != null)
+					foreach (T r in e.NewItems)
+						r.PropertyChanged += (_, __) => MarkDirty ();
+				MarkDirty ();
+			};
+		}
+
+		/// <summary>Guarda los cambios pendientes, si los hay. Devuelve el error si no se pueden guardar.</summary>
+		public string SavePending ()
+		{
+			if (!HasChanges || SelectedName == null || IsStatic)
+				return null;
+			string err = ApplyRows () ?? Try (SaveCurrent);
+			if (err != null) {
+				Message = "Cambios sin guardar en «" + SelectedName + "»: " + err;
+				return err;
+			}
+			HasChanges = false;
+			Changed?.Invoke ();
+			return null;
+		}
+
+		partial void OnSelectedNameChanging (string oldValue, string newValue)
+		{
+			// Antes se perdían los cambios en silencio al elegir otra plantilla
+			if (!skipLoad && oldValue != null && SavePending () != null)
+				blocked = oldValue;
+		}
+
 		partial void OnSelectedNameChanged (string value)
 		{
+			if (skipLoad) {
+				skipLoad = false;
+				return;
+			}
+			if (blocked != null) {
+				// No se pudo guardar: se vuelve a la plantilla con cambios, sin recargarla
+				var back = blocked;
+				blocked = null;
+				Avalonia.Threading.Dispatcher.UIThread.Post (() => { skipLoad = true; SelectedName = back; });
+				return;
+			}
 			ConfirmDelete = false;
 			Message = null;
+			HasChanges = false;
 			if (value == null)
 				return;
-			LoadTemplate (value);
-			IsStatic = Provider.IsSystem (value);
-			if (!IsStatic)
-				AddBlankRow ();
+			loading = true;
+			try {
+				LoadTemplate (value);
+				IsStatic = Provider.IsSystem (value);
+				if (!IsStatic)
+					AddBlankRow ();
+			} finally {
+				loading = false;
+			}
 		}
 
 		/// <summary>Fila vacía al final (como en una hoja de cálculo): al escribir su nombre pasa a ser real
@@ -98,6 +161,8 @@ namespace Futsal5Lab.App.ViewModels
 		[RelayCommand (CanExecute = nameof (CanCreate))]
 		void New ()
 		{
+			if (SavePending () != null)
+				return;
 			string name = NewName.Trim ();
 			if (Provider.Exists (name) || Names.Contains (name)) {
 				Message = "Ya existe una plantilla con ese nombre.";
@@ -114,6 +179,9 @@ namespace Futsal5Lab.App.ViewModels
 		[RelayCommand (CanExecute = nameof (HasSelection))]
 		void Duplicate ()
 		{
+			// La copia lleva los cambios que se acaban de hacer
+			if (SavePending () != null)
+				return;
 			// Si se ha escrito un nombre en «Nombre de la nueva plantilla», la copia se llama así (antes se ignoraba)
 			string wanted = NewName?.Trim ();
 			if (!string.IsNullOrEmpty (wanted) && Names.Contains (wanted)) {
@@ -140,6 +208,7 @@ namespace Futsal5Lab.App.ViewModels
 				return;
 			}
 			Provider.Delete (SelectedName);
+			HasChanges = false;
 			Reload ();
 			Changed?.Invoke ();
 		}
@@ -151,6 +220,8 @@ namespace Futsal5Lab.App.ViewModels
 			if (Message != null)
 				return;
 			Message = Try (SaveCurrent) ?? "Guardado.";
+			if (Message == "Guardado.")
+				HasChanges = false;
 			Changed?.Invoke ();
 		}
 	}
@@ -189,6 +260,7 @@ namespace Futsal5Lab.App.ViewModels
 		public DashboardEditorViewModel (AppServices services)
 		{
 			this.services = services;
+			Watch (Rows);
 			Reload ();
 		}
 
@@ -392,6 +464,7 @@ namespace Futsal5Lab.App.ViewModels
 		public TeamEditorViewModel (AppServices services)
 		{
 			this.services = services;
+			Watch (Rows);
 			Reload ();
 		}
 
@@ -400,6 +473,8 @@ namespace Futsal5Lab.App.ViewModels
 
 		[ObservableProperty] string teamName;
 		[ObservableProperty] Avalonia.Media.Imaging.Bitmap shield;
+		partial void OnTeamNameChanged (string value) => MarkDirty ();
+		partial void OnShieldChanged (Avalonia.Media.Imaging.Bitmap value) => MarkDirty ();
 		Futsal5Lab.Core.Common.Image shieldImage;
 
 		protected override void LoadTemplate (string name)

@@ -36,7 +36,10 @@ namespace Futsal5Lab.App
 				};
 				if (Program.PreviousSessionCrashed ())
 					vm.ReportPreviousCrash ();
-				desktop.Exit += (s, e) => Program.SessionClosed ();
+				desktop.Exit += (s, e) => {
+					vm.SavePendingTemplates ();
+					Program.SessionClosed ();
+				};
 				_ = vm.CheckForUpdates ();
 			}
 			base.OnFrameworkInitializationCompleted ();

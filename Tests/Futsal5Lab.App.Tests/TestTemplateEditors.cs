@@ -237,5 +237,34 @@ namespace Futsal5Lab.App.Tests
 				w.CaptureRenderedFrame ().Save (Path.Combine (shots, file));
 			}
 		}
+	
+		[AvaloniaTest]
+		public void ChangesAreSavedWhenLeavingATemplateOrTheSection ()
+		{
+			var services = new AppServices (dir);
+			var vm = new MainWindowViewModel (new ProjectsViewModel (services, p => null), null);
+			var ed = vm.Teams;
+			ed.NewName = "Uno"; ed.NewCommand.Execute (null);
+			ed.NewName = "Dos"; ed.NewCommand.Execute (null);
+			ed.SelectedName = "Uno";
+			Assert.That (ed.HasChanges, Is.False, "abrir no cuenta como cambio");
+			ed.Rows [0].Name = "Ana"; ed.Rows [0].Number = 10;
+			ed.SelectedName = "Dos";
+			Assert.That (new AppServices (dir).Teams.Load ("Uno").List.Select (p => p.Name), Is.EqualTo (new [] { "Ana" }), "se guarda al cambiar de plantilla");
+
+			// Con un error no se pierde: se vuelve a la plantilla y se avisa
+			ed.Rows [0].Name = "Eva";
+			ed.SelectedName = "Uno";
+			Avalonia.Threading.Dispatcher.UIThread.RunJobs ();
+			Assert.That (ed.SelectedName, Is.EqualTo ("Dos"));
+			Assert.That (ed.Rows [0].Name, Is.EqualTo ("Eva"));
+			Assert.That (ed.Message, Does.Contain ("Falta el dorsal"));
+
+			// Al salir de la sección también se guarda
+			ed.Rows [0].Number = 3;
+			vm.Section = Section.Teams;
+			vm.Section = Section.Projects;
+			Assert.That (new AppServices (dir).Teams.Load ("Dos").List.Single ().Number, Is.EqualTo (3));
+		}
 	}
 }

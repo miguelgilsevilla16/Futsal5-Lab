@@ -275,6 +275,15 @@ namespace Futsal5Lab.App.ViewModels
 				+ "\nTemporada: " + Or (d.Season, "sin rellenar (se edita en Proyectos)");
 		}
 
+		/// <summary>Guarda lo pendiente en los editores de plantillas (al salir de la sección o cerrar).</summary>
+		public void SavePendingTemplates ()
+		{
+			Teams?.SavePending ();
+			Dashboards?.SavePending ();
+		}
+
+		partial void OnSectionChanging (Section value) => SavePendingTemplates ();
+
 		partial void OnSectionChanged (Section value)
 		{
 			if (value == Section.Statistics)
