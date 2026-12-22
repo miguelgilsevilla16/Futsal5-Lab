@@ -233,8 +233,9 @@ namespace Futsal5Lab.App.ViewModels
 				parts.Add (string.Format ("Tiros: {0} ({1} a puerta{2})", shots, onTarget,
 					shots == 0 ? "" : ", " + (100 * onTarget / shots) + " %"));
 			}
-			if (list.Any (r => r.Name == "Tiro rival" || r.Name == "Parada"))
-				parts.Add (string.Format ("Tiros rival: {0} · Paradas: {1}", N ("Tiro rival"), N ("Parada")));
+			// Un gol en contra también es un tiro del rival (como en la tabla de tiros)
+			if (list.Any (r => (rivalShotNames.Contains (r.Name) || r.Name == "Parada") && r.Count > 0))
+				parts.Add (string.Format ("Tiros rival: {0} · Paradas: {1}", rivalShotNames.Sum (N), N ("Parada")));
 			if (list.Any (r => r.Name == "Gol a favor"))
 				parts.Add (string.Format ("Goles: {0}–{1}", N ("Gol a favor"), N ("Gol en contra")));
 			if (list.Any (r => r.Name == "Pérdida"))

@@ -58,6 +58,13 @@ namespace Tests.App
 				vm.ShowSectionCommand.Execute (Section.Statistics);
 				Dispatcher.UIThread.RunJobs ();
 				Assert.That (vm.Statistics.Game, Is.EqualTo ("Tiros: 4 (2 a puerta, 50 %)   ·   Tiros rival: 0 · Paradas: 1   ·   Goles: 1–0   ·   Pérdidas: 1 · Recuperaciones: 0   ·   Faltas: 2 cometidas · 1 recibidas"));
+				// Un gol en contra cuenta como tiro del rival en el resumen
+				var against = vm.Tagging.Buttons.First (x => x.Name == "Gol en contra");
+				against.Tag.Execute (against);
+				vm.Statistics.Refresh ();
+				Assert.That (vm.Statistics.Game, Does.Contain ("Tiros rival: 1 · Paradas: 1   ·   Goles: 1–1"));
+				vm.UndoCommand.Execute (null);
+				vm.Statistics.Refresh ();
 				var rows = vm.Statistics.Rows;
 				Assert.That (rows [0].Name, Is.EqualTo ("Salida de presión"), "sorted by count");
 				Assert.That (rows [0].Count, Is.EqualTo (3));

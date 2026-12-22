@@ -140,6 +140,7 @@ namespace Futsal5Lab.App.ViewModels
 			project.Playlists.Remove (list);
 			save ();
 			Refresh ();
+			Status = "Lista «" + list.Name + "» borrada.";
 		}
 
 		/// <summary>Exporta los clips de las categorías elegidas al fichero indicado.</summary>
