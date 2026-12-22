@@ -57,7 +57,7 @@ FunctionEnd
 Section "AnalizadorMatch" SecApp
   SectionIn RO
   SetOutPath "$INSTDIR"
-  File /r "${SRC}/*"
+  File /r "${SRC}\*"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   CreateDirectory "$SMPROGRAMS\AnalizadorMatch"
   CreateShortcut "$SMPROGRAMS\AnalizadorMatch\AnalizadorMatch.lnk" "$INSTDIR\AnalizadorMatch.exe"
