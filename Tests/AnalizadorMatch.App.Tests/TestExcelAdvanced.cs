@@ -69,7 +69,9 @@ namespace Tests.App
 				int paradas = head.IndexOf ("Paradas") + 1, balance = head.IndexOf ("Balance balón") + 1;
 				Assert.That (head.IndexOf ("Asistencia jugada") + 1, Is.EqualTo (paradas + 1), "custom column right after Paradas");
 				Assert.That (head.IndexOf ("Robo de balón") + 1, Is.EqualTo (paradas + 2));
-				Assert.That (balance, Is.EqualTo (paradas + 3), "Balance follows the custom columns");
+				Assert.That (head.IndexOf ("Amarillas") + 1, Is.EqualTo (paradas + 3), "cards follow the custom columns");
+				Assert.That (head.IndexOf ("Rojas") + 1, Is.EqualTo (paradas + 4));
+				Assert.That (balance, Is.EqualTo (paradas + 5), "Balance follows the card columns");
 
 				int wLab = head.IndexOf ("Val. / 20 min") + 3, wVal = wLab + 1;
 				int pesoRow = Enumerable.Range (2, 20).First (r => js.Cell (r, wLab).GetString () == "Asistencia jugada");

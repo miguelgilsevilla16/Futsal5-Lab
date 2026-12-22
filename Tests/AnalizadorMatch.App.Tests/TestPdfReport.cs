@@ -45,6 +45,34 @@ namespace Tests.App
 			Assert.That (doc.Info.Title, Is.EqualTo ("Local – Visitante"));
 		}
 
+		// Primera versión (22/12/2026): el gol cuenta como tiro a puerta y cada jugador lleva sus tarjetas
+		[AvaloniaTest]
+		public void GoalsCountAsShotsOnTargetAndCardsArePerPlayer ()
+		{
+			var st = ReportFixture.Build (dir, cards: true);
+			var scorer = st.PlayerRows.First (r => r.Goals == 1);
+			Assert.That ((scorer.Shots, scorer.OnTarget), Is.EqualTo ((2, 2)), "tiro a puerta + gol = 2 tiros, 2 a puerta");
+			var m = st.PdfModel ();
+			Assert.That (m.Players.First (p => p.Label == scorer.Label).Accuracy, Is.EqualTo ("100 %"));
+			Assert.That (m.Players.Sum (p => p.Yellow), Is.EqualTo (1));
+			Assert.That (m.Players.Sum (p => p.Red), Is.EqualTo (1));
+			Assert.That (m.Players.Single (p => p.Red == 1).Label, Does.StartWith ("3"));
+
+			var ms = new MemoryStream ();
+			st.SaveExcel (ms);
+			ms.Position = 0;
+			using var wb = new ClosedXML.Excel.XLWorkbook (ms);
+			var js = wb.Worksheet ("Jugadores");
+			var head = js.Row (1).CellsUsed ().Select (c => c.GetString ()).ToList ();
+			int yellow = head.IndexOf ("Amarillas") + 1, red = head.IndexOf ("Rojas") + 1;
+			Assert.That (yellow, Is.GreaterThan (0));
+			Assert.That (red, Is.EqualTo (yellow + 1));
+			int total = js.LastRowUsed ().RowNumber ();
+			var rows = Enumerable.Range (2, total - 1).Where (r => js.Cell (r, 1).GetString () != "" && js.Cell (r, 1).GetString () != "Total").ToList ();
+			Assert.That (rows.Sum (r => js.Cell (r, yellow).GetValue<double?> () ?? 0), Is.EqualTo (1));
+			Assert.That (rows.Sum (r => js.Cell (r, red).GetValue<double?> () ?? 0), Is.EqualTo (1));
+		}
+
 		[AvaloniaTest]
 		public void FullMatchReportHasTheSameSectionsAsTheExcel ()
 		{

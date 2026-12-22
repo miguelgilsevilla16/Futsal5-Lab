@@ -24,7 +24,7 @@ namespace Tests.App
 	/// </summary>
 	static class ReportFixture
 	{
-		public static StatisticsViewModel Build (string dir)
+		public static StatisticsViewModel Build (string dir, bool cards = false)
 		{
 			var fake = new FakePlayer ();
 			var projects = new ProjectsViewModel (new AppServices (dir),
@@ -72,6 +72,10 @@ namespace Tests.App
 			Add ("Gol en contra", null);
 			Add ("Asistencia jugada", squad [1]);
 			Add ("Robo de balón", squad [3], 0.4, 0.6);
+			if (cards) {   // una roja abre 2 minutos con uno menos: cambia la lectura rápida, por eso es opcional
+				Add ("Amarilla", squad [1]);
+				Add ("Roja", squad [2]);
+			}
 
 			vm.ShowSectionCommand.Execute (Section.Statistics);
 			Dispatcher.UIThread.RunJobs ();

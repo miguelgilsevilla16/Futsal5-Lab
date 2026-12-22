@@ -26,7 +26,7 @@ namespace AnalizadorMatch.App.Export
 
 	/// <summary>Fila de jugador con la valoración PIR (pesos de partida) y sus derivados.</summary>
 	public record PdfPlayer (string Label, string Minutes, int Events, int Shots, int OnTarget, int Goals, int Losses, int Recoveries,
-		int FoulsCommitted, int FoulsReceived, int Saves, int Plus, double Pir, double? Per20)
+		int FoulsCommitted, int FoulsReceived, int Saves, int Plus, double Pir, double? Per20, int Yellow = 0, int Red = 0)
 	{
 		public int Balance => Recoveries - Losses;
 		public string Accuracy => Shots == 0 ? "—" : (100.0 * OnTarget / Shots).ToString ("0", CultureInfo.InvariantCulture) + " %";
@@ -124,19 +124,19 @@ namespace AnalizadorMatch.App.Export
 				Page (wide, landscape: true);
 				if (r.Players.Count > 0) {
 					wide.AddParagraph ("Jugadores", "Section").Format.SpaceBefore = 0;
-					var heads = new[] { "Jugador", "Min.", "Ev.", "Tiros", "A puerta", "Goles", "Pérd.", "Recup.", "F. com.", "F. rec.", "Par.", "Balance", "Puntería", "+/−", "PIR", "Val./20" };
-					var widths = new[] { 4.4, 1.4, 1.1, 1.2, 1.5, 1.2, 1.3, 1.4, 1.4, 1.3, 1.1, 1.6, 1.7, 1.2, 1.3, 1.6 };
+					var heads = new[] { "Jugador", "Min.", "Ev.", "Tiros", "A puerta", "Goles", "Pérd.", "Recup.", "F. com.", "F. rec.", "Par.", "Amar.", "Rojas", "Balance", "Puntería", "+/−", "PIR", "Val./20" };
+					var widths = new[] { 4.2, 1.4, 1.1, 1.2, 1.5, 1.2, 1.3, 1.4, 1.4, 1.3, 1.1, 1.1, 1.1, 1.6, 1.6, 1.2, 1.3, 1.6 };
 					var jt = Table (wide, heads, widths);
 					foreach (var p in r.Players) {
-						var row = Row (jt, Right (Enumerable.Range (1, 15).ToArray ()), p.Label, p.Minutes, p.Events.ToString (), p.Shots.ToString (),
+						var row = Row (jt, Right (Enumerable.Range (1, 17).ToArray ()), p.Label, p.Minutes, p.Events.ToString (), p.Shots.ToString (),
 							p.OnTarget.ToString (), p.Goals.ToString (), p.Losses.ToString (), p.Recoveries.ToString (), p.FoulsCommitted.ToString (),
-							p.FoulsReceived.ToString (), p.Saves.ToString (), Signed (p.Balance), p.Accuracy, Signed (p.Plus), Num (p.Pir), p.Per20 is double v ? Num (v) : "—");
-						Balance (row.Cells [11], p.Balance);
-						Balance (row.Cells [13], p.Plus);
-						Balance (row.Cells [14], p.Pir);
-						row.Cells [14].Format.Font.Bold = true;
+							p.FoulsReceived.ToString (), p.Saves.ToString (), p.Yellow.ToString (), p.Red.ToString (), Signed (p.Balance), p.Accuracy, Signed (p.Plus), Num (p.Pir), p.Per20 is double v ? Num (v) : "—");
+						Balance (row.Cells [13], p.Balance);
+						Balance (row.Cells [15], p.Plus);
+						Balance (row.Cells [16], p.Pir);
+						row.Cells [16].Format.Font.Bold = true;
 					}
-					Note (wide, "Balance: recuperaciones menos pérdidas. Puntería: tiros a puerta sobre el total de tiros. +/−: goles a favor menos en contra con el jugador en pista. "
+					Note (wide, "Balance: recuperaciones menos pérdidas. Puntería: tiros a puerta sobre el total de tiros (un gol cuenta como tiro a puerta). Rojas: doble amarilla o roja directa. +/−: goles a favor menos en contra con el jugador en pista. "
 						+ "PIR: valoración global con los pesos de partida (gol +4, parada +2, recuperación +1,5, tiro a puerta +1, falta recibida +0,5, tiro fuera −0,5, falta cometida −1, pérdida −2). "
 						+ "Val./20: PIR llevada a 20 minutos (con al menos 3 minutos jugados). En el Excel los pesos son editables.");
 				}

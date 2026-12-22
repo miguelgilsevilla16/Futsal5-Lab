@@ -49,6 +49,10 @@ namespace AnalizadorMatch.App.ViewModels
 		public int FoulsCommitted { get; set; }
 		public int FoulsReceived { get; set; }
 		public int Saves { get; set; }
+		/// <summary>Tarjetas amarillas («Amarilla»).</summary>
+		public int Yellow { get; set; }
+		/// <summary>Expulsiones: doble amarilla o roja directa.</summary>
+		public int Red { get; set; }
 	}
 
 	public class PeriodStatRow
@@ -117,7 +121,11 @@ namespace AnalizadorMatch.App.ViewModels
 		partial void OnPlayerRowsChanged (List<PlayerStatRow> value) => OnPropertyChanged (nameof (HasPlayers));
 		partial void OnPeriodRowsChanged (List<PeriodStatRow> value) => OnPropertyChanged (nameof (HasPeriods));
 
-		static readonly string[] shotNames = { "Tiro", "Tiro a puerta", "Tiro bloqueado" };
+		// Un gol es un tiro a puerta (criterio habitual): cuenta en tiros, a puerta y puntería
+		static readonly string[] shotNames = { "Tiro", "Tiro a puerta", "Tiro bloqueado", "Gol a favor" };
+		static readonly string[] onTargetNames = { "Tiro a puerta", "Gol a favor" };
+		static readonly string[] rivalShotNames = { "Tiro rival", "Tiro a puerta rival", "Gol en contra" };
+		static readonly string[] rivalOnTargetNames = { "Tiro a puerta rival", "Gol en contra" };
 
 		static int C (IEnumerable<TimelineEvent> evs, params string[] names) => evs.Count (e => names.Contains (e.EventType.Name));
 
@@ -221,7 +229,7 @@ namespace AnalizadorMatch.App.ViewModels
 			int N (string name) => list.Where (r => r.Name == name).Sum (r => r.Count);
 			var parts = new List<string> ();
 			if (list.Any (r => r.Name == "Tiro" || r.Name == "Tiro a puerta")) {
-				int onTarget = N ("Tiro a puerta"), shots = N ("Tiro") + N ("Tiro bloqueado") + onTarget;
+				int onTarget = onTargetNames.Sum (N), shots = shotNames.Sum (N);
 				parts.Add (string.Format ("Tiros: {0} ({1} a puerta{2})", shots, onTarget,
 					shots == 0 ? "" : ", " + (100 * onTarget / shots) + " %"));
 			}
@@ -241,9 +249,10 @@ namespace AnalizadorMatch.App.ViewModels
 				var evs = all.Where (e => e.Players != null && e.Players.Any (x => Key (x) == Key (pl))).ToList ();
 				return new PlayerStatRow {
 					Label = (pl.Number + " · " + pl.Name + " " + pl.LastName).Trim (), Events = evs.Count,
-					Shots = C (evs, shotNames), OnTarget = C (evs, "Tiro a puerta"), Goals = C (evs, "Gol a favor"),
+					Shots = C (evs, shotNames), OnTarget = C (evs, onTargetNames), Goals = C (evs, "Gol a favor"),
 					Losses = C (evs, "Pérdida"), Recoveries = C (evs, "Recuperación"), FoulsCommitted = C (evs, "Falta cometida"),
-					FoulsReceived = C (evs, "Falta recibida"), Saves = C (evs, "Parada")
+					FoulsReceived = C (evs, "Falta recibida"), Saves = C (evs, "Parada"),
+					Yellow = C (evs, Lineups.YELLOW), Red = C (evs, Lineups.SECOND_YELLOW, Lineups.RED)
 				};
 			}).OrderByDescending (r => r.Events).ToList ();
 			// Partes: marcadas a mano o detectadas en el marcador (MatchTime)
@@ -294,7 +303,7 @@ namespace AnalizadorMatch.App.ViewModels
 		sealed class PlayerLine
 		{
 			public string Label;
-			public int Ms, Plus, Events, Shots, OnTarget, Goals, Losses, Recoveries, FoulsCommitted, FoulsReceived, Saves;
+			public int Ms, Plus, Events, Shots, OnTarget, Goals, Losses, Recoveries, FoulsCommitted, FoulsReceived, Saves, Yellow, Red;
 			public Dictionary<string, int> Custom = new Dictionary<string, int> ();
 		}
 
@@ -316,8 +325,8 @@ namespace AnalizadorMatch.App.ViewModels
 						d [label] = f = new FiveCount ();
 					foreach (var ev in timed.Where (x => x.T > st.From && x.T <= st.To))
 						switch (ev.Name) {
-							case "Tiro": case "Tiro a puerta": case "Tiro bloqueado": f.TirosFavor++; break;
-							case "Tiro rival": case "Tiro a puerta rival": f.TirosContra++; break;
+							case "Tiro": case "Tiro a puerta": case "Tiro bloqueado": case "Gol a favor": f.TirosFavor++; break;
+							case "Tiro rival": case "Tiro a puerta rival": case "Gol en contra": f.TirosContra++; break;
 							case "Recuperación": f.Recuperaciones++; break;
 							case "Pérdida": f.Perdidas++; break;
 							case "Falta recibida": f.FaltasRecibidas++; break;
@@ -403,10 +412,10 @@ namespace AnalizadorMatch.App.ViewModels
 
 			// KPI y comparativa con el rival
 			int goalsFor = N ("Gol a favor"), goalsAgainst = N ("Gol en contra");
-			int shots = N ("Tiro", "Tiro a puerta", "Tiro bloqueado"), onTarget = N ("Tiro a puerta");
+			int shots = N (shotNames), onTarget = N (onTargetNames);
 			int losses = N ("Pérdida"), recoveries = N ("Recuperación");
 			int fouls = N ("Falta cometida"), foulsReceived = N ("Falta recibida");
-			int rivalShots = N ("Tiro rival", "Tiro a puerta rival"), rivalOnTarget = N ("Tiro a puerta rival");
+			int rivalShots = N (rivalShotNames), rivalOnTarget = N (rivalOnTargetNames);
 			int pct = shots == 0 ? 0 : (int)Math.Round (100.0 * onTarget / shots);
 			r.Cards = new List<(string, string, string)> {
 				("GOLES · LOCAL – VISITANTE", goalsFor + " – " + goalsAgainst, local + " – " + visitor),
@@ -452,7 +461,8 @@ namespace AnalizadorMatch.App.ViewModels
 			var lines = PlayerRows.Select (x => new PlayerLine {
 				Label = x.Label, Ms = minutesOf.GetValueOrDefault (x.Label), Plus = plusOf.GetValueOrDefault (x.Label), Events = x.Events,
 				Shots = x.Shots, OnTarget = x.OnTarget, Goals = x.Goals, Losses = x.Losses, Recoveries = x.Recoveries,
-				FoulsCommitted = x.FoulsCommitted, FoulsReceived = x.FoulsReceived, Saves = x.Saves, Custom = CustomOf (x.Label) }).ToList ();
+				FoulsCommitted = x.FoulsCommitted, FoulsReceived = x.FoulsReceived, Saves = x.Saves, Yellow = x.Yellow, Red = x.Red,
+				Custom = CustomOf (x.Label) }).ToList ();
 			var withEvents = new HashSet<string> (PlayerRows.Select (x => x.Label));
 			foreach (var m in localMinutes.Where (m => !withEvents.Contains (m.Label)))
 				lines.Add (new PlayerLine { Label = m.Label, Ms = m.Ms, Plus = m.For - m.Against, Custom = CustomOf (m.Label) });
@@ -514,7 +524,7 @@ namespace AnalizadorMatch.App.ViewModels
 			m.Periods.AddRange ((PeriodRows ?? new List<PeriodStatRow> ())
 				.Select (x => new AnalizadorMatch.App.Export.PdfPeriod (x.Name, x.Events, x.Goals, x.Shots, x.FoulsCommitted, x.FoulsReceived)));
 			m.Players.AddRange (rep.Lines.Select (p => new AnalizadorMatch.App.Export.PdfPlayer (p.Label, Mmss (p.Ms), p.Events, p.Shots, p.OnTarget,
-				p.Goals, p.Losses, p.Recoveries, p.FoulsCommitted, p.FoulsReceived, p.Saves, p.Plus, rep.PirOf (p), rep.Per20 (p))));
+				p.Goals, p.Losses, p.Recoveries, p.FoulsCommitted, p.FoulsReceived, p.Saves, p.Plus, rep.PirOf (p), rep.Per20 (p), p.Yellow, p.Red)));
 			m.Fives.AddRange (rep.LocalFives.Select (f => new AnalizadorMatch.App.Export.PdfFive (f.Label, f.Minutes, f.For, f.Against,
 				rep.Dom (rep.FiveOf (f.Label)), rep.Rend (f))));
 			m.Maps.AddRange (rep.Maps.Select (x => (x.Title + " (" + x.Count + " eventos)", x.Png)));
@@ -622,14 +632,17 @@ namespace AnalizadorMatch.App.ViewModels
 			var localMinutes = rep.LocalMinutes;
 			var lines = rep.Lines;
 
-			int cBal = 12 + K, cPct = 13 + K, cPlus = 14 + K, cPir = 15 + K, cV20 = 16 + K, cWLab = 18 + K, cWVal = 19 + K;
+			// Tras las categorías personalizadas van las dos columnas de tarjetas
+			int KC = K + 2;
+			int cBal = 12 + KC, cPct = 13 + KC, cPlus = 14 + KC, cPir = 15 + KC, cV20 = 16 + KC, cWLab = 18 + KC, cWVal = 19 + KC;
 			var heads = new List<string> { "Jugador", "Minutos", "Eventos", "Tiros", "A puerta", "Goles", "Pérdidas", "Recuperaciones", "Faltas cometidas", "Faltas recibidas", "Paradas" };
 			heads.AddRange (customNames);
+			heads.AddRange (new[] { "Amarillas", "Rojas" });
 			heads.AddRange (new[] { "Balance balón", "Puntería", "+/− en pista", "Valoración (PIR)", "Val. / 20 min" });
 			var jRows = lines.Select (p => {
 				var row = new List<object> { p.Label, ExcelStyle.Days (p.Ms), p.Events, p.Shots, p.OnTarget, p.Goals, p.Losses, p.Recoveries, p.FoulsCommitted, p.FoulsReceived, p.Saves };
 				row.AddRange (customNames.Select (n => (object)(p.Custom.TryGetValue (n, out var c) ? c : 0)));
-				row.AddRange (new object[] { null, null, p.Plus, null, null });
+				row.AddRange (new object[] { p.Yellow, p.Red, null, null, p.Plus, null, null });
 				return row.ToArray ();
 			}).ToList ();
 			var jRange = ExcelStyle.Table (js, 1, heads.ToArray (), jRows, new Dictionary<int, string> { { 1, ExcelStyle.Clock }, { cPlus - 1, "+0;-0;0" } }, freeze: true);
@@ -658,7 +671,7 @@ namespace AnalizadorMatch.App.ViewModels
 			ExcelStyle.Note (js, weights.Count + 3, cWLab, cWVal, "Celdas amarillas: pesos editables. Si cambias uno, la valoración de todos los jugadores se recalcula.", 44);
 			if (lines.Count > 0) {
 				int tot = jLast + 1;
-				var sumCols = Enumerable.Range (2, 10).Concat (Enumerable.Range (12, K)).Concat (new[] { cBal, cPlus, cPir }).ToArray ();
+				var sumCols = Enumerable.Range (2, 10).Concat (Enumerable.Range (12, KC)).Concat (new[] { cBal, cPlus, cPir }).ToArray ();
 				ExcelStyle.SumRow (js, tot, 2, jLast, cV20, sumCols);
 				js.Cell (tot, 2).Style.NumberFormat.Format = ExcelStyle.Clock;
 				// Totales de equipo: puntería = a puerta / tiros; Val./20 min = PIR total por cada 20 min de jugador
@@ -672,7 +685,8 @@ namespace AnalizadorMatch.App.ViewModels
 				int leg = tot + 2;
 				string[] legend = {
 					"Balance balón: recuperaciones menos pérdidas. Positivo = gana más balones de los que pierde.",
-					"Puntería (%): tiros a puerta sobre el total de tiros.",
+					"Puntería (%): tiros a puerta sobre el total de tiros. Un gol cuenta como tiro a puerta.",
+					"Amarillas y Rojas: tarjetas del jugador. Rojas incluye la doble amarilla y la roja directa (expulsión).",
 					"+/− en pista: goles del equipo a favor menos en contra mientras el jugador estaba sobre la pista.",
 					"Valoración (PIR futsal): índice global de impacto, calculado con la tabla de pesos amarilla situada a la derecha.",
 					"Val. / 20 min: valoración proyectada a 20 minutos, para comparar titulares y suplentes. Solo se calcula con al menos 3 minutos. En la fila Total: PIR total por cada 20 minutos de jugador.",
