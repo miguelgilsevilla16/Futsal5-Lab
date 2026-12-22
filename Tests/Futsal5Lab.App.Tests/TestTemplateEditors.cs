@@ -272,5 +272,17 @@ namespace Futsal5Lab.App.Tests
 			vm.Section = Section.Projects;
 			Assert.That (new AppServices (dir).Teams.Load ("Dos").List.Single ().Number, Is.EqualTo (3));
 		}
+	
+		[AvaloniaTest]
+		public void NewProjectDefaultsToOwnTeamAgainstTheGenericVisitor ()
+		{
+			var services = new AppServices (dir);
+			var vm = new MainWindowViewModel (new ProjectsViewModel (services, p => null), null);
+			vm.Teams.NewName = "Auditoría";
+			vm.Teams.NewCommand.Execute (null);
+			var form = new ProjectsViewModel (new AppServices (dir), p => null);
+			Assert.That (form.HomeTeam, Is.EqualTo ("Auditoría"));
+			Assert.That (form.AwayTeam, Is.EqualTo ("Equipo visitante"));
+		}
 	}
 }

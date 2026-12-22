@@ -154,8 +154,14 @@ namespace Futsal5Lab.App.ViewModels
 				Futsal5Lab.App.Templates.FutsalTemplate.NAME : DashboardNames.FirstOrDefault ());
 			OnPropertyChanged (nameof (NewPartnerChoices));
 			OnPropertyChanged (nameof (EditPartnerChoices));
-			HomeTeam = HomeTeam ?? TeamNames.FirstOrDefault ();
-			AwayTeam = AwayTeam ?? TeamNames.Skip (1).FirstOrDefault () ?? HomeTeam;
+			// Local: el primer equipo propio (si hay); visitante: la plantilla genérica de visitante.
+			// Antes se elegían por orden alfabético y un equipo propio desplazaba al visitante.
+			var names = TeamNames;
+			var own = names.Where (n => !services.Teams.IsSystem (n)).ToList ();
+			HomeTeam = HomeTeam ?? own.FirstOrDefault () ?? names.FirstOrDefault ();
+			AwayTeam = AwayTeam ?? names.Where (n => n != HomeTeam && services.Teams.IsSystem (n))
+				.OrderByDescending (n => n.Contains ("visitante", StringComparison.OrdinalIgnoreCase)).FirstOrDefault ()
+				?? names.FirstOrDefault (n => n != HomeTeam) ?? HomeTeam;
 		}
 
 		/// <summary>Proyecto con la otra parte del mismo partido, o null si no hay o no se puede abrir.</summary>
