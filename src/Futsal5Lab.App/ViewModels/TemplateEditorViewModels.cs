@@ -354,7 +354,7 @@ namespace Futsal5Lab.App.ViewModels
 
 		protected override string ApplyRows ()
 		{
-			var keys = new HashSet<string> ();
+			var keys = new Dictionary<string, string> ();
 			var rows = Rows.Where (r => !r.IsNew).ToList ();
 			foreach (var r in rows) {
 				if (string.IsNullOrWhiteSpace (r.Name))
@@ -364,8 +364,10 @@ namespace Futsal5Lab.App.ViewModels
 				var k = ParseKey (r.Key);
 				if (k == null)
 					return "Tecla no válida en «" + r.Name + "» (una letra o número, con ⇧ opcional).";
-				if (k.Defined && !keys.Add (k.ToString ()))
-					return "La tecla " + r.Key + " está repetida.";
+				if (k.Defined && keys.TryGetValue (k.ToString (), out var other))
+					return "La tecla " + r.Key + " de «" + r.Name.Trim () + "» ya la usa «" + other + "».";
+				if (k.Defined)
+					keys [k.ToString ()] = r.Name.Trim ();
 				if (r.UsesField == null)
 					return "Indique si «" + r.Name + "» se marca en el campo (columna Campo: Sí o No).";
 			}

@@ -53,7 +53,7 @@ namespace Futsal5Lab.App.Tests
 			nr.Color = "#AA3355";
 			nr.Key = "s"; // repetida con Salida de presión
 			ed.SaveCommand.Execute (null);
-			Assert.That (ed.Message, Does.Contain ("repetida"));
+			Assert.That (ed.Message, Does.Contain ("ya la usa «Salida editada»"));
 			nr.Key = "⇧9";
 			nr.SetFieldCommand.Execute ("1");
 			ed.SaveCommand.Execute (null);
