@@ -58,6 +58,32 @@ namespace Tests.App
 			Dispatcher.UIThread.RunJobs ();
 		}
 
+		// Probado en Windows (22/12/2026): en el nombre de una plantilla nueva no se podía borrar con Retroceso
+		[AvaloniaTest]
+		public void EditingKeysWorkInsideTextBoxesInEverySection ()
+		{
+			Open ();
+			foreach (var section in new [] { Section.Teams, Section.Analysis, Section.Projects }) {
+				vm.Section = section;
+				Dispatcher.UIThread.RunJobs ();
+				var box = new TextBox ();
+				((Panel)w.Content).Children.Add (box);
+				box.Focus ();
+				Dispatcher.UIThread.RunJobs ();
+				w.KeyTextInput ("Mi plantilla");
+				Dispatcher.UIThread.RunJobs ();
+				w.KeyPress (Key.Back, RawInputModifiers.None, PhysicalKey.Backspace, null);
+				w.KeyPress (Key.Left, RawInputModifiers.None, PhysicalKey.ArrowLeft, null);
+				w.KeyPress (Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, null);
+				w.KeyPress (Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+				w.KeyTextInput (" ");
+				Dispatcher.UIThread.RunJobs ();
+				Assert.That (box.Text, Is.EqualTo ("Mi plantil "), section + ": Retroceso, flecha, Supr y espacio editan el texto");
+				Assert.That (fake.Playing, Is.False, section + ": el espacio no reproduce");
+				((Panel)w.Content).Children.Remove (box);
+			}
+		}
+
 		[AvaloniaTest]
 		public void DisciplineKeysTagCards ()
 		{

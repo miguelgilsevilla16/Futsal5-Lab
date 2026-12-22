@@ -440,6 +440,13 @@ namespace Futsal5Lab.App.ViewModels
 		/// Espacio en otra pestaña, donde no se ve el vídeo.</summary>
 		bool PlayerKeysOn => IsAnalysis && Zone?.Asking != true && !Search.IsOpen && !ShortcutsOpen && TextFocused?.Invoke () != true;
 
+		/// <summary>Flechas: un fotograma o un salto, solo en Análisis (en otra pestaña el vídeo no se ve).</summary>
+		public System.Windows.Input.ICommand PlayerKey (System.Windows.Input.ICommand c) =>
+			new RelayCommand (() => {
+				if (PlayerKeysOn && c?.CanExecute (null) == true)
+					c.Execute (null);
+			});
+
 		/// <summary>Espacio: reproducir o pausar.</summary>
 		[RelayCommand]
 		void PlayPauseKey ()

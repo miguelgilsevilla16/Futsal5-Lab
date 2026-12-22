@@ -26,6 +26,7 @@ namespace Futsal5Lab.App.Views
 		public MainWindow ()
 		{
 			InitializeComponent ();
+			AddHandler (KeyDownEvent, OnEditorKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 			AddHandler (KeyDownEvent, OnTagKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 			// Esc llega ya gestionada por Avalonia: este manejador la recibe igualmente para cerrar los atajos
 			AddHandler (KeyDownEvent, (s, e) => {
@@ -166,6 +167,39 @@ namespace Futsal5Lab.App.Views
 		}
 
 		/// <summary>Atajos del panel de etiquetado (letras y números; con Mayús o Ctrl como en el Programa A).</summary>
+		/// <summary>Teclas de reproductor y de deshacer. Antes eran atajos de la ventana y se las quitaban a los campos
+		/// de texto: Retroceso, Supr, flechas y Ctrl+Z no funcionaban al escribir un nombre (probado en Windows, 22/12/2026).
+		/// Con un campo de texto con el foco no se tocan; en el resto, igual que antes (también con un botón con el foco).</summary>
+		void OnEditorKey (object sender, Avalonia.Input.KeyEventArgs e)
+		{
+			if (e.Handled || DataContext is not MainWindowViewModel vm)
+				return;
+			if (TopLevel.GetTopLevel (this)?.FocusManager?.GetFocusedElement () is TextBox)
+				return;
+			var none = Avalonia.Input.KeyModifiers.None;
+			var shift = Avalonia.Input.KeyModifiers.Shift;
+			var ctrl = Avalonia.Input.KeyModifiers.Control;
+			System.Windows.Input.ICommand c = (e.Key, e.KeyModifiers) switch {
+				(Avalonia.Input.Key.Space, var m) when m == none => vm.PlayPauseKeyCommand,
+				(Avalonia.Input.Key.Enter, var m) when m == none => vm.PlaySelectedKeyCommand,
+				(Avalonia.Input.Key.Delete, var m) when m == none => vm.DeleteSelectedKeyCommand,
+				(Avalonia.Input.Key.Back, var m) when m == none => vm.DeleteSelectedKeyCommand,
+				(Avalonia.Input.Key.Right, var m) when m == none => vm.PlayerKey (vm.Player?.NextFrameCommand),
+				(Avalonia.Input.Key.Left, var m) when m == none => vm.PlayerKey (vm.Player?.PreviousFrameCommand),
+				(Avalonia.Input.Key.Right, var m) when m == shift => vm.PlayerKey (vm.Player?.SkipForwardCommand),
+				(Avalonia.Input.Key.Left, var m) when m == shift => vm.PlayerKey (vm.Player?.SkipBackCommand),
+				(Avalonia.Input.Key.Z, var m) when m == ctrl => vm.UndoCommand,
+				(Avalonia.Input.Key.Y, var m) when m == ctrl => vm.RedoCommand,
+				(Avalonia.Input.Key.Z, var m) when m == (ctrl | shift) => vm.RedoCommand,
+				_ => null
+			};
+			if (c == null)
+				return;
+			if (c.CanExecute (null))
+				c.Execute (null);
+			e.Handled = true;
+		}
+
 		void OnTagKey (object sender, Avalonia.Input.KeyEventArgs e)
 		{
 			var vm = DataContext as MainWindowViewModel;
