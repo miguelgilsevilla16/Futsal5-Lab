@@ -445,6 +445,9 @@
         <Button DockPanel.Dock="Right" Name="ShortcutsButton" Padding="8,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding ToggleShortcutsCommand}"
                 Content="? Atajos de teclado" ToolTip.Tip="Ver las teclas de cada evento y los atajos de la aplicación"/>
         <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+          <!-- Confirmación del autoguardado del partido -->
+          <TextBlock Name="SavedText" Text="{Binding SavedNotice}" Classes="secondary" FontSize="{StaticResource AmFontSizeSmall}" VerticalAlignment="Center"
+                     IsVisible="{Binding SavedNotice, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="Cada cambio del partido se guarda solo en el momento"/>
           <!-- Error: la app sigue abierta; el detalle está en el registro -->
           <Border Name="ErrorBar" IsVisible="{Binding ErrorNotice, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#6B2422" CornerRadius="3" Padding="8,0">
             <StackPanel Orientation="Horizontal" Spacing="8">

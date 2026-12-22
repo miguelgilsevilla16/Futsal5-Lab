@@ -41,5 +41,41 @@ namespace Futsal5Lab.App.Views
 			if (path != null)
 				VM.VideoPath = path;
 		}
+	
+		async void OnExport (object sender, RoutedEventArgs e)
+		{
+			if (VM.Selected == null)
+				return;
+			var file = await TopLevel.GetTopLevel (this).StorageProvider.SaveFilePickerAsync (new FilePickerSaveOptions {
+				Title = "Exportar partido", SuggestedFileName = VM.ExportFileName, DefaultExtension = "f5l",
+				FileTypeChoices = new[] { new FilePickerFileType ("Partido de Futsal5 Lab") { Patterns = new[] { "*.f5l" } } }
+			});
+			var path = file?.TryGetLocalPath ();
+			if (path != null)
+				VM.ExportTo (path);
+		}
+
+		async void OnImport (object sender, RoutedEventArgs e)
+		{
+			var files = await TopLevel.GetTopLevel (this).StorageProvider.OpenFilePickerAsync (new FilePickerOpenOptions {
+				Title = "Importar partido", AllowMultiple = false,
+				FileTypeFilter = new[] { new FilePickerFileType ("Partido (.f5l, .lgm)") { Patterns = new[] { "*.f5l", "*.lgm" } }, FilePickerFileTypes.All }
+			});
+			var path = files.FirstOrDefault ()?.TryGetLocalPath ();
+			if (path != null)
+				VM.ImportFrom (path);
+		}
+
+		async void OnRelink (object sender, RoutedEventArgs e)
+		{
+			var files = await TopLevel.GetTopLevel (this).StorageProvider.OpenFilePickerAsync (new FilePickerOpenOptions {
+				Title = "Buscar el vídeo del partido", AllowMultiple = false,
+				FileTypeFilter = new[] { new FilePickerFileType ("Vídeo") { Patterns = new[] { "*.mp4", "*.mkv", "*.mov", "*.avi", "*.mts", "*.m2ts", "*.ts", "*.mpg", "*.wmv", "*.webm" } },
+					FilePickerFileTypes.All }
+			});
+			var path = files.FirstOrDefault ()?.TryGetLocalPath ();
+			if (path != null)
+				VM.Relink (path);
+		}
 	}
 }

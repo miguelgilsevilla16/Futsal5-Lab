@@ -16,5 +16,10 @@ public class TestsSetup
 {
 	// Las pruebas crean proyectos con un descubridor falso e inmediato: sin hilo aparte, para que «Crear» termine al momento.
 	[OneTimeSetUp]
-	public void RunDiscoveryInline () => ProjectsViewModel.Background = f => Task.FromResult (f ());
+	public void RunDiscoveryInline ()
+	{
+		ProjectsViewModel.Background = f => Task.FromResult (f ());
+		// Los vídeos de las pruebas son rutas ficticias: cuentan como presentes salvo en la prueba que lo comprueba
+		ProjectsViewModel.VideoExists = path => true;
+	}
 }

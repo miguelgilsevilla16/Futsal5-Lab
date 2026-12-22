@@ -116,6 +116,90 @@ namespace Tests.App
 			Assert.That (vm.Error, Does.Contain ("formato no válido"));
 			Assert.That (vm.Projects, Is.Empty);
 		}
+		// Primera versión: llevar un partido a otro ordenador (sin el vídeo) y volver a enlazar el vídeo
+		[Test]
+		public void MatchesAreExportedImportedAndTheVideoRelinked ()
+		{
+			var exists = ProjectsViewModel.VideoExists;
+			ProjectsViewModel.VideoExists = File.Exists;
+			try {
+				ExportImportAndRelink ();
+			} finally {
+				ProjectsViewModel.VideoExists = exists;
+			}
+		}
+
+		[Test]
+		public void SavingShowsTheSavedNoticeWithTheTime ()
+		{
+			var projects = new ProjectsViewModel (new AppServices (dir), FakeDiscover);
+			var main = new MainWindowViewModel (projects, null) { Now = () => new DateTime (2026, 12, 22, 18, 5, 0) };
+			Assert.That (main.SavedNotice, Is.Null);
+			Project opened = null;
+			projects.ProjectOpened += p => opened = p;
+			projects.VideoPath = "/videos/j1.mp4";
+			projects.CreateCommand.Execute (null);
+			projects.Save (opened);
+			Assert.That (main.SavedNotice, Is.EqualTo ("✓ Guardado 18:05"));
+		}
+
+		void ExportImportAndRelink ()
+		{
+			Directory.CreateDirectory (dir);
+			string video = Path.Combine (dir, "partido.mp4");
+			File.WriteAllText (video, "x");
+			var vm = new ProjectsViewModel (new AppServices (Path.Combine (dir, "a")), FakeDiscover);
+			vm.VideoPath = video;
+			vm.CreateCommand.Execute (null);
+			vm.Refresh ();
+			vm.Selected = vm.Projects [0];
+			Assert.That (vm.SelectedVideoMissing, Is.False);
+			Assert.That (vm.ExportFileName, Does.EndWith (".f5l"));
+
+			// Exportar e importar en «otro ordenador», con el vídeo copiado junto al fichero
+			string outDir = Path.Combine (dir, "usb");
+			Directory.CreateDirectory (outDir);
+			string f5l = Path.Combine (outDir, "partido.f5l");
+			vm.ExportTo (f5l);
+			Assert.That (vm.ListMessage, Does.StartWith ("Exportado"));
+			File.Copy (video, Path.Combine (outDir, "partido.mp4"));
+			File.Delete (video);
+			var other = new ProjectsViewModel (new AppServices (Path.Combine (dir, "b")), FakeDiscover);
+			other.ImportFrom (f5l);
+			Assert.That (other.Projects.Count, Is.EqualTo (1));
+			Assert.That (other.SelectedVideo, Is.EqualTo (Path.Combine (outDir, "partido.mp4")), "vídeo encontrado junto al fichero");
+			Assert.That (other.ListMessage, Is.EqualTo ("Importado."));
+
+			// Importarlo otra vez entra como copia, sin pisar el que había
+			other.ImportFrom (f5l);
+			Assert.That (other.Projects.Count, Is.EqualTo (2));
+			Assert.That (other.ListMessage, Does.Contain ("copia"));
+
+			// En el ordenador original el vídeo ya no está: no se abre y se puede buscar
+			vm.Refresh ();
+			vm.Selected = vm.Projects [0];
+			Assert.That (vm.SelectedVideoMissing, Is.True);
+			Project opened = null;
+			vm.ProjectOpened += p => opened = p;
+			vm.OpenCommand.Execute (null);
+			Assert.That (opened, Is.Null);
+			Assert.That (vm.ListMessage, Does.Contain ("Buscar vídeo"));
+			vm.Relink (Path.Combine (outDir, "partido.mp4"));
+			Assert.That (vm.SelectedVideoMissing, Is.False);
+			vm.OpenCommand.Execute (null);
+			Assert.That (opened, Is.Not.Null);
+
+			// Un proyecto de LongoMatch (.lgm, con sus nombres de tipo) también se importa; un fichero cualquiera no
+			string lgm = Path.Combine (outDir, "viejo.lgm");
+			File.WriteAllText (lgm, File.ReadAllText (f5l).Replace ("Futsal5Lab.", "LongoMatch."));
+			other.ImportFrom (lgm);
+			Assert.That (other.Projects.Count, Is.EqualTo (3));
+			string junk = Path.Combine (outDir, "nota.f5l");
+			File.WriteAllText (junk, "hola");
+			other.ImportFrom (junk);
+			Assert.That (other.ListMessage, Does.Contain ("no es un partido válido"));
+			Assert.That (other.Projects.Count, Is.EqualTo (3));
+		}
 	}
 }
 
@@ -129,6 +213,9 @@ namespace Tests.App
 
 	public class TestProjectsUi
 	{
+		static T Named<T> (Control root, string name) where T : Control =>
+			System.Linq.Enumerable.First (System.Linq.Enumerable.OfType<T> (Avalonia.VisualTree.VisualExtensions.GetVisualDescendants (root)), c => c.Name == name);
+
 		[AvaloniaTest]
 		public void CreatingAProjectOpensItInAnalysis ()
 		{
@@ -158,9 +245,33 @@ namespace Tests.App
 				Dispatcher.UIThread.RunJobs ();
 				if (!string.IsNullOrEmpty (shots))
 					w.CaptureRenderedFrame ().Save (Path.Combine (shots, "analisis.png"));
+				Assert.That (w.FindControl<TextBlock> ("SavedText").IsVisible, Is.True, "aviso «Guardado» tras etiquetar");
+
+				// En Proyectos: exportar e importar a la vista; «Buscar vídeo…» solo si falta el vídeo
+				vm.ShowSectionCommand.Execute (Section.Projects);
+				projects.Selected = projects.Projects [0];
+				Dispatcher.UIThread.RunJobs ();
+				Assert.That (Named<Button> (w, "ExportButton").IsEffectivelyEnabled, Is.True);
+				Assert.That (Named<Button> (w, "ImportButton").IsVisible, Is.True);
+				Assert.That (Named<Button> (w, "RelinkButton").IsVisible, Is.False);
+				var exists = ProjectsViewModel.VideoExists;
+				try {
+					ProjectsViewModel.VideoExists = f => false;
+					projects.Selected = null;
+					projects.Selected = projects.Projects [0];
+					projects.OpenCommand.Execute (null);
+					Dispatcher.UIThread.RunJobs ();
+					Assert.That (Named<Button> (w, "RelinkButton").IsVisible, Is.True);
+					Assert.That (Named<TextBlock> (w, "ListMessageText").IsVisible, Is.True);
+					if (!string.IsNullOrEmpty (shots))
+						w.CaptureRenderedFrame ().Save (Path.Combine (shots, "proyectos-sin-video.png"));
+				} finally {
+					ProjectsViewModel.VideoExists = exists;
+				}
 			} finally {
 				Directory.Delete (dir, true);
 			}
 		}
+	
 	}
 }

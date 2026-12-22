@@ -17,7 +17,9 @@ Windows puede avisar de que el instalador no está firmado («Windows protegió 
 - Quinteto inicial, cambios (sale/entra), portero-jugador con su tiempo y tarjetas con inferioridad de 2 minutos.
 - Estadísticas del partido, de jugadores (minutos, +/−, valoración PIR, tarjetas) y de quintetos.
 - Exportación a Excel y a PDF; resumen de temporada.
-- Exportación de clips.
+- Exportación de clips y listas guardadas.
+- Exportar e importar partidos (`.f5l`, también proyectos `.lgm` de LongoMatch) para llevarlos a otro ordenador; «Buscar vídeo…» si el vídeo se ha movido.
+- Autoguardado de cada cambio, con el aviso «✓ Guardado» en la barra de estado.
 - Plantilla del equipo escrita o pegada de una vez («Pegar plantilla…» en Equipos).
 - Acerca de (versión, licencia, código fuente), aviso si algo falla con acceso al registro, y aviso de versiones nuevas (se puede desactivar).
 

@@ -14,6 +14,9 @@
             <Button AutomationProperties.Name="Abrir" Name="OpenButton" Command="{Binding OpenCommand}" ToolTip.Tip="Abrir proyecto (Intro)">
               <StackPanel Orientation="Horizontal" Spacing="4"><svg:Svg Classes="icon" Path="/Assets/icons/folder-open.svg"/><TextBlock Text="Abrir"/></StackPanel>
             </Button>
+            <Button Name="RelinkButton" Click="OnRelink" IsVisible="{Binding SelectedVideoMissing}" ToolTip.Tip="El vídeo de este proyecto no está en su sitio: elegir dónde está ahora">Buscar vídeo…</Button>
+            <Button Name="ExportButton" Click="OnExport" IsEnabled="{Binding HasSelection}" ToolTip.Tip="Guardar el partido en un fichero .f5l para llevarlo a otro ordenador (el vídeo se copia aparte)">Exportar…</Button>
+            <Button Name="ImportButton" Click="OnImport" ToolTip.Tip="Añadir un partido exportado (.f5l) o un proyecto de LongoMatch (.lgm)">Importar…</Button>
             <Button AutomationProperties.Name="Eliminar proyecto" Name="DeleteButton" Command="{Binding DeleteCommand}" ToolTip.Tip="Eliminar proyecto (pide confirmación)">
               <TextBlock Text="{Binding ConfirmDelete, Converter={x:Static vm:Converters.DeleteLabel}}"/>
             </Button>
@@ -21,6 +24,8 @@
           <TextBlock Classes="pane-title" Text="PROYECTOS"/>
         </DockPanel>
       </Border>
+      <TextBlock DockPanel.Dock="Top" Name="ListMessageText" Text="{Binding ListMessage}" IsVisible="{Binding ListMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
+                 Classes="secondary" TextWrapping="Wrap" Margin="8,6"/>
       <!-- Partido: parte del vídeo, duración, otra parte, competición y temporada del proyecto seleccionado -->
       <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0" Padding="8" IsVisible="{Binding HasSelection}">
         <StackPanel Spacing="4">

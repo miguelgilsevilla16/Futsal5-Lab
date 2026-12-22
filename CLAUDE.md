@@ -84,3 +84,11 @@ En Windows hace falta el runtime de GStreamer 1.x (MSVC x64) en el PATH para los
      luego confirmación del usuario (recorte ampliado + valor leído). No prometer 100 %: siempre confirmación y corrección.
   4) Zona dedicada «Marcador» en la interfaz (fuera del vídeo): reloj de partido, goles, faltas, parte, sincronizado con la
      posición del vídeo; con miniatura del recorte real para comprobar.
+
+## Estado al 22/12/2026 (1.0 casi lista)
+- Hecho: exportar/importar partidos (.f5l y .lgm), «Buscar vídeo…», aviso «✓ Guardado», fila vacía en editores con guardado al salir.
+- `ProjectsViewModel.VideoExists` es inyectable: las pruebas lo ponen a «siempre existe» (TestsSetup).
+- Pendiente: probar en el PC del usuario los últimos cambios (el portable de Descargas no los tiene); borrar datos de prueba
+  «Auditoría» y «Panel auditoría»; el usuario borra el borrador de release viejo, lanza el workflow con release ✓, hace público el repo y publica.
+- Para 1.1: abrir un proyecto congela unos segundos; cerrar la app tarda ~5 s.
+

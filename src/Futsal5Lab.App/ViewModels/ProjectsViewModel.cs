@@ -178,10 +178,18 @@ namespace Futsal5Lab.App.ViewModels
 		}
 
 		/// <summary>Guarda los cambios del proyecto abierto en la base de datos.</summary>
-		public void Save (Project p) => services.DB.UpdateProject (p);
+		/// <summary>Se lanza tras guardar un proyecto en disco (para el aviso «Guardado» de la barra de estado).</summary>
+		public event Action Saved;
+
+		public void Save (Project p)
+		{
+			services.DB.UpdateProject (p);
+			Saved?.Invoke ();
+		}
 
 		partial void OnSelectedChanged (ProjectDescription value)
 		{
+			OnPropertyChanged (nameof (SelectedVideoMissing));
 			ConfirmDelete = false;
 			EditMessage = null;
 			OnPropertyChanged (nameof (EditPartnerChoices));
@@ -216,10 +224,110 @@ namespace Futsal5Lab.App.ViewModels
 			}
 		}
 
+		// --- Exportar e importar partidos, y volver a enlazar el vídeo ---
+
+		/// <summary>Extensión de un partido exportado (el mismo JSON que se guarda, sin el vídeo).</summary>
+		public const string EXPORT_EXT = ".f5l";
+
+		/// <summary>Avisos de las acciones de la lista (exportar, importar, vídeo).</summary>
+		[ObservableProperty] string listMessage;
+
+		/// <summary>Vídeo del proyecto seleccionado, o null.</summary>
+		public string SelectedVideo => Selected?.FileSet?.FirstOrDefault ()?.FilePath;
+
+		/// <summary>El vídeo del proyecto seleccionado no está en su sitio (se ha movido o el partido viene de otro ordenador).</summary>
+		public bool SelectedVideoMissing => Selected != null && !VideoExists (SelectedVideo ?? "");
+
+		/// <summary>Comprueba si un vídeo existe (las pruebas con vídeos ficticios lo sustituyen).</summary>
+		public static Func<string, bool> VideoExists = System.IO.File.Exists;
+
+		/// <summary>Nombre de fichero propuesto al exportar el partido seleccionado.</summary>
+		public string ExportFileName => Selected == null ? "partido" + EXPORT_EXT :
+			string.Concat (((Selected.LocalName ?? "Local") + " - " + (Selected.VisitorName ?? "Visitante") + " " +
+				Selected.MatchDate.ToLocalTime ().ToString ("yyyy-MM-dd")).Split (System.IO.Path.GetInvalidFileNameChars ())) + EXPORT_EXT;
+
+		/// <summary>Guarda el partido seleccionado en un fichero para llevarlo a otro ordenador (sin el vídeo).</summary>
+		public void ExportTo (string path)
+		{
+			try {
+				var p = services.DB.GetProject (Selected.ProjectID);
+				Futsal5Lab.Core.Common.Serializer.Save (p, path);
+				ListMessage = "Exportado a «" + System.IO.Path.GetFileName (path) + "». El vídeo no va dentro: cópielo aparte.";
+			} catch (Exception ex) {
+				ListMessage = "No se pudo exportar: " + ex.Message;
+			}
+		}
+
+		/// <summary>Añade un partido exportado (.f5l) o un proyecto de LongoMatch 1.1 (.lgm). Si ya existe, entra como copia.
+		/// Si su vídeo no está, se busca uno con el mismo nombre junto al fichero importado.</summary>
+		public void ImportFrom (string path)
+		{
+			Project p;
+			try {
+				p = Futsal5Lab.Core.Common.Serializer.Load<Project> (path);
+			} catch (Exception) {
+				p = null;
+			}
+			if (p?.Description == null) {
+				ListMessage = "«" + System.IO.Path.GetFileName (path) + "» no es un partido válido.";
+				return;
+			}
+			bool copy = services.DB.GetAllProjects ().Any (d => d.ProjectID == p.ID);
+			if (copy || p.ID == Guid.Empty) {
+				p.ID = Guid.NewGuid ();
+				p.Description.ID = p.ID;
+			}
+			p.Description.ProjectID = p.ID;
+			if (p.Description.MatchPartner != Guid.Empty && !services.DB.GetAllProjects ().Any (d => d.ProjectID == p.Description.MatchPartner))
+				p.Description.MatchPartner = Guid.Empty;
+			var file = p.Description.FileSet?.FirstOrDefault ();
+			if (file != null && !VideoExists (file.FilePath ?? "")) {
+				string beside = System.IO.Path.Combine (System.IO.Path.GetDirectoryName (System.IO.Path.GetFullPath (path)) ?? "",
+					System.IO.Path.GetFileName ((file.FilePath ?? "").Replace ('\\', '/')));
+				if (System.IO.File.Exists (beside))
+					file.FilePath = beside;
+			}
+			try {
+				services.DB.AddProject (p);
+			} catch (Exception ex) {
+				ListMessage = "No se pudo importar: " + ex.Message;
+				return;
+			}
+			Refresh ();
+			Selected = Projects.FirstOrDefault (x => x.ProjectID == p.ID);
+			ListMessage = "Importado" + (copy ? " como copia (ya tenía ese partido)" : "") + "." +
+				(SelectedVideoMissing ? " No se encuentra su vídeo: elíjalo con «Buscar vídeo…»." : "");
+		}
+
+		/// <summary>Cambia el vídeo del proyecto seleccionado (vídeo movido o partido importado).</summary>
+		public void Relink (string video)
+		{
+			try {
+				var id = Selected.ProjectID;
+				var p = services.DB.GetProject (id);
+				var file = p.Description.FileSet?.FirstOrDefault ();
+				if (file == null) {
+					ListMessage = "Este proyecto no tiene vídeo que cambiar.";
+					return;
+				}
+				file.FilePath = video;
+				services.DB.UpdateProject (p);
+				Refresh ();
+				Selected = Projects.FirstOrDefault (x => x.ProjectID == id);
+				ListMessage = "Vídeo cambiado a «" + System.IO.Path.GetFileName (video) + "».";
+			} catch (Exception ex) {
+				ListMessage = "No se pudo cambiar el vídeo: " + ex.Message;
+			}
+		}
+
 		[RelayCommand (CanExecute = nameof (HasSelection))]
 		void Open ()
 		{
 			Error = null;
+			if (SelectedVideoMissing) {
+				ListMessage = "No se encuentra el vídeo «" + System.IO.Path.GetFileName (SelectedVideo ?? "") + "». Elíjalo con «Buscar vídeo…».";
+				return;
+			}
 			try {
 				ProjectOpened?.Invoke (services.DB.GetProject (Selected.ProjectID));
 			} catch (Exception ex) {

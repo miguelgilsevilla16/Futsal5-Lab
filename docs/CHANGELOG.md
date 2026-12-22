@@ -1,4 +1,4 @@
-# Historial de versiones — AnalizadorMatch
+# Historial de versiones — Futsal5 Lab
 
 ## 1.0.0 (22/12/2026)
 **Nuevo nombre: Futsal5 Lab** (antes AnalizadorMatch). Ejecutable, instalador (`Futsal5Lab-1.0.0-setup-win64.exe`), proyectos de código y espacios de nombres pasan a `Futsal5Lab`. Al abrir, las carpetas de datos antiguas (Documentos y AppData\Local) se trasladan a las nuevas; los ficheros guardados con el nombre anterior o por LongoMatch se siguen abriendo.
@@ -16,6 +16,11 @@ Primera versión pública. Notas en `docs/NOTAS-VERSION.md`.
 - Un error de la interfaz ya no cierra la app: aviso en la barra de estado con «Abrir carpeta del registro»; aviso si la sesión anterior terminó por un error.
 - Aviso de versión nueva (consulta la última release de GitHub; desactivable).
 - Resultado real en la lista de proyectos y la temporada (antes siempre 0-0); las tarjetas restan en la valoración (amarilla −1, roja −3).
+- Exportar e importar partidos (Proyectos › «Exportar…» / «Importar…»): fichero `.f5l` sin el vídeo; también importa proyectos `.lgm` de LongoMatch 1.1. Si el partido ya existe entra como copia; el vídeo se busca junto al fichero importado.
+- Vídeo movido o de otro ordenador: el proyecto no se abre a ciegas; aviso y botón «Buscar vídeo…» para enlazarlo de nuevo.
+- Aviso «✓ Guardado HH:MM» en la barra de estado: cada cambio del partido se guarda solo.
+- Editores de equipos y paneles: fila vacía al final («Nuevo jugador…», «Nueva categoría…») que se convierte en fila real al escribir el nombre; sin dorsal propuesto. Los cambios se guardan solos al cambiar de plantilla, de sección o al cerrar (antes se perdían en silencio); si no se pueden guardar, se avisa y no se pierden.
+- Correcciones de la prueba como usuario (22/12/2026): «Duplicar» usa el nombre escrito; «Pegar plantilla» se cierra al aplicar; los campos de texto ya no se ponen negros al escribir; el aviso de tecla repetida dice qué categoría la usa; «Listas guardadas» se actualiza al guardar; equipos por defecto del partido nuevo (el propio de local, el genérico de visitante); el resumen de estadísticas cuenta el gol en contra como tiro rival; la temporada calcula el resultado de cada partido y su tabla de jugadores tiene cabecera.
 - Partido de prueba en Windows: marcador, quinteto, 12 eventos, cambio, portero-jugador (0:12), amarilla, roja con 2 minutos con uno menos, Excel (6 hojas) y PDF (4 páginas) correctos.
 
 ### Prueba de un partido en Windows (20/12/2026)

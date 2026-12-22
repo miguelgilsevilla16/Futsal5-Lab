@@ -31,4 +31,6 @@ Tras las acciones de juego se abre la pista: haz clic donde ocurrió y en el jug
 ## 5. Ver y sacar los datos
 En **Estadísticas** tienes el resumen, los jugadores (minutos, +/−, valoración, tarjetas) y los quintetos. **Exportar Excel** y **Exportar PDF** guardan el informe completo. En **Temporada** se suman todos los partidos de una competición.
 
-**Consejos.** El proyecto se guarda solo. En ⚙ (arriba a la derecha) están las preferencias, la versión y el registro de errores. **? Atajos de teclado** (abajo a la derecha) muestra todas las teclas. F1, F3 y F4 ocultan los paneles para ver el vídeo más grande.
+**Llevar un partido a otro ordenador.** En **Proyectos**, **Exportar…** guarda el partido en un fichero `.f5l` (el vídeo se copia aparte) e **Importar…** lo añade; también abre proyectos `.lgm` de LongoMatch. Si el vídeo no está en su sitio, **Buscar vídeo…** lo enlaza de nuevo.
+
+**Consejos.** El proyecto se guarda solo (abajo verás «✓ Guardado» con la hora). En ⚙ (arriba a la derecha) están las preferencias, la versión y el registro de errores. **? Atajos de teclado** (abajo a la derecha) muestra todas las teclas. F1, F3 y F4 ocultan los paneles para ver el vídeo más grande.

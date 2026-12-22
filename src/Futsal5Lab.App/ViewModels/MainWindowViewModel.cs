@@ -55,6 +55,7 @@ namespace Futsal5Lab.App.ViewModels
 			if (projects?.Services != null) {
 				Dashboards = new DashboardEditorViewModel (projects.Services);
 				Teams = new TeamEditorViewModel (projects.Services);
+				projects.Saved += () => SavedNotice = "✓ Guardado " + Now ().ToString ("HH:mm");
 				Dashboards.Changed += projects.TemplatesChanged;
 				Teams.Changed += projects.TemplatesChanged;
 				Season = new SeasonViewModel (projects);
@@ -158,6 +159,12 @@ namespace Futsal5Lab.App.ViewModels
 		[ObservableProperty] string errorNotice;
 		/// <summary>Aviso de versión nueva publicada.</summary>
 		[ObservableProperty] string updateNotice;
+
+		/// <summary>«✓ Guardado HH:MM»: cada cambio del partido abierto se guarda solo; esto lo confirma.</summary>
+		[ObservableProperty] string savedNotice;
+
+		/// <summary>Hora del aviso (las pruebas la fijan).</summary>
+		public Func<DateTime> Now { get; set; } = () => DateTime.Now;
 		string updateUrl;
 
 		public void ReportError (Exception ex)
