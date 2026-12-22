@@ -1,6 +1,6 @@
-# AnalizadorMatch — contexto para Claude Code
+# Futsal5 Lab (antes AnalizadorMatch) — contexto para Claude Code
 
-Versión avanzada e independiente de LongoMatch 1.1.1 (GPL v2+), distribuida como **AnalizadorMatch** bajo **GPL v3+**, solo **Windows x64**, sobre **.NET 10 LTS + Avalonia + SkiaSharp + GStreamer 1.x**.
+Versión avanzada e independiente de LongoMatch 1.1.1 (GPL v2+), distribuida como **Futsal5 Lab** bajo **GPL v3+**, solo **Windows x64**, sobre **.NET 10 LTS + Avalonia + SkiaSharp + GStreamer 1.x**.
 
 Lee primero `docs/desarrollo/01-ANALISIS-Y-PLAN.md` (diagnóstico, tabla comparativa, fases) y `docs/CHANGELOG.md` (estado real).
 
@@ -18,8 +18,8 @@ Lee primero `docs/desarrollo/01-ANALISIS-Y-PLAN.md` (diagnóstico, tabla compara
   Se conservan los nombres `LongoMatch.*` internos a propósito: garantizan compatibilidad de ficheros `.lct/.ltt/.lgm` y BD `.ldb` en ambos sentidos con el Programa A. La interfaz no debe mostrar la marca LongoMatch.
 - `src/LongoMatch.Multimedia.GStreamer`: P/Invoke propio sobre GStreamer 1.x (sin bindings de terceros). Hecho: `GstDiscoverer`, `GstFramesCapturer`, `GstPlayer`.
 - `tests/*`: NUnit 3.14 + Moq. Vídeos de prueba generados al vuelo con GStreamer (sin binarios en el repo). Prueba opcional con vídeo real: variable `AM_SAMPLE_VIDEO`.
-- Carpetas `LongoMatch.*` en la raíz que no están en `src/`: código original **aún no portado** (GUI GTK, Multimedia 0.10, libcesarplayer en C, Addins, Plugins, Migration). Sirven de referencia; se sustituyen, no se compilan.
-- Solución: `AnalizadorMatch.sln` (no usar `LongoMatch.sln`, es la original).
+- El código original no portado (GUI GTK, libcesarplayer, Addins, Plugins, Migration…) se retiró del árbol el 22/12/2026; está en el historial de git.
+- Solución: `Futsal5Lab.sln` (no usar `LongoMatch.sln`, es la original).
 
 ## Decisiones técnicas que no hay que deshacer
 - **C# 13 fijado** (`<LangVersion>13.0</LangVersion>`) en el código portado: en C# 14 `field` es palabra clave en accesores y cambia la semántica del original.
@@ -29,7 +29,7 @@ Lee primero `docs/desarrollo/01-ANALISIS-Y-PLAN.md` (diagnóstico, tabla compara
 - GStreamer: el offset de `type`/`src` en GstMessage se detecta en tiempo de ejecución (`Gst.Init`). No usar funciones `static inline` de GStreamer (p. ej. `gst_caps_unref`): usar `gst_mini_object_unref`.
 
 ## Fase 3 (en curso) — bloques
-1. ✅ Estructura, tema Graphite (`src/AnalizadorMatch.App/Theme/Graphite.axaml`) y ventana principal.
+1. ✅ Estructura, tema Graphite (`src/Futsal5Lab.App/Theme/Graphite.axaml`) y ventana principal.
 2. ✅ Gestor de proyectos + nuevo proyecto (conectar `LongoMatch.Services`, `MultimediaToolkit`).
 3. Pantalla de análisis: reproductor (`GstPlayer` + `WindowHandle`/NativeControlHost), etiquetado, línea temporal, listas, filtros.
 4. Editores de paneles y equipos, estadísticas, preferencias; plantilla propia de fútbol sala
@@ -52,8 +52,8 @@ para recortar o cambiar velocidad (probado).
 
 ## Comandos
 ```
-dotnet build AnalizadorMatch.sln
-dotnet test AnalizadorMatch.sln
+dotnet build Futsal5Lab.sln
+dotnet test Futsal5Lab.sln
 ```
 En Windows hace falta el runtime de GStreamer 1.x (MSVC x64) en el PATH para los tests de multimedia.
 

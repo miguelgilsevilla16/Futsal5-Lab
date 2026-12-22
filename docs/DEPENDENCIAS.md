@@ -1,6 +1,6 @@
 # Dependencias y licencias
 
-AnalizadorMatch se distribuye bajo **GPL v3 o posterior** (obra derivada de LongoMatch 1.1.1, GPL v2 o posterior).
+Futsal5 Lab se distribuye bajo **GPL v3 o posterior** (obra derivada de LongoMatch 1.1.1, GPL v2 o posterior).
 
 | Componente | Uso | Licencia | Compatible GPL v3 |
 |---|---|---|---|

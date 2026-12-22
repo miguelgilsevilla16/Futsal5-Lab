@@ -1,6 +1,8 @@
 # Historial de versiones — AnalizadorMatch
 
 ## 1.0.0 (22/12/2026)
+**Nuevo nombre: Futsal5 Lab** (antes AnalizadorMatch). Ejecutable, instalador (`Futsal5Lab-1.0.0-setup-win64.exe`), proyectos de código y espacios de nombres pasan a `Futsal5Lab`. Al abrir, las carpetas de datos antiguas (Documentos y AppData\Local) se trasladan a las nuevas; los ficheros guardados con el nombre anterior o por LongoMatch se siguen abriendo.
+Retirado del repositorio el código original de LongoMatch que no se portó (carpetas `LongoMatch*`, libcesarplayer, oxyplot, data, po, debian y el sistema de compilación antiguo); sigue en el historial de git. Las 2 pruebas con plantillas reales de LongoMatch, antes omitidas, ahora se ejecutan.
 Primera versión pública. Notas en `docs/NOTAS-VERSION.md`.
 - Crear proyecto ya no congela la ventana; la app abre maximizada.
 - El gol cuenta como tiro a puerta; columnas de amarillas y rojas por jugador (Excel y PDF).

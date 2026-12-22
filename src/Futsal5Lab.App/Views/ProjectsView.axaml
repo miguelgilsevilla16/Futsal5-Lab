@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Futsal5Lab.App.ViewModels"
+             xmlns:store="using:Futsal5Lab.Core.Store"
+             xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+             x:Class="Futsal5Lab.App.Views.ProjectsView"
+             x:DataType="vm:ProjectsViewModel">
+  <Grid ColumnDefinitions="*,1,340">
+    <!-- Lista de proyectos -->
+    <DockPanel>
+      <Border DockPanel.Dock="Top" Classes="pane-header">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+            <Button AutomationProperties.Name="Abrir" Name="OpenButton" Command="{Binding OpenCommand}" ToolTip.Tip="Abrir proyecto (Intro)">
+              <StackPanel Orientation="Horizontal" Spacing="4"><svg:Svg Classes="icon" Path="/Assets/icons/folder-open.svg"/><TextBlock Text="Abrir"/></StackPanel>
+            </Button>
+            <Button AutomationProperties.Name="Eliminar proyecto" Name="DeleteButton" Command="{Binding DeleteCommand}" ToolTip.Tip="Eliminar proyecto (pide confirmación)">
+              <TextBlock Text="{Binding ConfirmDelete, Converter={x:Static vm:Converters.DeleteLabel}}"/>
+            </Button>
+          </StackPanel>
+          <TextBlock Classes="pane-title" Text="PROYECTOS"/>
+        </DockPanel>
+      </Border>
+      <!-- Partido: parte del vídeo, duración, otra parte, competición y temporada del proyecto seleccionado -->
+      <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0" Padding="8" IsVisible="{Binding HasSelection}">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="pane-title" Text="PARTIDO DEL PROYECTO SELECCIONADO"/>
+          <Grid ColumnDefinitions="Auto,8,170,16,Auto,8,110,16,Auto,8,*,8,Auto" RowDefinitions="Auto">
+            <TextBlock Classes="secondary" Text="El vídeo es" VerticalAlignment="Center"/>
+            <ComboBox Grid.Column="2" ItemsSource="{x:Static vm:ProjectsViewModel.VideoParts}" SelectedIndex="{Binding EditPart}" HorizontalAlignment="Stretch"/>
+            <TextBlock Grid.Column="4" Classes="secondary" Text="Minutos por parte" VerticalAlignment="Center"/>
+            <NumericUpDown Grid.Column="6" Value="{Binding EditMinutes}" Minimum="1" Maximum="60" Increment="1" FormatString="0"/>
+            <TextBlock Grid.Column="8" Classes="secondary" Text="Otra parte" VerticalAlignment="Center" ToolTip.Tip="Proyecto con el vídeo de la otra parte del mismo partido: las estadísticas se pueden ver del partido completo"/>
+            <ComboBox Grid.Column="10" ItemsSource="{Binding EditPartnerChoices}" SelectedItem="{Binding EditPartner}" HorizontalAlignment="Stretch"/>
+            <Button Grid.Column="12" Command="{Binding SaveMatchCommand}">Guardar</Button>
+          </Grid>
+          <Grid ColumnDefinitions="Auto,8,*,16,Auto,8,*" Margin="0,2,0,0">
+            <TextBlock Classes="secondary" Text="Competición" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="2" Text="{Binding EditCompetition}"/>
+            <TextBlock Grid.Column="4" Classes="secondary" Text="Temporada" VerticalAlignment="Center" ToolTip.Tip="Los partidos con la misma temporada se suman en la pestaña Temporada"/>
+            <TextBox Grid.Column="6" Text="{Binding EditSeason}" Watermark="p. ej. 2026-27"/>
+          </Grid>
+          <TextBlock Classes="secondary" Text="{Binding EditMessage}" IsVisible="{Binding EditMessage, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        </StackPanel>
+      </Border>
+      <Grid>
+        <TextBlock Classes="secondary" Text="No hay proyectos. Cree uno a partir de un vídeo." Margin="8"
+                   IsVisible="{Binding !Projects.Count}"/>
+        <ListBox Name="ProjectList" ItemsSource="{Binding Projects}" SelectedItem="{Binding Selected}" Background="Transparent"
+                 DoubleTapped="OnDoubleTapped">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="store:ProjectDescription">
+              <Grid ColumnDefinitions="*,Auto" Height="38">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Title}"/>
+                  <TextBlock Classes="secondary" FontSize="11" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding PartLabel}"/><Run Text="  ·  "/><Run Text="{Binding FileSet[0].FilePath}"/>
+                  </TextBlock>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Classes="mono secondary" VerticalAlignment="Center" Text="{Binding MatchDate, Converter={x:Static vm:Converters.LocalDate}}"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </DockPanel>
+    <Border Grid.Column="1" Background="{StaticResource AmBorderBrush}"/>
+
+    <!-- Nuevo proyecto -->
+    <DockPanel Grid.Column="2">
+      <Border DockPanel.Dock="Top" Classes="pane-header"><TextBlock Classes="pane-title" Text="NUEVO PROYECTO"/></Border>
+      <StackPanel Margin="8" Spacing="4">
+        <TextBlock Classes="secondary" Text="Vídeo"/>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Margin="4,0,0,0" Click="OnBrowse" ToolTip.Tip="Elegir vídeo">Examinar…</Button>
+          <TextBox Name="VideoBox" Text="{Binding VideoPath}" Watermark="Ruta del vídeo"/>
+        </DockPanel>
+        <TextBlock Classes="secondary" Text="Panel de etiquetado" Margin="0,4,0,0"/>
+        <ComboBox ItemsSource="{Binding DashboardNames}" SelectedItem="{Binding Dashboard}" HorizontalAlignment="Stretch"/>
+        <Grid ColumnDefinitions="*,4,*" Margin="0,4,0,0">
+          <StackPanel Spacing="4"><TextBlock Classes="secondary" Text="Local"/>
+            <ComboBox ItemsSource="{Binding TeamNames}" SelectedItem="{Binding HomeTeam}" HorizontalAlignment="Stretch"/></StackPanel>
+          <StackPanel Grid.Column="2" Spacing="4"><TextBlock Classes="secondary" Text="Visitante"/>
+            <ComboBox ItemsSource="{Binding TeamNames}" SelectedItem="{Binding AwayTeam}" HorizontalAlignment="Stretch"/></StackPanel>
+        </Grid>
+        <Grid ColumnDefinitions="*,4,110" Margin="0,4,0,0">
+          <StackPanel Spacing="4"><TextBlock Classes="secondary" Text="El vídeo es"/>
+            <ComboBox ItemsSource="{x:Static vm:ProjectsViewModel.VideoParts}" SelectedIndex="{Binding VideoPart}" HorizontalAlignment="Stretch"/></StackPanel>
+          <StackPanel Grid.Column="2" Spacing="4"><TextBlock Classes="secondary" Text="Min. por parte"/>
+            <NumericUpDown Value="{Binding PeriodMinutes}" Minimum="1" Maximum="60" Increment="1" FormatString="0"/></StackPanel>
+        </Grid>
+        <StackPanel Spacing="4" IsVisible="{Binding IsPartial}">
+          <TextBlock Classes="secondary" Text="Proyecto con la otra parte (opcional)" Margin="0,4,0,0"/>
+          <ComboBox ItemsSource="{Binding NewPartnerChoices}" SelectedItem="{Binding NewPartner}" HorizontalAlignment="Stretch"/>
+        </StackPanel>
+        <TextBlock Classes="secondary" Text="Competición" Margin="0,4,0,0"/>
+        <TextBox Text="{Binding Competition}"/>
+        <TextBlock Classes="secondary" Text="Temporada"/>
+        <TextBox Text="{Binding Season}"/>
+        <TextBlock Classes="secondary" Text="Fecha"/>
+        <CalendarDatePicker SelectedDate="{Binding MatchDate}" SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" HorizontalAlignment="Stretch"/>
+        <Button Classes="primary" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Command="{Binding CreateCommand}" ToolTip.Tip="Crear el proyecto y empezar el análisis">Crear proyecto</Button>
+        <StackPanel Name="CreatingPanel" Spacing="4" IsVisible="{Binding Busy, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <ProgressBar IsIndeterminate="True"/>
+          <TextBlock Classes="secondary" Text="{Binding Busy}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <TextBlock Name="ErrorText" Text="{Binding Error}" Foreground="#C25450" TextWrapping="Wrap"/>
+      </StackPanel>
+    </DockPanel>
+  </Grid>
+</UserControl>

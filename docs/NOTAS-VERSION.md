@@ -1,11 +1,11 @@
-# AnalizadorMatch 1.0.0
+# Futsal5 Lab 1.0.0
 
 Primera versión pública. Análisis de partidos de fútbol sala en Windows 10/11 de 64 bits.
 
 ## Instalación
-1. Descarga `AnalizadorMatch-1.0.0-setup-win64.exe` y ábrelo.
+1. Descarga `Futsal5Lab-1.0.0-setup-win64.exe` y ábrelo.
 2. Si el equipo no tiene GStreamer (el motor de vídeo), el instalador ofrece descargarlo e instalarlo (unos 500 MB).
-3. Abre AnalizadorMatch desde el escritorio o el menú Inicio.
+3. Abre Futsal5 Lab desde el escritorio o el menú Inicio.
 
 Windows puede avisar de que el instalador no está firmado («Windows protegió su PC»): pulsa «Más información» y «Ejecutar de todas formas».
 

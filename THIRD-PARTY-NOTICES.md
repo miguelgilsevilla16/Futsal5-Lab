@@ -1,6 +1,6 @@
 # Avisos de terceros
 
-AnalizadorMatch se distribuye bajo la **GNU GPL v3 o posterior** (ver `LICENSE`). Es una obra derivada de LongoMatch 1.1.1, publicado bajo GPL v2 o posterior.
+Futsal5 Lab se distribuye bajo la **GNU GPL v3 o posterior** (ver `LICENSE`). Es una obra derivada de LongoMatch 1.1.1, publicado bajo GPL v2 o posterior.
 
 Las licencias de abajo se comprobaron el 17/12/2026 (PDFsharp y Pkcs, el 22/12/2026) en la API de nuget.org (campo `licenseExpression` de cada versión) y en el texto de NUnit en su repositorio. Antes de publicar una versión nueva, repítelo.
 

@@ -1,6 +1,6 @@
-# Atajos de teclado — AnalizadorMatch
+# Atajos de teclado — Futsal5 Lab
 
-Inventario de los atajos actuales, tomado de `src/AnalizadorMatch.App/Views/MainWindow.axaml`
+Inventario de los atajos actuales, tomado de `src/Futsal5Lab.App/Views/MainWindow.axaml`
 (`Window.KeyBindings`) y de `MainWindow.axaml.cs`. Si cambia un atajo, actualizar este documento.
 
 ## Ventana principal (siempre activos)

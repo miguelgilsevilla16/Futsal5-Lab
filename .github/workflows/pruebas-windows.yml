@@ -30,7 +30,7 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      # Mismo runtime y mismas opciones de instalación silenciosa que usa el instalador (installer/AnalizadorMatch.nsi).
+      # Mismo runtime y mismas opciones de instalación silenciosa que usa el instalador (installer/Futsal5Lab.nsi).
       - name: Instalar GStreamer 1.28.9 (MSVC x64)
         shell: pwsh
         run: |
@@ -56,19 +56,19 @@ jobs:
           "$root\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
       - name: Ejecutar pruebas
-        run: dotnet test AnalizadorMatch.sln --configuration Release --logger "trx;LogFileName=resultados.trx" --logger "console;verbosity=minimal"
+        run: dotnet test Futsal5Lab.sln --configuration Release --logger "trx;LogFileName=resultados.trx" --logger "console;verbosity=minimal"
 
-      # Build portable de main (sin instalador, incluye .NET): se descarga desde la ejecución y se abre AnalizadorMatch.exe.
+      # Build portable de main (sin instalador, incluye .NET): se descarga desde la ejecución y se abre Futsal5Lab.exe.
       - name: Publicar build portable
         if: always()
-        run: dotnet publish src/AnalizadorMatch.App/AnalizadorMatch.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publicado/AnalizadorMatch
+        run: dotnet publish src/Futsal5Lab.App/Futsal5Lab.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publicado/Futsal5Lab
 
       - name: Subir build portable
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: AnalizadorMatch-portable-${{ github.sha }}
-          path: publicado/AnalizadorMatch
+          name: Futsal5Lab-portable-${{ github.sha }}
+          path: publicado/Futsal5Lab
 
       - name: Subir resultados
         if: always()
@@ -102,42 +102,42 @@ jobs:
       - name: Generar instalador
         shell: pwsh
         run: |
-          dotnet publish src/AnalizadorMatch.App -c Release -r win-x64 --self-contained true -p:Version=$env:VERSION -o publicado/AnalizadorMatch
+          dotnet publish src/Futsal5Lab.App -c Release -r win-x64 --self-contained true -p:Version=$env:VERSION -o publicado/Futsal5Lab
           $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
-          & $nsis -V2 "-DVERSION=$env:VERSION" "-DSRC=$PWD\publicado\AnalizadorMatch" installer/AnalizadorMatch.nsi
+          & $nsis -V2 "-DVERSION=$env:VERSION" "-DSRC=$PWD\publicado\Futsal5Lab" installer/Futsal5Lab.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis falló" }
 
       - name: Instalar, abrir y desinstalar
         shell: pwsh
         run: |
           if (Get-Command gst-inspect-1.0.exe -ErrorAction SilentlyContinue) { throw "Este runner ya tiene GStreamer: no es una prueba limpia" }
-          $setup = "installer\AnalizadorMatch-$env:VERSION-setup-win64.exe"
+          $setup = "installer\Futsal5Lab-$env:VERSION-setup-win64.exe"
           $p = Start-Process $setup -ArgumentList "/S", "/D=C:\AMPrueba" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "El instalador terminó con código $($p.ExitCode)" }
-          if (-not (Test-Path "C:\AMPrueba\AnalizadorMatch.exe")) { throw "No se instaló AnalizadorMatch.exe" }
+          if (-not (Test-Path "C:\AMPrueba\Futsal5Lab.exe")) { throw "No se instaló Futsal5Lab.exe" }
           if (-not (Test-Path "C:\AMPrueba\Guia-rapida.pdf")) { throw "Falta la guía rápida" }
-          $reg = Get-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AnalizadorMatch"
+          $reg = Get-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Futsal5Lab"
           if ($reg.DisplayVersion -ne $env:VERSION) { throw "Versión registrada: $($reg.DisplayVersion)" }
           Write-Host "Instalado $($reg.DisplayName) $($reg.DisplayVersion)"
           # Sin GStreamer la app debe abrir igualmente (sin vídeo) y no cerrarse sola
-          $app = Start-Process "C:\AMPrueba\AnalizadorMatch.exe" -PassThru
+          $app = Start-Process "C:\AMPrueba\Futsal5Lab.exe" -PassThru
           Start-Sleep -Seconds 25
           if ($app.HasExited) { throw "La app se cerró sola con código $($app.ExitCode)" }
           Write-Host "La app sigue abierta tras 25 s (memoria: $([int]($app.WorkingSet64/1MB)) MB)"
           Stop-Process -Id $app.Id -Force
           Start-Sleep -Seconds 2
           Start-Process "C:\AMPrueba\Desinstalar.exe" -ArgumentList "/S" -Wait
-          for ($i = 0; $i -lt 30 -and (Test-Path "C:\AMPrueba\AnalizadorMatch.exe"); $i++) { Start-Sleep -Seconds 1 }
-          if (Test-Path "C:\AMPrueba\AnalizadorMatch.exe") { throw "La desinstalación no borró la app" }
-          if (Test-Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AnalizadorMatch") { throw "Quedó la entrada de desinstalación" }
+          for ($i = 0; $i -lt 30 -and (Test-Path "C:\AMPrueba\Futsal5Lab.exe"); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "C:\AMPrueba\Futsal5Lab.exe") { throw "La desinstalación no borró la app" }
+          if (Test-Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Futsal5Lab") { throw "Quedó la entrada de desinstalación" }
           Write-Host "Desinstalado correctamente"
 
       - name: Subir instalador
         uses: actions/upload-artifact@v4
         with:
-          name: AnalizadorMatch-${{ env.VERSION }}-setup-win64
-          path: installer/AnalizadorMatch-${{ env.VERSION }}-setup-win64.exe
+          name: Futsal5Lab-${{ env.VERSION }}-setup-win64
+          path: installer/Futsal5Lab-${{ env.VERSION }}-setup-win64.exe
 
   # Con una etiqueta vX.Y.Z: borrador de release con el instalador (se publica a mano desde GitHub).
   release:
@@ -150,7 +150,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: AnalizadorMatch-*-setup-win64
+          pattern: Futsal5Lab-*-setup-win64
           merge-multiple: true
           path: dist
       - name: Crear borrador de release
@@ -161,8 +161,8 @@ jobs:
             tag="v${{ inputs.version }}"
             # Borrador sobre este commit: la etiqueta se crea en GitHub al pulsar «Publish release»
             gh release create "$tag" dist/*.exe --draft --target "${{ github.sha }}" \
-              --title "AnalizadorMatch $tag" --notes-file docs/NOTAS-VERSION.md
+              --title "Futsal5Lab $tag" --notes-file docs/NOTAS-VERSION.md
           else
             gh release create "${{ github.ref_name }}" dist/*.exe --draft --verify-tag \
-              --title "AnalizadorMatch ${{ github.ref_name }}" --notes-file docs/NOTAS-VERSION.md
+              --title "Futsal5Lab ${{ github.ref_name }}" --notes-file docs/NOTAS-VERSION.md
           fi

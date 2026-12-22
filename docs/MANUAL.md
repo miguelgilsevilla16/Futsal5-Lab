@@ -1,4 +1,4 @@
-# AnalizadorMatch · Guía rápida del entrenador
+# Futsal5 Lab · Guía rápida del entrenador
 
 ## 1. Crear el partido
 Antes, en **Equipos**, crea tu equipo: escribe el nombre abajo a la izquierda y pulsa **Crear**. Después pulsa **Pegar plantilla…**, escribe un jugador por línea (por ejemplo «1 Juan Pérez (P)») y pulsa **Guardar**.

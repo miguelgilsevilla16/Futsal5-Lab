@@ -1,7 +1,4 @@
 ChangeLog
-LongoMatch/bin
-LongoMatch.userprefs
-LongoMatch.usertasks
 Makefile
 Makefile.include~
 NEWS~
@@ -18,7 +15,6 @@ configure.ac~
 depcomp
 env
 libtool
-longomatch-0.15.0.tar.gz
 ltmain.sh
 missing
 ChangeLog~
@@ -41,11 +37,6 @@ CesarPlayer/a.dll.mdb
 CesarPlayer/bin/
 CesarPlayer/cesarplayer.pc
 CesarPlayer/AssemblyInfo.cs
-LongoMatch/longomatch.desktop.in
-LongoMatch/Makefile.in
-LongoMatch/longomatch
-LongoMatch/longomatch.desktop
-LongoMatch/share/
 Makefile.in
 aclocal.m4
 configure
@@ -72,11 +63,10 @@ tools/deb-pkg.sh
 *test-results/
 *test-results.xml
 *.pc
-oneplay-longomatch
 *Result.xml
 *covcfg.*
 
-# AnalizadorMatch (.NET 10)
+# Futsal5Lab (.NET 10)
 obj/
 *.user
 .vs/

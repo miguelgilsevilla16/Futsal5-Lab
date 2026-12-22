@@ -1,0 +1,649 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Futsal5Lab.App.ViewModels"
+        xmlns:pl="using:Futsal5Lab.Core.Store.Playlists"
+        xmlns:v="using:Futsal5Lab.App.Views"
+        xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Svg.Controls.Skia.Avalonia"
+        x:Class="Futsal5Lab.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Width="1366" Height="768" WindowState="Maximized" MinWidth="1024" MinHeight="640"
+        WindowStartupLocation="CenterScreen">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="F1" Command="{Binding ToggleLeftPaneCommand}"/>
+    <KeyBinding Gesture="Space" Command="{Binding PlayPauseKeyCommand}"/>
+    <KeyBinding Gesture="Right" Command="{Binding Player.NextFrameCommand}"/>
+    <KeyBinding Gesture="Left" Command="{Binding Player.PreviousFrameCommand}"/>
+    <KeyBinding Gesture="Escape" Command="{Binding Zone.CloseAskCommand, FallbackValue={x:Null}}"/>
+    <KeyBinding Gesture="Shift+Right" Command="{Binding Player.SkipForwardCommand}"/>
+    <KeyBinding Gesture="Shift+Left" Command="{Binding Player.SkipBackCommand}"/>
+    <KeyBinding Gesture="F3" Command="{Binding ToggleRightPaneCommand}"/>
+    <KeyBinding Gesture="F4" Command="{Binding ToggleTimelineCommand}"/>
+    <KeyBinding Gesture="Enter" Command="{Binding PlaySelectedKeyCommand}"/>
+    <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectedKeyCommand}"/>
+    <KeyBinding Gesture="Back" Command="{Binding DeleteSelectedKeyCommand}"/>
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}"/>
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding OpenSearchCommand}"/>
+    <KeyBinding Gesture="Ctrl+P" Command="{Binding Clock.ToggleStopCommand}"/>
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}"/>
+    <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}"/>
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Projects}"/>
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Analysis}"/>
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Dashboards}"/>
+    <KeyBinding Gesture="Ctrl+D4" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Teams}"/>
+    <KeyBinding Gesture="Ctrl+D5" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Statistics}"/>
+    <KeyBinding Gesture="Ctrl+D6" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Season}"/>
+  </Window.KeyBindings>
+
+  <Grid RowDefinitions="32,*,26">
+    <!-- Barra superior -->
+    <Border Grid.Row="0" Classes="pane" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,0,0,1">
+      <DockPanel Margin="8,0" LastChildFill="False">
+        <TextBlock DockPanel.Dock="Left" Text="Futsal5 Lab" FontWeight="SemiBold" Classes="secondary" VerticalAlignment="Center"/>
+        <Border DockPanel.Dock="Left" Width="1" Height="16" Background="{StaticResource AmBorderBrush}" Margin="8,0"/>
+        <TextBlock DockPanel.Dock="Left" Name="ProjectLabel" Text="{Binding ProjectTitle}" VerticalAlignment="Center"/>
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="12,0,0,0" Name="Tabs">
+          <RadioButton Classes="tab" Name="TabProjects" Content="Proyectos" GroupName="nav" ToolTip.Tip="Proyectos (Ctrl+1)"
+                       Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Projects}"/>
+          <RadioButton Classes="tab" Name="TabAnalysis" Content="Análisis" GroupName="nav" ToolTip.Tip="Análisis (Ctrl+2)"
+                       Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Analysis}"/>
+          <RadioButton Classes="tab" Name="TabDashboards" Content="Paneles" GroupName="nav" ToolTip.Tip="Paneles de etiquetado (Ctrl+3)"
+                       Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Dashboards}"/>
+          <RadioButton Classes="tab" Name="TabTeams" Content="Equipos" GroupName="nav" ToolTip.Tip="Equipos (Ctrl+4)"
+                       Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Teams}"/>
+          <RadioButton Classes="tab" Name="TabStatistics" Content="Estadísticas" GroupName="nav" ToolTip.Tip="Estadísticas (Ctrl+5)"
+                       Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Statistics}"/>
+          <RadioButton Classes="tab" Name="TabSeason" Content="Temporada" GroupName="nav" ToolTip.Tip="Estadísticas de temporada (Ctrl+6)"
+                       Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Season}"/>
+        </StackPanel>
+        <!-- Exportar clips: categorías, velocidad y un único vídeo de salida -->
+        <Button AutomationProperties.Name="Exportar clips" DockPanel.Dock="Right" Margin="0,0,4,0" Name="ExportClipsButton" IsVisible="{Binding IsAnalysis}"
+                ToolTip.Tip="Exportar a un vídeo los clips de las categorías elegidas">
+          <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Exportar clips"/></StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Spacing="8" Width="320" Margin="4" DataContext="{Binding ClipExport}">
+                <TextBlock Classes="pane-title" Text="EXPORTAR CLIPS"/>
+                <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="Se exporta un tramo por evento, en orden de tiempo, a un único vídeo."/>
+                <ItemsControl ItemsSource="{Binding Categories}" MaxHeight="220">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ClipCategory">
+                      <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding Label}"/>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <CheckBox IsChecked="{Binding SlowMotion}" Content="Cámara lenta (mitad de velocidad)"/>
+                <TextBlock Text="{Binding ClipsText}" FontWeight="SemiBold"/>
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="Guardar lista" Command="{Binding SaveAsPlaylistCommand}" Margin="8,0,0,0"/>
+                  <TextBox Text="{Binding PlaylistName}" Watermark="Nombre de la lista"/>
+                </DockPanel>
+                <TextBlock Classes="pane-title" Text="LISTAS GUARDADAS"/>
+                <ItemsControl ItemsSource="{Binding SavedPlaylists}" MaxHeight="160">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pl:Playlist">
+                      <DockPanel Margin="0,2">
+                        <Button DockPanel.Dock="Right" Content="Borrar" Margin="6,0,0,0" Click="OnDeletePlaylistClick"/>
+                        <Button DockPanel.Dock="Right" Content="Exportar…" Margin="6,0,0,0" Click="OnExportPlaylistClick"/>
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Name}"/>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" IsVisible="{Binding Running}"/>
+                <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Status}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="Cancelar" Command="{Binding CancelCommand}" IsVisible="{Binding Running}"/>
+                  <Button Content="Exportar…" Classes="accent" IsEnabled="{Binding !Running}" Click="OnExportClipsClick"/>
+                </StackPanel>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <!-- Exportar vídeo y renderizar listas llegan en la fase 4 -->
+        <Button AutomationProperties.Name="Preferencias" DockPanel.Dock="Right" Classes="ic" Name="PrefsButton" ToolTip.Tip="Preferencias">
+          <svg:Svg Classes="icon" Path="/Assets/icons/settings.svg"/>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Spacing="8" Width="300" Margin="4">
+                <TextBlock Classes="pane-title" Text="PREFERENCIAS"/>
+                <CheckBox IsChecked="{Binding Prefs.PauseOnTag}" Content="Pausar el vídeo al etiquetar"/>
+                <CheckBox IsChecked="{Binding Prefs.FollowPlayhead}" Content="La línea temporal sigue al cabezal"/>
+                <CheckBox IsChecked="{Binding Prefs.AskZone}" Content="Pedir la zona del campo al etiquetar"/>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,8,0" Text="Zoom inicial (px/s)"/>
+                  <NumericUpDown ShowButtonSpinner="False" Value="{Binding Prefs.DefaultZoom}" Minimum="0.5" Maximum="60" Increment="1" FormatString="0.#"/>
+                </DockPanel>
+                <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Prefs.DataDir, StringFormat=Datos en: {0}}"/>
+                <CheckBox IsChecked="{Binding Prefs.CheckUpdates}" Content="Avisar de versiones nuevas al abrir"/>
+                <Separator/>
+                <TextBlock Classes="pane-title" Text="ACERCA DE"/>
+                <TextBlock Name="AboutText" TextWrapping="Wrap" FontSize="11" Text="{Binding AboutText}"/>
+                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                  <Button Content="Guía rápida" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="Guia-rapida.pdf"/>
+                  <Button Content="Código fuente" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="https://github.com/miguelgilsevilla16/Futsal5Lab"/>
+                  <Button Content="Licencia" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="LICENSE.txt"/>
+                  <Button Content="Avisos de terceros" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="THIRD-PARTY-NOTICES.txt"/>
+                  <Button Content="Registro de errores" FontSize="11" Command="{Binding OpenLogFolderCommand}"/>
+                </WrapPanel>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <Button AutomationProperties.Name="Buscar" DockPanel.Dock="Right" Margin="0,0,4,0" Command="{Binding OpenSearchCommand}" ToolTip.Tip="Buscar eventos, jugadores y secciones (Ctrl+K)">
+          <StackPanel Orientation="Horizontal" Spacing="4"><svg:Svg Classes="icon" Path="/Assets/icons/search.svg"/><TextBlock Text="Buscar"/><Border Classes="kbd" Margin="4,0,0,0"><TextBlock Text="Ctrl K"/></Border></StackPanel>
+        </Button>
+      </DockPanel>
+    </Border>
+
+    <!-- Espacio de trabajo de análisis: paneles redimensionables y plegables -->
+    <Grid Grid.Row="1" Name="Workspace" IsVisible="{Binding IsAnalysis}"
+          ColumnDefinitions="248,4,*,4,300" RowDefinitions="*,4,214">
+      <!-- Panel izquierdo: proyecto, listas, filtros -->
+      <Border Grid.Column="0" Grid.Row="0" Classes="pane" Name="LeftPane">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Classes="pane-header">
+            <DockPanel>
+              <Button AutomationProperties.Name="Plegar panel" DockPanel.Dock="Right" Classes="ic" Command="{Binding ToggleLeftPaneCommand}" ToolTip.Tip="Plegar panel (F1)">
+                <svg:Svg Classes="icon" Path="/Assets/icons/panel-left-close.svg"/>
+              </Button>
+              <TextBlock Classes="pane-title" Text="PROYECTO"/>
+            </DockPanel>
+          </Border>
+          <StackPanel>
+            <TextBlock Name="LeftPlaceholder" Classes="secondary" Margin="8" TextWrapping="Wrap" Text="Abra un proyecto para ver la ficha del partido."
+                       IsVisible="{Binding ProjectSummary, Converter={x:Static ObjectConverters.IsNull}}"/>
+            <TextBlock Margin="8" TextWrapping="Wrap" LineHeight="20" Text="{Binding ProjectSummary}"
+                       IsVisible="{Binding ProjectSummary, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <GridSplitter Grid.Column="1" Grid.Row="0" ResizeDirection="Columns" Name="LeftSplitter"/>
+
+      <!-- Reproductor central -->
+      <DockPanel Grid.Column="2" Grid.Row="0">
+        <!-- Zona del marcador: fuera de la imagen del vídeo -->
+        <Border DockPanel.Dock="Top" Name="ScoreBar" Classes="pane" MinHeight="46" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,0,0,1">
+          <!-- WrapPanel: con la ventana estrecha los botones bajan a otra línea en vez de cortarse -->
+          <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="4" ItemsAlignment="Center" Margin="10,6" VerticalAlignment="Center">
+            <Image Source="{Binding Clock.LocalShield}" Width="28" Height="28" Stretch="Uniform" IsVisible="{Binding Clock.LocalShield, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <TextBlock FontWeight="SemiBold" Text="{Binding Clock.LocalName}" VerticalAlignment="Center"/>
+            <Border CornerRadius="2" Padding="6,1" Background="{StaticResource AmControlBrush}" ToolTip.Tip="Faltas acumuladas del local en esta parte (a partir de la 5ª, la siguiente es tiro libre sin barrera)">
+              <TextBlock Classes="mono" FontSize="12" Text="{Binding Clock.FoulsLocal, StringFormat=F {0}}" Foreground="{Binding Clock.LocalWarning, Converter={x:Static vm:Converters.WarningBrush}}"/>
+            </Border>
+            <TextBlock Classes="mono" FontSize="22" FontWeight="SemiBold" Text="{Binding Clock.Score}" VerticalAlignment="Center"/>
+            <Border CornerRadius="2" Padding="6,1" Background="{StaticResource AmControlBrush}" ToolTip.Tip="Faltas acumuladas del visitante en esta parte">
+              <TextBlock Classes="mono" FontSize="12" Text="{Binding Clock.FoulsVisitor, StringFormat=F {0}}" Foreground="{Binding Clock.VisitorWarning, Converter={x:Static vm:Converters.WarningBrush}}"/>
+            </Border>
+            <TextBlock FontWeight="SemiBold" Text="{Binding Clock.VisitorName}" VerticalAlignment="Center"/>
+            <Image Source="{Binding Clock.VisitorShield}" Width="28" Height="28" Stretch="Uniform" IsVisible="{Binding Clock.VisitorShield, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <Border Background="#101010" CornerRadius="2" Padding="10,2" Margin="14,0,0,0" ToolTip.Tip="Minuto de juego (descuenta las paradas del reloj marcadas)">
+              <TextBlock Classes="mono" FontSize="22" Foreground="#E8A33D" Text="{Binding Clock.Clock}"/>
+            </Border>
+            <TextBlock Classes="secondary" Text="{Binding Clock.PeriodText}" VerticalAlignment="Center" MinWidth="110"/>
+            <!-- Partes del partido: junto al reloj, que es donde se piensa en el tiempo -->
+            <ItemsControl Name="PeriodButtons" ItemsSource="{Binding Periods.Items}" VerticalAlignment="Center">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PeriodItem">
+                  <Button Command="{Binding Mark}" AutomationProperties.Name="{Binding Label}"
+                          ToolTip.Tip="Primer clic: inicio de la parte en la posición actual del vídeo. Segundo clic: fin.">
+                    <TextBlock Text="{Binding Label}" FontSize="11"/>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="secondary" FontSize="11" Text="{Binding Setup.ScanText}" VerticalAlignment="Center"/>
+            <Image Source="{Binding Clock.ClockThumb}" Height="26" Stretch="Uniform" VerticalAlignment="Center" ToolTip.Tip="Recorte del reloj guardado: comprueba que es el marcador correcto" IsVisible="{Binding Clock.ClockThumb, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <Button AutomationProperties.Name="Marcador…" Command="{Binding Setup.RedoCommand}" ToolTip.Tip="Volver a buscar el marcador del vídeo">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <!-- Icono propio: marco de escaneo (cuatro esquinas) -->
+                <Path Data="M0,4 L0,0 L4,0 M10,0 L14,0 L14,4 M14,10 L14,14 L10,14 M4,14 L0,14 L0,10" Stroke="{StaticResource AmTextBrush}" StrokeThickness="1.6" Width="14" Height="14" VerticalAlignment="Center"/>
+                <TextBlock Text="Marcador…" FontSize="11" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button AutomationProperties.Name="{Binding Clock.StopLabel}" Command="{Binding Clock.ToggleStopCommand}" ToolTip.Tip="Parar / reanudar el reloj del partido en este punto del vídeo (Ctrl+P)">
+              <TextBlock Text="{Binding Clock.StopLabel}" FontSize="11"/>
+            </Button>
+            <Button AutomationProperties.Name="Reanuda aquí" Command="{Binding Clock.ResumeHereCommand}" ToolTip.Tip="Poner el vídeo en el fotograma donde el reloj vuelve a contar: corrige la reanudación de la parada que hay en ese punto">
+              <TextBlock Text="Reanuda aquí" FontSize="11"/>
+            </Button>
+          </WrapPanel>
+        </Border>
+        <!-- Guía para preparar el partido: desaparece cuando están los tres pasos -->
+        <Border DockPanel.Dock="Top" Name="SetupBar" IsVisible="{Binding SetupVisible}" Background="#22324A" Padding="10,5">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Ocultar" FontSize="11" Command="{Binding DismissSetupCommand}" ToolTip.Tip="Ocultar la guía en este partido"/>
+            <TextBlock DockPanel.Dock="Left" Text="Para empezar:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <ItemsControl ItemsSource="{Binding SetupSteps}" VerticalAlignment="Center">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SetupStep">
+                  <Button Content="{Binding Label}" Command="{Binding Go}" IsEnabled="{Binding Pending}" Classes.accent="{Binding Pending}"
+                          FontSize="11" ToolTip.Tip="{Binding Tip}" ToolTip.ShowOnDisabled="True"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Height="34" Classes="pane" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0">
+          <StackPanel Name="TransportBar" Orientation="Horizontal" Margin="8,0" Spacing="2" VerticalAlignment="Center">
+            <Button AutomationProperties.Name="Retroceder 5 s" Classes="ic" Command="{Binding Player.SkipBackCommand}" ToolTip.Tip="Retroceder 5 s (Mayús+←)"><svg:Svg Classes="icon" Path="/Assets/icons/skip-back.svg"/></Button>
+            <Button AutomationProperties.Name="Fotograma anterior" Classes="ic" Command="{Binding Player.PreviousFrameCommand}" ToolTip.Tip="Fotograma anterior (←)"><svg:Svg Classes="icon" Path="/Assets/icons/step-back.svg"/></Button>
+            <Button AutomationProperties.Name="Reproducir / Pausa" Classes="ic" Name="PlayButton" Command="{Binding Player.PlayPauseCommand}" ToolTip.Tip="Reproducir / Pausa (Espacio)"><svg:Svg Name="PlayIcon" Classes="icon" Path="{Binding Player.Playing, Converter={x:Static vm:Converters.PlayPauseIcon}}"/></Button>
+            <Button AutomationProperties.Name="Fotograma siguiente" Classes="ic" Command="{Binding Player.NextFrameCommand}" ToolTip.Tip="Fotograma siguiente (→)"><svg:Svg Classes="icon" Path="/Assets/icons/step-forward.svg"/></Button>
+            <Button AutomationProperties.Name="Avanzar 5 s" Classes="ic" Command="{Binding Player.SkipForwardCommand}" ToolTip.Tip="Avanzar 5 s (Mayús+→)"><svg:Svg Classes="icon" Path="/Assets/icons/skip-forward.svg"/></Button>
+            <TextBlock Classes="mono" Text="{Binding Player.Timecode}" Margin="8,0" VerticalAlignment="Center" FontSize="13"/>
+            <Slider Width="360" Minimum="0" Maximum="{Binding Player.Duration}" Value="{Binding Player.Position}" IsEnabled="{Binding Player.Loaded}" VerticalAlignment="Center" ToolTip.Tip="Posición"/>
+            <TextBlock Classes="mono secondary" Text="{Binding Player.DurationText}" Margin="8,0" VerticalAlignment="Center"/>
+            <Button AutomationProperties.Name="Silenciar / activar sonido" Classes="ic" Command="{Binding Player.ToggleMuteCommand}" ToolTip.Tip="Silenciar / activar sonido (M)"><svg:Svg Classes="icon" Path="{Binding Player.Muted, Converter={x:Static vm:Converters.MuteIcon}}"/></Button>
+            <Button Content="Dibujar" Command="{Binding Drawing.OpenCommand}" IsEnabled="{Binding Player.Loaded}" FontSize="11" ToolTip.Tip="Dibujar flechas, líneas, círculos o texto sobre el fotograma actual y guardarlo en este instante"/>
+            <ComboBox ItemsSource="{Binding Player.RateOptions}" SelectedItem="{Binding Player.Rate}" IsEnabled="{Binding Player.Loaded}" ToolTip.Tip="Velocidad" MinHeight="24" Height="24"/>
+            <TextBlock Foreground="#C25450" Text="{Binding Player.Error}" Margin="8,0" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Border>
+        <Border Background="{StaticResource AmPlayerBrush}" Name="Player">
+          <Grid>
+            <TextBlock Classes="secondary" Text="Sin vídeo" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Player.Loaded}"/>
+            <v:VideoHost Name="Video" IsVisible="{Binding Player.Loaded}"/>
+          </Grid>
+        </Border>
+      </DockPanel>
+      <GridSplitter Grid.Column="3" Grid.Row="0" ResizeDirection="Columns" Name="RightSplitter"/>
+
+      <!-- Panel derecho: etiquetado -->
+      <Border Grid.Column="4" Grid.Row="0" Classes="pane" Name="RightPane">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Classes="pane-header">
+            <DockPanel>
+              <Button AutomationProperties.Name="Plegar panel" DockPanel.Dock="Right" Classes="ic" Command="{Binding ToggleRightPaneCommand}" ToolTip.Tip="Plegar panel (F3)">
+                <svg:Svg Classes="icon" Path="/Assets/icons/panel-right-close.svg"/>
+              </Button>
+              <TextBlock Classes="pane-title" Text="{Binding Tagging.Title, StringFormat=ETIQUETADO · {0}, FallbackValue=ETIQUETADO, TargetNullValue=ETIQUETADO}"/>
+            </DockPanel>
+          </Border>
+          <Grid>
+            <TextBlock Name="RightPlaceholder" Classes="secondary" Margin="8" TextWrapping="Wrap" Text="Abra un proyecto para etiquetar." IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNull}}"/>
+            <DockPanel IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock DockPanel.Dock="Bottom" Classes="secondary mono" FontSize="11" Margin="8,4" Text="{Binding Tagging.LastEvent}"/>
+              <!-- Zona del campo del evento -->
+              <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0" Padding="8,4" IsVisible="{Binding Zone, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Grid ColumnDefinitions="*,150" RowDefinitions="Auto,*">
+                  <TextBlock Classes="pane-title" Text="ZONA DEL CAMPO"/>
+                  <TextBlock Grid.Row="1" Classes="secondary" FontSize="11" TextWrapping="Wrap" Margin="0,2,6,0" Text="{Binding Zone.ZoneText}"/>
+                  <Button Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Left" Command="{Binding Zone.ClearCommand}" IsVisible="{Binding Zone.HasZone}" ToolTip.Tip="Quitar la zona del evento" Padding="6,1">Quitar</Button>
+                  <v:PitchControl Grid.Column="1" Grid.RowSpan="2" Name="ZonePitch" Height="78" Points="{Binding Zone.Marks}" PickCommand="{Binding Zone.AskCommand}" Cursor="Hand"
+                                  Attack="{Binding Zone.Attack}" ToolTip.Tip="Clic: abrir el campo grande para marcar dónde ocurrió"/>
+                </Grid>
+              </Border>
+              <!-- Jugadores del evento -->
+              <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0" Padding="8,6">
+                <StackPanel Spacing="4">
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                      <RadioButton Classes="tab" GroupName="team" Content="{Binding Players.LocalName}" IsChecked="{Binding !Players.Visitor}"/>
+                      <RadioButton Classes="tab" GroupName="team" Content="{Binding Players.VisitorName}" IsChecked="{Binding Players.Visitor}"/>
+                    </StackPanel>
+                    <TextBlock Name="CourtModeTab" VerticalAlignment="Center" FontWeight="SemiBold" Text="Quinteto en pista"
+                               ToolTip.Tip="Marque el quinteto inicial y después cada cambio (quién sale y quién entra) en la posición actual del vídeo. Los jugadores de cada evento se eligen al marcarlo en el campo."/>
+                  </DockPanel>
+                  <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Players.TargetText}"
+                             Foreground="{Binding Players.CourtWarning, Converter={x:Static vm:Converters.CautionBrush}}"/>
+                  <ItemsControl Name="PlayerChips" IsVisible="{Binding Players.ShowChips}" ItemsSource="{Binding Players.CourtChips}">
+                    <ItemsControl.Styles>
+                      <!-- «Marcar cambio»: rojo = sale, verde = entra (fondo del botón, también si está marcado en pista) -->
+                      <Style Selector="ToggleButton.sale.picked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C25450"/></Style>
+                      <Style Selector="ToggleButton.sale.picked:checked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C25450"/></Style>
+                      <Style Selector="ToggleButton.entra.picked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#3E8E63"/></Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PlayerChip">
+                        <ToggleButton Classes="sale" Classes.picked="{Binding Picked}" Margin="0,0,3,3" MinWidth="32" Padding="4,2" Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=OneWay}"
+                                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Players.ToggleCommand}" CommandParameter="{Binding}">
+                          <ToolTip.Tip>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <Image Source="{Binding Photo}" Width="56" Height="56" Stretch="UniformToFill" IsVisible="{Binding Photo, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                              <TextBlock Text="{Binding Tip}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                          </ToolTip.Tip>
+                        </ToggleButton>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <ItemsControl Name="BenchChipsList" IsVisible="{Binding Players.ShowChips}" ItemsSource="{Binding Players.BenchChips}">
+                    <ItemsControl.Styles>
+                      <!-- «Marcar cambio»: rojo = sale, verde = entra (fondo del botón, también si está marcado en pista) -->
+                      <Style Selector="ToggleButton.sale.picked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C25450"/></Style>
+                      <Style Selector="ToggleButton.sale.picked:checked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C25450"/></Style>
+                      <Style Selector="ToggleButton.entra.picked /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#3E8E63"/></Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PlayerChip">
+                        <ToggleButton Classes="entra" Classes.picked="{Binding Picked}" Margin="0,0,3,3" MinWidth="32" Padding="4,2" Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=OneWay}"
+                                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Players.ToggleCommand}" CommandParameter="{Binding}">
+                          <ToolTip.Tip>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <Image Source="{Binding Photo}" Width="56" Height="56" Stretch="UniformToFill" IsVisible="{Binding Photo, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                              <TextBlock Text="{Binding Tip}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                          </ToolTip.Tip>
+                        </ToggleButton>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Name="StartChangeButton" Classes="accent" Content="Marcar cambio" IsEnabled="{Binding Players.CanStartChange}"
+                            Command="{Binding Players.StartChangeCommand}" ToolTip.ShowOnDisabled="True"
+                            ToolTip.Tip="Elija quién sale (en pista) y quién entra (banquillo) en la posición actual del vídeo. Se activa con el quinteto inicial completo (5 en pista)."/>
+                    <ToggleButton Content="Porteros…" FontSize="11" IsChecked="{Binding Players.PickingKeepers, Mode=OneWay}" Command="{Binding Players.PickKeepersCommand}"
+                                  ToolTip.Tip="Marcar quién es portero en este partido (la «P» del botón)"/>
+                    <Button AutomationProperties.Name="{Binding Players.ExpandText}" Name="ExpandPlayersButton" Content="{Binding Players.ExpandText}" FontSize="11" Command="{Binding Players.ToggleExpandedCommand}"
+                            IsVisible="{Binding Players.CourtFull}" ToolTip.Tip="Mostrar u ocultar los jugadores en pista y en el banquillo"/>
+                  </StackPanel>
+                  <Border Name="ChangeBar" IsVisible="{Binding Players.Changing}" Background="{StaticResource AmControlBrush}" CornerRadius="3" Padding="6">
+                    <StackPanel Spacing="6">
+                      <!-- Alto fijo de dos líneas: si el texto cambia de una a dos líneas, los jugadores de arriba no saltan bajo el ratón -->
+                      <TextBlock FontSize="11" TextWrapping="Wrap" MinHeight="30" Text="{Binding Players.ChangeText}"/>
+                      <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !Players.AskFlyingKeeper}">
+                        <Button Classes="accent" Content="Confirmar cambio" Command="{Binding Players.ConfirmChangeCommand}"/>
+                        <Button Content="Cancelar" Command="{Binding Players.CancelChangeCommand}"/>
+                      </StackPanel>
+                      <StackPanel Name="FlyingKeeperAsk" Spacing="6" IsVisible="{Binding Players.AskFlyingKeeper}">
+                        <TextBlock FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" Text="Sale el portero y no queda ninguno en pista. ¿Juega con portero-jugador?"/>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Button Classes="accent" Content="Sí, portero-jugador" Command="{Binding Players.AnswerFlyingKeeperCommand}" CommandParameter="true"
+                                  ToolTip.Tip="Se cuenta el tiempo de portero-jugador hasta que vuelva a entrar un portero"/>
+                          <Button Content="No, cambio normal" Command="{Binding Players.AnswerFlyingKeeperCommand}" CommandParameter="false"/>
+                        </StackPanel>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Border>
+              <ScrollViewer>
+                <ItemsControl Name="TagButtons" ItemsSource="{Binding Tagging.Groups}" Margin="8,4,4,8">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TagGroup">
+                      <StackPanel>
+                        <TextBlock Classes="pane-title" Text="{Binding Title}" IsVisible="{Binding HasTitle}" Margin="0,6,0,3"/>
+                        <ItemsControl ItemsSource="{Binding Buttons}">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TagButtonViewModel">
+                              <Button Classes="tag" Margin="0,0,4,4" Command="{Binding Tag}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}"
+                                      ToolTip.Tip="{Binding Tip}">
+                                <Grid>
+                                  <Border Classes="bar" Background="{Binding Color}"/>
+                                  <StackPanel Margin="10,0,22,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Classes="secondary" FontSize="11" Text="{Binding CountText}"/>
+                                  </StackPanel>
+                                  <Border Classes="kbd" IsVisible="{Binding Key, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Key}"/></Border>
+                                </Grid>
+                              </Button>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </DockPanel>
+          </Grid>
+        </DockPanel>
+      </Border>
+
+      <GridSplitter Grid.Row="1" Grid.ColumnSpan="5" ResizeDirection="Rows" Name="BottomSplitter"/>
+
+      <!-- Línea temporal -->
+      <Border Grid.Row="2" Grid.ColumnSpan="5" Classes="pane" Name="Timeline" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Classes="pane-header" Height="28">
+            <DockPanel>
+              <Button AutomationProperties.Name="Plegar línea temporal" DockPanel.Dock="Right" Classes="ic" Command="{Binding ToggleTimelineCommand}" ToolTip.Tip="Plegar línea temporal (F4)">
+                <svg:Svg Classes="icon" Path="/Assets/icons/panel-bottom-close.svg"/>
+              </Button>
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Classes="pane-title" Text="LÍNEA TEMPORAL" Margin="0,0,8,0"/>
+                <svg:Svg Classes="icon" Path="/Assets/icons/zoom-out.svg"/>
+                <Slider Width="120" Minimum="0.5" Maximum="60" Value="{Binding Timeline.Zoom}" IsEnabled="{Binding Timeline, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center" ToolTip.Tip="Zoom horizontal"/>
+                <svg:Svg Classes="icon" Path="/Assets/icons/zoom-in.svg"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Grid>
+            <TextBlock Name="TimelinePlaceholder" Classes="secondary" Margin="8" Text="Abra un proyecto para ver su línea temporal." IsVisible="{Binding Timeline, Converter={x:Static ObjectConverters.IsNull}}"/>
+            <DockPanel IsVisible="{Binding Timeline, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <!-- Regla de tiempos fija; se desplaza en horizontal con la línea temporal -->
+              <ScrollViewer Name="TimelineRulerScroll" DockPanel.Dock="Top" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                            BorderBrush="{StaticResource AmBorderBrush}">
+                <v:TimelineControl Name="TimelineRuler" IsRuler="True" HorizontalAlignment="Left"
+                                   Version="{Binding Timeline.Version}" Zoom="{Binding Timeline.Zoom}"
+                                   Duration="{Binding Player.Duration}" Position="{Binding Player.Position}"/>
+              </ScrollViewer>
+              <ScrollViewer Name="TimelineScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer Name="TimelineHScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                  <v:TimelineControl Name="TimelineView" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                     Tracks="{Binding Timeline.Tracks}" Selected="{Binding Timeline.Selected}" Version="{Binding Timeline.Version}" Zoom="{Binding Timeline.Zoom}"
+                                     Duration="{Binding Player.Duration}" Position="{Binding Player.Position}"/>
+                </ScrollViewer>
+              </ScrollViewer>
+            </DockPanel>
+          </Grid>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- Otras secciones (se construyen en los bloques siguientes de la fase 3) -->
+    <Border Grid.Row="1" IsVisible="{Binding !IsAnalysis}" Classes="pane" Name="SectionHost">
+      <Grid>
+        <TextBlock Name="SectionMessage" Classes="secondary" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <v:ProjectsView Name="ProjectsPage" DataContext="{Binding Projects}" IsVisible="False"/>
+        <v:DashboardsView Name="DashboardsPage" DataContext="{Binding Dashboards}" IsVisible="False"/>
+        <v:TeamsView Name="TeamsPage" DataContext="{Binding Teams}" IsVisible="False"/>
+        <v:StatisticsView Name="StatisticsPage" DataContext="{Binding Statistics}" IsVisible="False"/>
+        <v:SeasonView Name="SeasonPage" DataContext="{Binding Season}" IsVisible="False"/>
+      </Grid>
+    </Border>
+
+    <!-- Barra de estado -->
+    <Border Grid.Row="2" Classes="pane" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0">
+      <DockPanel Margin="8,0" VerticalAlignment="Center">
+        <Button DockPanel.Dock="Right" Name="ShortcutsButton" Padding="8,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding ToggleShortcutsCommand}"
+                Content="? Atajos de teclado" ToolTip.Tip="Ver las teclas de cada evento y los atajos de la aplicación"/>
+        <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+          <!-- Error: la app sigue abierta; el detalle está en el registro -->
+          <Border Name="ErrorBar" IsVisible="{Binding ErrorNotice, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#6B2422" CornerRadius="3" Padding="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding ErrorNotice}" FontSize="{StaticResource AmFontSizeSmall}" VerticalAlignment="Center"/>
+              <Button Name="OpenLogButton" Content="Abrir carpeta del registro" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding OpenLogFolderCommand}"/>
+              <Button Content="Cerrar" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding DismissErrorCommand}"/>
+            </StackPanel>
+          </Border>
+          <!-- Versión nueva publicada -->
+          <Border Name="UpdateBar" IsVisible="{Binding UpdateNotice, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#22324A" CornerRadius="3" Padding="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding UpdateNotice}" FontSize="{StaticResource AmFontSizeSmall}" VerticalAlignment="Center"/>
+              <Button Name="OpenUpdateButton" Content="Descargar" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding OpenUpdateCommand}"/>
+              <Button Content="Ahora no" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding DismissUpdateCommand}"/>
+            </StackPanel>
+          </Border>
+          <!-- Aviso tras etiquetar: qué se ha registrado y cómo deshacerlo -->
+          <Border Name="TagToast" IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#1F4F33" CornerRadius="3" Padding="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding Toast}" FontSize="{StaticResource AmFontSizeSmall}" VerticalAlignment="Center"/>
+              <Button Content="Deshacer (Ctrl+Z)" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding UndoCommand}"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Classes="secondary" FontSize="{StaticResource AmFontSizeSmall}" Text="{Binding Status}" VerticalAlignment="Center"/>
+          <TextBlock Classes="secondary" FontSize="{StaticResource AmFontSizeSmall}" Text="F1 · F3 · F4: mostrar u ocultar paneles" VerticalAlignment="Center"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <!-- Búsqueda y confirmación del marcador del partido -->
+    <Border Grid.RowSpan="3" Name="ScoreboardOverlay" Background="#B3000000" IsVisible="{Binding Setup.IsOpen, FallbackValue=False}">
+      <Border Width="780" VerticalAlignment="Center" HorizontalAlignment="Center" Background="{StaticResource AmPanelBrush}" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="16">
+        <StackPanel Spacing="10">
+          <TextBlock FontSize="16" FontWeight="SemiBold" Text="Marcador del partido"/>
+          <TextBlock TextWrapping="Wrap" Text="{Binding Setup.Message}"/>
+          <ProgressBar Minimum="0" Maximum="100" Value="{Binding Setup.Progress}" IsVisible="{Binding Setup.IsSearching}"/>
+          <v:RegionPicker Name="ScoreboardPicker" Height="330" Source="{Binding Setup.Image}" Region="{Binding Setup.Region, Mode=TwoWay}" CanDraw="{Binding Setup.CanDraw}" IsVisible="{Binding !Setup.IsSearching}"/>
+          <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding Setup.Crop, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Classes="secondary" Text="Zona elegida (ampliada):" VerticalAlignment="Center"/>
+            <Image Source="{Binding Setup.Crop}" Height="60" Stretch="Uniform"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="Cancelar" Command="{Binding Setup.CancelCommand}"/>
+            <Button Content="Partido sin crono" Command="{Binding Setup.NoClockCommand}"/>
+            <Button Content="Elegir otra zona" Command="{Binding Setup.DrawCommand}" IsVisible="{Binding !Setup.IsSearching}"/>
+            <Button Content="Usar este marcador" Command="{Binding Setup.ConfirmCommand}" IsEnabled="{Binding Setup.CanConfirm}" IsVisible="{Binding !Setup.IsSearching}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+    <!-- Zona del campo del evento: campo grande -->
+    <Border Grid.RowSpan="3" Background="#99000000" IsVisible="{Binding Zone.Asking, FallbackValue=False}">
+      <Border VerticalAlignment="Center" HorizontalAlignment="Center" Background="{StaticResource AmPanelBrush}" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="16">
+        <StackPanel Spacing="10">
+          <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Zone.AskTitle}"/>
+          <TextBlock FontSize="22" FontWeight="Bold" TextWrapping="Wrap" Text="{Binding Players.EventHeading}"/>
+          <DockPanel IsVisible="{Binding !Zone.PlayersOnly}">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+              <ToggleButton Name="AttackLeftButton" Content="← Izquierda" IsChecked="{Binding Zone.AttacksLeft, Mode=OneWay}" Command="{Binding Zone.SetSideCommand}" CommandParameter="L"/>
+              <ToggleButton Name="AttackRightButton" Content="Derecha →" IsChecked="{Binding Zone.AttacksRight, Mode=OneWay}" Command="{Binding Zone.SetSideCommand}" CommandParameter="R"/>
+            </StackPanel>
+            <TextBlock VerticalAlignment="Center" Text="{Binding Zone.SideQuestion}"
+                       Foreground="{Binding Zone.NeedsSide, Converter={x:Static vm:Converters.CautionBrush}}"/>
+          </DockPanel>
+          <DockPanel>
+            <!-- Jugadores del evento: solo los que estaban en pista en ese momento -->
+            <StackPanel DockPanel.Dock="Right" Width="290" Margin="16,0,0,0" Spacing="8" IsVisible="{Binding Players.EventPlayersVisible}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <RadioButton Classes="tab" GroupName="zoneTeam" FontSize="16" Content="{Binding Players.LocalName}" IsChecked="{Binding !Players.Visitor}"/>
+                <RadioButton Classes="tab" GroupName="zoneTeam" FontSize="16" Content="{Binding Players.VisitorName}" IsChecked="{Binding Players.Visitor}"/>
+              </StackPanel>
+              <ScrollViewer MaxHeight="380">
+                <ItemsControl ItemsSource="{Binding Players.EventChips}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlayerChip">
+                      <ToggleButton Margin="0,0,6,6" MinWidth="64" MinHeight="52" Padding="8,6" FontSize="20" FontWeight="SemiBold"
+                                    Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=OneWay}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Players.ToggleEventCommand}" CommandParameter="{Binding}">
+                        <ToolTip.Tip>
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Image Source="{Binding Photo}" Width="56" Height="56" Stretch="UniformToFill" IsVisible="{Binding Photo, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                            <TextBlock Text="{Binding Tip}" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </ToolTip.Tip>
+                      </ToggleButton>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+            <Panel IsVisible="{Binding !Zone.PlayersOnly}">
+              <v:PitchControl Name="ZoneAskPitch" Width="800" Height="410" Points="{Binding Zone.Marks}" Attack="{Binding Zone.Attack}"
+                              PickCommand="{Binding Zone.PickCommand}" Cursor="Hand" IsEnabled="{Binding !Zone.NeedsSide}"/>
+              <Border IsVisible="{Binding Zone.NeedsSide}" Background="#99000000" CornerRadius="3" Padding="16,10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock FontSize="15" Text="Indique primero hacia dónde ataca (arriba a la derecha). En la otra parte se invierte solo."/>
+              </Border>
+            </Panel>
+          </DockPanel>
+          <TextBlock Classes="secondary" Text="Haga clic donde ha ocurrido la acción, tal como se ve en el vídeo." IsVisible="{Binding !Zone.PlayersOnly}"/>
+          <DockPanel>
+            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Prefs.AskZone}" Content="Preguntar al etiquetar" IsVisible="{Binding !Zone.PlayersOnly}"/>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="Quitar zona" Command="{Binding Zone.ClearCommand}" IsVisible="{Binding Zone.HasZone}"/>
+              <Button Name="ZoneAskClose" Content="Sin zona (Esc)" Command="{Binding Zone.CloseAskCommand}" IsVisible="{Binding !Zone.PlayersOnly}"/>
+              <Button Name="PlayersAskDone" Classes="accent" Content="Hecho (Esc)" Command="{Binding Zone.CloseAskCommand}" IsVisible="{Binding Zone.PlayersOnly}"/>
+            </StackPanel>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+    <!-- Análisis del reloj en curso -->
+    <Border Grid.RowSpan="3" Background="#80000000" IsVisible="{Binding Setup.ScanPopup, FallbackValue=False}">
+      <Border Width="420" VerticalAlignment="Center" HorizontalAlignment="Center" Background="{StaticResource AmPanelBrush}" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="16">
+        <StackPanel Spacing="10">
+          <TextBlock FontSize="16" FontWeight="SemiBold" Text="Analizando el reloj del partido"/>
+          <TextBlock Classes="secondary" TextWrapping="Wrap" Text="Estoy buscando las paradas del reloj en todo el vídeo. Puede tardar un poco; el programa sigue funcionando."/>
+          <ProgressBar Minimum="0" Maximum="100" Value="{Binding Setup.ScanProgress}" ShowProgressText="True"/>
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="Cancelar análisis" Command="{Binding Setup.CancelScanCommand}"/>
+            <Button Content="Seguir en segundo plano" Command="{Binding Setup.HideScanCommand}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+    <!-- Búsqueda global (Ctrl+K) -->
+    <Border Grid.RowSpan="3" Name="DrawingOverlay" Background="#B3000000" IsVisible="{Binding Drawing.IsOpen, FallbackValue=False}">
+    <v:DrawingView DataContext="{Binding Drawing}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+  </Border>
+  <!-- Atajos de teclado: generales y teclas de cada evento del panel -->
+  <Border Grid.RowSpan="3" Name="ShortcutsOverlay" Background="#99000000" IsVisible="{Binding ShortcutsOpen}" PointerPressed="OnShortcutsBackdrop">
+    <Border Width="760" MaxHeight="620" VerticalAlignment="Center" HorizontalAlignment="Center" Background="{StaticResource AmPanelBrush}"
+            BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="16">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+          <Button DockPanel.Dock="Right" Content="Cerrar" Command="{Binding ToggleShortcutsCommand}"/>
+          <TextBlock Text="Atajos de teclado" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <Grid ColumnDefinitions="*,24,*">
+          <StackPanel>
+            <TextBlock Classes="pane-title" Text="APLICACIÓN" Margin="0,0,0,6"/>
+            <ItemsControl ItemsSource="{x:Static vm:MainWindowViewModel.GeneralShortcuts}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ShortcutRow">
+                  <Grid ColumnDefinitions="130,*" Margin="0,2">
+                    <Border Classes="kbd" HorizontalAlignment="Left"><TextBlock Text="{Binding Key}"/></Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Action}" TextWrapping="Wrap" FontSize="12"/>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <DockPanel Grid.Column="2">
+            <TextBlock DockPanel.Dock="Top" Classes="pane-title" Text="EVENTOS DEL PANEL" Margin="0,0,0,6"/>
+            <TextBlock DockPanel.Dock="Top" Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="Abra un partido para ver las teclas de sus eventos."
+                       IsVisible="{Binding Tagging, Converter={x:Static ObjectConverters.IsNull}}"/>
+            <ScrollViewer>
+              <ItemsControl ItemsSource="{Binding EventShortcuts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ShortcutRow">
+                    <Grid ColumnDefinitions="90,*" Margin="0,2">
+                      <Border Classes="kbd" HorizontalAlignment="Left"><TextBlock Text="{Binding Key}"/></Border>
+                      <TextBlock Grid.Column="1" Text="{Binding Action}" FontSize="12"/>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Grid>
+      </DockPanel>
+    </Border>
+  </Border>
+  <Border Grid.RowSpan="3" Name="SearchOverlay" Background="#99000000" IsVisible="{Binding Search.IsOpen}" PointerPressed="OnSearchBackdrop">
+      <Border Width="560" VerticalAlignment="Top" Margin="0,80,0,0" Background="{StaticResource AmPanelBrush}" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="8">
+        <StackPanel Spacing="6">
+          <TextBox Name="SearchBox" Text="{Binding Search.Query}" Watermark="Buscar categoría, dorsal, jugador o sección…" KeyDown="OnSearchKey"/>
+          <ListBox Name="SearchResults" ItemsSource="{Binding Search.Results}" SelectedIndex="{Binding Search.Index}" MaxHeight="380" Background="Transparent" Tapped="OnSearchPick">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SearchResult">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Classes="secondary mono" FontSize="11" Text="{Binding Detail}" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Title}"/>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="secondary" FontSize="11" Text="↑↓ elegir · Intro abrir · Esc cerrar"/>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

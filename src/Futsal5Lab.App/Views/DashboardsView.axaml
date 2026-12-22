@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Futsal5Lab.App.ViewModels"
+             x:Class="Futsal5Lab.App.Views.DashboardsView"
+             x:DataType="vm:DashboardEditorViewModel">
+  <Grid ColumnDefinitions="260,1,*">
+    <!-- Plantillas -->
+    <DockPanel>
+      <Border DockPanel.Dock="Top" Classes="pane-header"><TextBlock Classes="pane-title" Text="PANELES DE ETIQUETADO"/></Border>
+      <StackPanel DockPanel.Dock="Bottom" Margin="8" Spacing="4">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Margin="4,0,0,0" Command="{Binding NewCommand}" ToolTip.Tip="Crear plantilla vacía">Crear</Button>
+          <TextBox Text="{Binding NewName}" Watermark="Nombre de la nueva plantilla"/>
+        </DockPanel>
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <Button Command="{Binding DuplicateCommand}" ToolTip.Tip="Copiar la plantilla seleccionada">Duplicar</Button>
+          <Button AutomationProperties.Name="Eliminar plantilla" Command="{Binding DeleteCommand}" ToolTip.Tip="Eliminar plantilla (pide confirmación)">
+            <TextBlock Text="{Binding ConfirmDelete, Converter={x:Static vm:Converters.DeleteLabel}}"/>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+      <ListBox ItemsSource="{Binding Names}" SelectedItem="{Binding SelectedName}" Background="Transparent"/>
+    </DockPanel>
+    <Border Grid.Column="1" Background="{StaticResource AmBorderBrush}"/>
+
+    <!-- Edición -->
+    <DockPanel Grid.Column="2">
+      <Border DockPanel.Dock="Top" Classes="pane-header">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+            <ComboBox ItemsSource="{Binding Predefined}" SelectedItem="{Binding PredefinedPick}" PlaceholderText="Añadir evento predefinido…" MinWidth="220" IsEnabled="{Binding !IsStatic}"
+                      ToolTip.Tip="Eventos de fútbol sala listos para usar (con su color, tecla y si se marcan en el campo)"/>
+            <Button Command="{Binding AddRowCommand}" IsEnabled="{Binding !IsStatic}">Añadir categoría propia</Button>
+            <Button Classes="primary" Command="{Binding SaveCommand}" ToolTip.Tip="Guardar cambios">Guardar</Button>
+          </StackPanel>
+          <TextBlock Classes="pane-title" Text="{Binding SelectedName}"/>
+        </DockPanel>
+      </Border>
+      <StackPanel DockPanel.Dock="Top" Margin="8,6" Spacing="6">
+        <TextBlock Classes="secondary" IsVisible="{Binding IsStatic}" Text="Plantilla del sistema: solo lectura. Duplíquela para modificarla."/>
+        <TextBlock Text="{Binding Message}" Foreground="{StaticResource AmAccentBrush}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        
+        <Grid ColumnDefinitions="*,6,110,6,70,6,70,6,70,6,110,6,32" Classes="secondary">
+          <TextBlock Text="Categoría"/><TextBlock Grid.Column="2" Text="Color"/><TextBlock Grid.Column="4" Text="Tecla"/><TextBlock Grid.Column="6" Text="Antes (s)"/><TextBlock Grid.Column="8" Text="Después (s)"/>
+          <TextBlock Grid.Column="10" Text="Campo" ToolTip.Tip="Al etiquetarlo se abre el campo para marcar dónde ocurre"/>
+        </Grid>
+      </StackPanel>
+      <ScrollViewer IsEnabled="{Binding !IsStatic}">
+        <ItemsControl ItemsSource="{Binding Rows}" Margin="8,0,8,8">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CategoryRow">
+              <Grid ColumnDefinitions="*,6,110,6,70,6,70,6,70,6,110,6,32" Margin="0,2">
+                <TextBox Text="{Binding Name}"/>
+                <DockPanel Grid.Column="2"><Border DockPanel.Dock="Left" Width="14" Height="14" CornerRadius="2" Margin="0,0,4,0" Background="{Binding Swatch}"/><TextBox Text="{Binding Color}"/></DockPanel>
+                <TextBox Grid.Column="4" Text="{Binding Key}" Watermark="⇧1"/>
+                <NumericUpDown ShowButtonSpinner="False" Grid.Column="6" Value="{Binding Before}" Minimum="0" Maximum="600" Increment="1" FormatString="0"/>
+                <NumericUpDown ShowButtonSpinner="False" Grid.Column="8" Value="{Binding After}" Minimum="0" Maximum="600" Increment="1" FormatString="0"/>
+                <CheckBox Grid.Column="10" IsChecked="{Binding UsesField}" IsVisible="{Binding FieldAsked}" Content="Sí" ToolTip.Tip="Marcar en el campo dónde ocurre"/>
+                <StackPanel Grid.Column="10" Orientation="Horizontal" Spacing="2" IsVisible="{Binding FieldPending}" ToolTip.Tip="¿Quiere marcar en el campo dónde ocurre este evento?">
+                  <TextBlock Text="¿Campo?" VerticalAlignment="Center" Foreground="#E8A33D" Margin="0,0,2,0"/>
+                  <Button Padding="6,1" Command="{Binding SetFieldCommand}" CommandParameter="1">Sí</Button>
+                  <Button Padding="6,1" Command="{Binding SetFieldCommand}" CommandParameter="0">No</Button>
+                </StackPanel>
+                <Button Grid.Column="12" Classes="ic" ToolTip.Tip="Quitar"
+                        Command="{Binding $parent[ItemsControl].((vm:DashboardEditorViewModel)DataContext).RemoveRowCommand}" CommandParameter="{Binding}">✕</Button>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Grid>
+</UserControl>
