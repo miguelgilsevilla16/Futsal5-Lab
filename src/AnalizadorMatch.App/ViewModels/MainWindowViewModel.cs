@@ -304,7 +304,11 @@ namespace AnalizadorMatch.App.ViewModels
 		{
 			Project = p;
 			// Partidos creados antes de existir las tarjetas: se añaden a su panel de fútbol sala
-			if (AnalizadorMatch.App.Templates.FutsalTemplate.AddMissingDiscipline (p.Dashboard) > 0)
+			// Partidos creados antes de guardar el resultado en la ficha (la lista mostraba 0-0): se guarda al abrirlos
+			bool staleScore = p.Timeline != null && p.Description != null &&
+				(p.Description.LocalGoals != p.Timeline.Count (e => e.EventType?.Name == Lineups.GOAL_FOR) ||
+				 p.Description.VisitorGoals != p.Timeline.Count (e => e.EventType?.Name == Lineups.GOAL_AGAINST));
+			if (AnalizadorMatch.App.Templates.FutsalTemplate.AddMissingDiscipline (p.Dashboard) > 0 || staleScore)
 				Projects?.Save (p);
 			Tagging = new TaggingViewModel (p, () => new AnalizadorMatch.Core.Store.Time ((int)(Player?.Position ?? 0)), Projects.Save);
 			Timeline = new TimelineViewModel (p, Tagging.Buttons, Projects.Save);
