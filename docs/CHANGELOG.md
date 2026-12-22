@@ -1,5 +1,16 @@
 # Historial de versiones — AnalizadorMatch
 
+## 1.0.0 (22/12/2026)
+Primera versión pública. Notas en `docs/NOTAS-VERSION.md`.
+- Crear proyecto ya no congela la ventana; la app abre maximizada.
+- El gol cuenta como tiro a puerta; columnas de amarillas y rojas por jugador (Excel y PDF).
+- Espacio, Intro y Supr solo actúan en Análisis y fuera de campos de texto (el vídeo arrancaba solo).
+- La M marca la roja (antes la tapaba el atajo de silenciar); la barra de cambio no desplaza los jugadores.
+- `System.Security.Cryptography.Pkcs` 10.0.16; PDFsharp en los avisos de terceros.
+- Instalador 1.0.0 con guía rápida, probado en CI sin GStreamer (instalar, abrir, desinstalar).
+- Prueba de exportación: cuenta fotogramas reales en vez del fps declarado.
+- Partido de prueba en Windows: marcador, quinteto, 12 eventos, cambio, portero-jugador (0:12), amarilla, roja con 2 minutos con uno menos, Excel (6 hojas) y PDF (4 páginas) correctos.
+
 ### Prueba de un partido en Windows (20/12/2026)
 Partido de prueba con el build `0b3763f` en el PC de desarrollo: marcador automático, inicio de parte, quinteto, 14 eventos con jugador y zona, cambio 5 por 6, portero-jugador, expulsión rival, cierre de parte, Excel y PDF.
 - Funciona: guía «Para empezar», quinteto plegable, aviso al etiquetar, cambio sale/entra, pregunta y tiempo de portero-jugador (0:58), superioridad terminada por nuestro gol (0:08), Excel (6 hojas, filas de PJ y superioridad en Minutos) y PDF (4 páginas, Arial incrustada).

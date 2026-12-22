@@ -23,21 +23,25 @@
 
 ## Por hacer
 
-### Primera versión pública (evaluación del 20/12/2026)
-Imprescindible:
-- [ ] Arreglar la prueba de fps `RendersClipsWithRateTitleImageAndRoi`, que falla solo en Windows, para que el CI quede en verde.
-- [ ] Actualizar `System.Security.Cryptography.Pkcs` 8.0.1, que tiene un aviso de seguridad.
-- [ ] Añadir PDFsharp-MigraDoc (MIT) a `THIRD-PARTY-NOTICES.md`.
-- [ ] Probar el instalador en un PC limpio, sin GStreamer ni .NET.
-- [ ] Fijar la versión 1.0.0 y publicar una release en GitHub con el instalador.
+### Primera versión pública (evaluación del 20/12/2026) — hecho el 22/12/2026
+- [x] Prueba de fps en Windows: ahora cuenta fotogramas reales (la cámara lenta alarga fotogramas; el fps declarado del MP4 varía según la versión de GStreamer).
+- [x] `System.Security.Cryptography.Pkcs` fijado a 10.0.16.
+- [x] PDFsharp-MigraDoc y sus dependencias en `THIRD-PARTY-NOTICES.md`.
+- [x] Instalador probado en CI en un Windows sin GStreamer: instalación silenciosa, la app abre y sigue viva, desinstalación limpia. Falta una prueba en un PC físico limpio (la hace el usuario).
+- [x] Versión 1.0.0 (app, instalador y notas en `docs/NOTAS-VERSION.md`). La etiqueta `v1.0.0` genera un borrador de release con el instalador; publicarlo es manual.
+- [x] Crear proyecto sin congelar la ventana (vídeo analizado en segundo plano, con barra de progreso).
+- [x] Ventana maximizada al abrir.
+- [x] El gol cuenta como tiro a puerta (decidido por criterio habitual; se puede revertir en `StatisticsViewModel`, listas `shotNames`/`onTargetNames`).
+- [x] Columnas de amarillas y rojas por jugador en Excel y PDF.
+- [x] Guía rápida de una página (`docs/MANUAL.md` y `.pdf`, en el menú Inicio).
+- [x] Vídeo que arrancaba solo: Intro en campos de texto y Espacio en otras pestañas. Corregido.
 
-Añadir si hay tiempo:
-- [ ] No congelar la interfaz al crear un proyecto: analizar el vídeo en segundo plano, con un indicador de progreso.
-- [ ] Abrir la app maximizada por defecto (el panel de etiquetado se queda pequeño en ventana).
-- [ ] Decidir con el usuario si el gol cuenta como tiro a puerta en la puntería. Hoy un jugador que marca de su único tiro sale con 0 %.
-- [ ] Añadir columnas de tarjetas por jugador (Excel y PDF).
-- [ ] Escribir un manual de una página para el entrenador.
-- [ ] Investigar por qué el vídeo empezó a reproducirse solo una vez en la prueba del 20/12 (no reproducido).
+Encontrado en el partido de prueba del 22/12 y corregido: la tecla M no marcaba la roja; la barra de cambio hacía saltar los jugadores.
+
+Pendiente menor:
+- Los nombres por defecto de los jugadores siguen siendo «Jugador N».
+- La valoración PIR no resta por tarjetas (sin peso definido).
+- La lista de proyectos muestra el resultado «(0-0)» aunque el partido tenga goles.
 
 Para la versión 2: firma del instalador, reloj de marcadores difíciles (Pilaristas, abajo) y prueba con usuarios reales.
 
