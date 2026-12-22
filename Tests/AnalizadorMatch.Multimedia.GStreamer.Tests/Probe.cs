@@ -43,6 +43,45 @@ namespace Tests.Multimedia
 			}
 		}
 
+		/// <summary>Fotogramas de vídeo decodificados de verdad (no lo que declara el contenedor).</summary>
+		public static int VideoFrames (string file)
+		{
+			IntPtr error;
+			IntPtr p = Native.gst_parse_launch (
+				"filesrc name=src ! decodebin ! video/x-raw ! fakesink name=v sync=false", out error);
+			Gst.ThrowIfError (error, "frames");
+			try {
+				IntPtr src = Native.gst_bin_get_by_name (p, "src");
+				Native.gst_util_set_object_arg (src, "location", file);
+				Native.gst_object_unref (src);
+				IntPtr e = Native.gst_bin_get_by_name (p, "v");
+				IntPtr pad = Native.gst_element_get_static_pad (e, "sink");
+				Native.gst_object_unref (e);
+				counts [pad] = 0;
+				Native.gst_pad_add_probe (pad, 1 << 4, count, IntPtr.Zero, IntPtr.Zero);
+				IntPtr bus = Native.gst_element_get_bus (p);
+				Native.gst_element_set_state (p, GstState.Playing);
+				IntPtr msg = Native.gst_bus_timed_pop_filtered (bus, 60UL * 1000000000UL, GstMessageType.Eos | GstMessageType.Error);
+				Assert.AreEqual (GstMessageType.Eos, Gst.MessageType (msg));
+				Native.gst_mini_object_unref (msg);
+				Native.gst_object_unref (bus);
+				int n;
+				counts.TryRemove (pad, out n);
+				Native.gst_object_unref (pad);
+				return n;
+			} finally {
+				Native.gst_element_set_state (p, GstState.Null);
+				Native.gst_object_unref (p);
+			}
+		}
+
+		static readonly System.Collections.Concurrent.ConcurrentDictionary<IntPtr, int> counts =
+			new System.Collections.Concurrent.ConcurrentDictionary<IntPtr, int> ();
+		static readonly Native.PadProbeCallback count = (pad, info, data) => {
+			counts.AddOrUpdate (pad, 1, (k, v) => v + 1);
+			return Native.PROBE_OK;
+		};
+
 		// Fin real del contenido: máximo de (pts + duration) de los buffers que llegan.
 		static readonly System.Collections.Concurrent.ConcurrentDictionary<IntPtr, long> ends =
 			new System.Collections.Concurrent.ConcurrentDictionary<IntPtr, long> ();

@@ -2,7 +2,7 @@
 
 AnalizadorMatch se distribuye bajo la **GNU GPL v3 o posterior** (ver `LICENSE`). Es una obra derivada de LongoMatch 1.1.1, publicado bajo GPL v2 o posterior.
 
-Las licencias de abajo se comprobaron el 17/12/2026 en la API de nuget.org (campo `licenseExpression` de cada versión) y en el texto de NUnit en su repositorio. Antes de publicar una versión nueva, repítelo.
+Las licencias de abajo se comprobaron el 17/12/2026 (PDFsharp y Pkcs, el 22/12/2026) en la API de nuget.org (campo `licenseExpression` de cada versión) y en el texto de NUnit en su repositorio. Antes de publicar una versión nueva, repítelo.
 
 ## Dependencias de la aplicación (incluidas en el instalador)
 
@@ -12,6 +12,9 @@ Las licencias de abajo se comprobaron el 17/12/2026 en la API de nuget.org (camp
 | Avalonia.Fonts.Inter | 11.3.23 | MIT en nuget.org (la fuente Inter va bajo SIL OFL 1.1) |
 | CommunityToolkit.Mvvm | 8.4 | MIT |
 | ClosedXML | 0.105.1 | MIT |
+| PDFsharp-MigraDoc (incluye PDFsharp y MigraDoc) | 6.2.4 | MIT (empaquetado como MIT hasta 6.2.x; 6.5 y posteriores son AGPL y no se usan) |
+| Microsoft.Extensions.Logging.Abstractions | 8.0.3 | MIT (dependencia de PDFsharp) |
+| System.Security.Cryptography.Pkcs | 10.0.16 | MIT (dependencia de PDFsharp, versión fijada por seguridad) |
 | HarfBuzzSharp (NativeAssets) | 8.3 | MIT |
 | NGettext | 0.6.7 | MIT |
 | Newtonsoft.Json | 13.0.4 | MIT |

@@ -13,6 +13,7 @@ AnalizadorMatch se distribuye bajo **GPL v3 o posterior** (obra derivada de Long
 | Microsoft.NET.Test.Sdk | Pruebas | MIT | Sí (solo desarrollo) |
 | ClosedXML 0.105.1 | Exportación de estadísticas a Excel (.xlsx) | MIT | Sí |
 | PDFsharp-MigraDoc 6.2.4 | Informe PDF del partido | MIT | Sí |
+| System.Security.Cryptography.Pkcs 10.0.16 | Dependencia de PDFsharp; se fija para corregir GHSA-846f-f764-76mx y GHSA-2fmv-rv2c-59x7 de la 8.0.1 | MIT | Sí |
 | — (no usar) PDFsharp/MigraDoc 6.5.x y 7.x preview | — | AGPL-3.0 | No: incompatible con la distribución del proyecto sin revisión |
 
 Recursos reutilizados del Programa A (GPL): código fuente de `longomatch-core` (commit `1c2a578`),
