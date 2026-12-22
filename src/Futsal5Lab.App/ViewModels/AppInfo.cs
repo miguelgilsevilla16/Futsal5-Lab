@@ -17,7 +17,7 @@ namespace Futsal5Lab.App.ViewModels
 	/// <summary>Versión, enlaces del proyecto y comprobación de versiones nuevas.</summary>
 	public static class AppInfo
 	{
-		public const string REPO = "miguelgilsevilla16/Futsal5Lab";
+		public const string REPO = "miguelgilsevilla16/Futsal5-Lab";
 		public const string SOURCE_URL = "https://github.com/" + REPO;
 		public const string RELEASES_URL = SOURCE_URL + "/releases";
 		const string LATEST_API = "https://api.github.com/repos/" + REPO + "/releases/latest";

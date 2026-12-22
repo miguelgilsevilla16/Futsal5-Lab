@@ -5,7 +5,7 @@ Análisis de vídeo de partidos de **fútbol sala** para entrenadores y analista
 ![Estadísticas de un partido](docs/capturas/estadisticas.jpg)
 
 ## Descargar
-La versión más reciente está en [Releases](https://github.com/miguelgilsevilla16/Futsal5Lab/releases): descarga `Futsal5Lab-<versión>-setup-win64.exe` y ábrelo.
+La versión más reciente está en [Releases](https://github.com/miguelgilsevilla16/Futsal5-Lab/releases): descarga `Futsal5Lab-<versión>-setup-win64.exe` y ábrelo.
 
 - Requisitos: Windows 10 u 11 de 64 bits.
 - El instalador incluye .NET. Si falta **GStreamer** (el motor de vídeo, unos 500 MB), ofrece descargarlo de gstreamer.freedesktop.org.

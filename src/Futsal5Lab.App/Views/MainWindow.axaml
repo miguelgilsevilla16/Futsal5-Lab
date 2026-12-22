@@ -121,7 +121,7 @@
                 <TextBlock Name="AboutText" TextWrapping="Wrap" FontSize="11" Text="{Binding AboutText}"/>
                 <WrapPanel ItemSpacing="6" LineSpacing="6">
                   <Button Content="Guía rápida" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="Guia-rapida.pdf"/>
-                  <Button Content="Código fuente" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="https://github.com/miguelgilsevilla16/Futsal5Lab"/>
+                  <Button Content="Código fuente" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="https://github.com/miguelgilsevilla16/Futsal5-Lab"/>
                   <Button Content="Licencia" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="LICENSE.txt"/>
                   <Button Content="Avisos de terceros" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="THIRD-PARTY-NOTICES.txt"/>
                   <Button Content="Registro de errores" FontSize="11" Command="{Binding OpenLogFolderCommand}"/>

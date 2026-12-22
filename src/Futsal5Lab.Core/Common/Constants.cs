@@ -71,11 +71,11 @@ Petr Kovar (cs)
 Pop Eugen (po)
 Xavier Queralt Mateu (ca)";
 
-		public const string WEBSITE = "https://github.com/miguelgilsevilla16/Futsal5Lab";
+		public const string WEBSITE = "https://github.com/miguelgilsevilla16/Futsal5-Lab";
 
-		public const string LATEST_VERSION_URL = "https://api.github.com/repos/miguelgilsevilla16/Futsal5Lab/releases/latest";
+		public const string LATEST_VERSION_URL = "https://api.github.com/repos/miguelgilsevilla16/Futsal5-Lab/releases/latest";
 
-		public const string MANUAL = "https://github.com/miguelgilsevilla16/Futsal5Lab/blob/main/docs/MANUAL.md";
+		public const string MANUAL = "https://github.com/miguelgilsevilla16/Futsal5-Lab/blob/main/docs/MANUAL.md";
 
 
 		public const string TEMPLATES_DIR = "templates";
