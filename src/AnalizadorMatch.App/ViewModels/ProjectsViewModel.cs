@@ -7,6 +7,7 @@
 //  (at your option) any later version.
 //
 using System;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -235,12 +236,21 @@ namespace AnalizadorMatch.App.ViewModels
 
 		bool CanCreate () => !string.IsNullOrWhiteSpace (VideoPath);
 
+		/// <summary>Dónde se analiza el vídeo. Fuera del hilo de la interfaz para que no se congele;
+		/// las pruebas lo cambian por una ejecución inmediata.</summary>
+		public static Func<Func<MediaFile>, Task<MediaFile>> Background = f => Task.Run (f);
+
+		[ObservableProperty] string busy;
+
 		[RelayCommand (CanExecute = nameof (CanCreate))]
-		void Create ()
+		async Task Create ()
 		{
 			Error = null;
+			string path = VideoPath;
 			try {
-				MediaFile file = discover (VideoPath);
+				Busy = "Analizando el vídeo… puede tardar unos segundos.";
+				MediaFile file = await Background (() => discover (path));
+				Busy = null;
 				file.Name = "Cámara principal";
 				Team home = services.Teams.Load (HomeTeam), away = services.Teams.Load (AwayTeam);
 				var project = new Project {
@@ -265,6 +275,8 @@ namespace AnalizadorMatch.App.ViewModels
 				ProjectOpened?.Invoke (project);
 			} catch (Exception ex) {
 				Error = "No se pudo crear el proyecto: " + ex.Message;
+			} finally {
+				Busy = null;
 			}
 		}
 	}

@@ -27,6 +27,32 @@ namespace Tests.App
 
 		static MediaFile FakeDiscover (string path) => new MediaFile { FilePath = path, Duration = new Time (60000), Fps = 25, HasVideo = true };
 
+		// Probado en Windows (20/12/2026): la ventana se congelaba mientras se analizaba el vídeo
+		[Test]
+		public void CreatingAProjectAnalysesTheVideoWithoutBlockingTheWindow ()
+		{
+			var previous = ProjectsViewModel.Background;
+			var gate = new System.Threading.ManualResetEventSlim ();
+			try {
+				ProjectsViewModel.Background = f => System.Threading.Tasks.Task.Run (f);
+				var vm = new ProjectsViewModel (new AppServices (dir), p => { gate.Wait (5000); return FakeDiscover (p); });
+				Project opened = null;
+				vm.ProjectOpened += p => opened = p;
+				vm.VideoPath = "/videos/lento.mp4";
+				var run = vm.CreateCommand.ExecuteAsync (null);
+				Assert.That (run.IsCompleted, Is.False, "vuelve enseguida al hilo de la interfaz");
+				Assert.That (vm.Busy, Does.StartWith ("Analizando el vídeo"));
+				Assert.That (vm.CreateCommand.CanExecute (null), Is.False, "no se puede pulsar dos veces");
+				gate.Set ();
+				Assert.That (run.Wait (5000), Is.True);
+				Assert.That (vm.Busy, Is.Null);
+				Assert.That (opened, Is.Not.Null);
+				Assert.That (opened.Description.FileSet [0].FilePath, Is.EqualTo ("/videos/lento.mp4"));
+			} finally {
+				ProjectsViewModel.Background = previous;
+			}
+		}
+
 		[Test]
 		public void CreateListOpenAndDeleteProject ()
 		{

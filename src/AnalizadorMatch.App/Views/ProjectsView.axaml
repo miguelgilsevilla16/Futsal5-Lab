@@ -101,6 +101,10 @@
         <CalendarDatePicker SelectedDate="{Binding MatchDate}" SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" HorizontalAlignment="Stretch"/>
         <Button Classes="primary" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                 Command="{Binding CreateCommand}" ToolTip.Tip="Crear el proyecto y empezar el análisis">Crear proyecto</Button>
+        <StackPanel Name="CreatingPanel" Spacing="4" IsVisible="{Binding Busy, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <ProgressBar IsIndeterminate="True"/>
+          <TextBlock Classes="secondary" Text="{Binding Busy}" TextWrapping="Wrap"/>
+        </StackPanel>
         <TextBlock Name="ErrorText" Text="{Binding Error}" Foreground="#C25450" TextWrapping="Wrap"/>
       </StackPanel>
     </DockPanel>
