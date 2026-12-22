@@ -107,6 +107,44 @@ namespace AnalizadorMatch.App.Tests
 			Assert.That (types ["Bloqueo"], Is.False);
 		}
 
+		[Test]
+		public void RosterLinesAreParsed ()
+		{
+			var r = TeamEditorViewModel.ParseRoster ("1 Juan Pérez (P)\r\n4. Luis García López\n\n7 - Mario\n13\tÁlex Ruiz portero", out string error);
+			Assert.That (error, Is.Null);
+			Assert.That (r.Select (x => (x.Number, x.Name, x.LastName, x.Keeper)), Is.EqualTo (new [] {
+				(1, "Juan", "Pérez", true), (4, "Luis", "García López", false), (7, "Mario", "", false), (13, "Álex", "Ruiz", true) }));
+			TeamEditorViewModel.ParseRoster ("Juan Pérez", out error);
+			Assert.That (error, Does.Contain ("Línea 1").And.Contain ("dorsal"));
+			TeamEditorViewModel.ParseRoster ("3 Ana\n3 Eva", out error);
+			Assert.That (error, Does.Contain ("repetido"));
+		}
+
+		// Primera versión (22/12/2026): los equipos traían «Jugador 1…20» y había que renombrarlos uno a uno
+		[AvaloniaTest]
+		public void PastedRosterReplacesPlayersAndKeepsPhotos ()
+		{
+			var services = new AppServices (dir);
+			var vm = new MainWindowViewModel (new ProjectsViewModel (services, p => null), null);
+			var ed = vm.Teams;
+			ed.NewName = "Plantilla pegada";
+			ed.NewCommand.Execute (null);
+			ed.AddRowCommand.Execute (null);
+			ed.Rows [0].Number = 4;
+			var photo = new AnalizadorMatch.Core.Common.Image (new SkiaSharp.SKBitmap (8, 8));
+			ed.Rows [0].PhotoImage = photo;
+			ed.RosterText = "1 Juan Pérez (P)\n4 Luis García\n7 Mario Ruiz";
+			ed.ApplyRosterCommand.Execute (null);
+			Assert.That (ed.Message, Does.StartWith ("3 jugadores"));
+			Assert.That (ed.Rows.Select (r => r.Number + " " + r.Name), Is.EqualTo (new [] { "1 Juan", "4 Luis", "7 Mario" }));
+			Assert.That (ed.Rows [0].IsGoalkeeper, Is.True);
+			Assert.That (ed.Rows [1].PhotoImage, Is.SameAs (photo), "la foto del dorsal 4 se conserva");
+			ed.SaveCommand.Execute (null);
+			var t = new AppServices (dir).Teams.Load ("Plantilla pegada");
+			Assert.That (t.List.Select (p => p.Name + " " + p.LastName), Is.EquivalentTo (new [] { "Juan Pérez", "Luis García", "Mario Ruiz" }));
+			Assert.That (t.List.Single (p => p.Number == 1).Position, Is.EqualTo ("Portero"));
+		}
+
 		[AvaloniaTest]
 		public void TeamEditorCreatesAndSavesPlayers ()
 		{

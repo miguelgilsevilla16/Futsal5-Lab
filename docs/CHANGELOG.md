@@ -9,6 +9,11 @@ Primera versión pública. Notas en `docs/NOTAS-VERSION.md`.
 - `System.Security.Cryptography.Pkcs` 10.0.16; PDFsharp en los avisos de terceros.
 - Instalador 1.0.0 con guía rápida, probado en CI sin GStreamer (instalar, abrir, desinstalar).
 - Prueba de exportación: cuenta fotogramas reales en vez del fps declarado.
+- «Pegar plantilla…» en Equipos: un jugador por línea («1 Juan Pérez (P)»), conserva fotos.
+- Acerca de en Preferencias (versión, licencia, código, avisos de terceros, guía); licencia, avisos y guía van junto al ejecutable.
+- Un error de la interfaz ya no cierra la app: aviso en la barra de estado con «Abrir carpeta del registro»; aviso si la sesión anterior terminó por un error.
+- Aviso de versión nueva (consulta la última release de GitHub; desactivable).
+- Resultado real en la lista de proyectos y la temporada (antes siempre 0-0); las tarjetas restan en la valoración (amarilla −1, roja −3).
 - Partido de prueba en Windows: marcador, quinteto, 12 eventos, cambio, portero-jugador (0:12), amarilla, roja con 2 minutos con uno menos, Excel (6 hojas) y PDF (4 páginas) correctos.
 
 ### Prueba de un partido en Windows (20/12/2026)

@@ -18,6 +18,8 @@ Windows puede avisar de que el instalador no está firmado («Windows protegió 
 - Estadísticas del partido, de jugadores (minutos, +/−, valoración PIR, tarjetas) y de quintetos.
 - Exportación a Excel y a PDF; resumen de temporada.
 - Exportación de clips.
+- Plantilla del equipo escrita o pegada de una vez («Pegar plantilla…» en Equipos).
+- Acerca de (versión, licencia, código fuente), aviso si algo falla con acceso al registro, y aviso de versiones nuevas (se puede desactivar).
 
 ## Límites conocidos
 - Solo Windows x64.

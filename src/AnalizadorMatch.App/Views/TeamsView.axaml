@@ -28,6 +28,20 @@
       <Border DockPanel.Dock="Top" Classes="pane-header">
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+            <Button Name="PasteRosterButton" IsEnabled="{Binding !IsStatic}" ToolTip.Tip="Escribir o pegar la plantilla entera: un jugador por línea">
+              Pegar plantilla…
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <StackPanel Spacing="6" Width="340" Margin="4">
+                    <TextBlock TextWrapping="Wrap" FontSize="11" Text="Un jugador por línea: dorsal, nombre y apellidos. Añada «(P)» o «portero» al portero. Ejemplo: 1 Juan Pérez (P)"/>
+                    <TextBox Name="RosterBox" Text="{Binding RosterText}" AcceptsReturn="True" TextWrapping="NoWrap" Height="220"
+                             Watermark="1 Juan Pérez (P)&#x0a;4 Luis García&#x0a;7 Mario Ruiz"/>
+                    <Button Classes="accent" Content="Usar esta plantilla" Command="{Binding ApplyRosterCommand}"
+                            ToolTip.Tip="Sustituye la lista de jugadores (las fotos de los dorsales que sigan se conservan). Después pulse Guardar."/>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
             <Button Command="{Binding AddRowCommand}" IsEnabled="{Binding !IsStatic}">Añadir jugador</Button>
             <Button Classes="primary" Command="{Binding SaveCommand}" ToolTip.Tip="Guardar cambios">Guardar</Button>
           </StackPanel>

@@ -423,6 +423,71 @@ namespace AnalizadorMatch.App.ViewModels
 		[RelayCommand]
 		void RemoveRow (PlayerRow r) => Rows.Remove (r);
 
+		/// <summary>Plantilla escrita o pegada: un jugador por línea («dorsal nombre apellidos», «(P)» para el portero).</summary>
+		[ObservableProperty] string rosterText;
+
+		/// <summary>Sustituye los jugadores por los de la lista pegada; conserva la foto de los dorsales que siguen.
+		/// Los equipos nuevos traían «Jugador 1…20» y había que renombrarlos uno a uno.</summary>
+		[RelayCommand]
+		void ApplyRoster ()
+		{
+			var parsed = ParseRoster (RosterText, out string error);
+			if (error != null) {
+				Message = error;
+				return;
+			}
+			var old = Rows.GroupBy (r => r.Number).ToDictionary (g => g.Key, g => g.First ());
+			Rows.Clear ();
+			foreach (var p in parsed) {
+				old.TryGetValue (p.Number, out var prev);
+				Rows.Add (new PlayerRow {
+					Player = prev?.Player, Number = p.Number, Name = p.Name, LastName = p.LastName,
+					Position = p.Keeper ? Lineups.GOALKEEPER : (prev != null && !prev.IsGoalkeeper ? prev.Position : ""),
+					PhotoImage = prev?.PhotoImage, Photo = prev?.Photo
+				});
+			}
+			RosterText = null;
+			Message = parsed.Count + " jugadores en la lista. Pulse Guardar para conservarlos.";
+		}
+
+		public record RosterLine (int Number, string Name, string LastName, bool Keeper);
+
+		public static List<RosterLine> ParseRoster (string text, out string error)
+		{
+			error = null;
+			var list = new List<RosterLine> ();
+			var lines = (text ?? "").Replace ("\r", "").Split ('\n');
+			for (int i = 0; i < lines.Length; i++) {
+				string line = lines [i].Trim ();
+				if (line == "")
+					continue;
+				// Portero: «(P)», «(POR)», «portero» o «guardameta» en cualquier parte de la línea
+				bool keeper = System.Text.RegularExpressions.Regex.IsMatch (line, @"\((p|por|pt)\)|\bportero\b|\bguardameta\b",
+					System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+				line = System.Text.RegularExpressions.Regex.Replace (line, @"\((p|por|pt)\)|\bportero\b|\bguardameta\b", " ",
+					System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+				var m = System.Text.RegularExpressions.Regex.Match (line, @"^\s*(\d{1,3})\s*[\.\-;,:\t]?\s*(.+)$");
+				if (!m.Success) {
+					error = "Línea " + (i + 1) + ": falta el dorsal al principio («" + lines [i].Trim () + "»).";
+					return null;
+				}
+				var words = m.Groups [2].Value.Split (new [] { ' ', '\t', ';', ',' }, StringSplitOptions.RemoveEmptyEntries);
+				if (words.Length == 0) {
+					error = "Línea " + (i + 1) + ": falta el nombre.";
+					return null;
+				}
+				int number = int.Parse (m.Groups [1].Value);
+				if (list.Any (x => x.Number == number)) {
+					error = "El dorsal " + number + " está repetido.";
+					return null;
+				}
+				list.Add (new RosterLine (number, words [0], string.Join (" ", words.Skip (1)), keeper));
+			}
+			if (list.Count == 0)
+				error = "La lista está vacía.";
+			return error == null ? list : null;
+		}
+
 		protected override string ApplyRows ()
 		{
 			if (Rows.Any (r => string.IsNullOrWhiteSpace (r.Name)))

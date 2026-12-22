@@ -1,6 +1,8 @@
 # AnalizadorMatch · Guía rápida del entrenador
 
 ## 1. Crear el partido
+Antes, en **Equipos**, pon los nombres reales con **Pegar plantilla…**. Escribe un jugador por línea, por ejemplo «1 Juan Pérez (P)», y pulsa **Guardar**.
+
 En la pestaña **Proyectos**, en «Nuevo proyecto»: pulsa **Examinar…**, elige el vídeo y rellena los equipos, la competición y los minutos por parte. Luego pulsa **Crear proyecto**. Con un vídeo largo tarda unos segundos (verás una barra de progreso).
 
 ## 2. Preparar el análisis (barra «Para empezar»)
@@ -29,4 +31,4 @@ Tras las acciones de juego se abre la pista: haz clic donde ocurrió y en el jug
 ## 5. Ver y sacar los datos
 En **Estadísticas** tienes el resumen, los jugadores (minutos, +/−, valoración, tarjetas) y los quintetos. **Exportar Excel** y **Exportar PDF** guardan el informe completo. En **Temporada** se suman todos los partidos de una competición.
 
-**Consejos.** El proyecto se guarda solo. **? Atajos de teclado** (abajo a la derecha) muestra todas las teclas. F1, F3 y F4 ocultan los paneles para ver el vídeo más grande.
+**Consejos.** El proyecto se guarda solo. En ⚙ (arriba a la derecha) están las preferencias, la versión y el registro de errores. **? Atajos de teclado** (abajo a la derecha) muestra todas las teclas. F1, F3 y F4 ocultan los paneles para ver el vídeo más grande.
