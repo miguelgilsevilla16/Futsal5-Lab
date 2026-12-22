@@ -259,6 +259,12 @@ namespace Futsal5Lab.App.Tests
 			Assert.That (ed.SelectedName, Is.EqualTo ("Dos"));
 			Assert.That (ed.Rows [0].Name, Is.EqualTo ("Eva"));
 			Assert.That (ed.Message, Does.Contain ("Falta el dorsal"));
+			// Cerrar la app con ese error: se avisa una vez y el segundo intento cierra
+			vm.Section = Section.Projects;
+			Assert.That (vm.HoldCloseForPendingTemplates (), Is.True);
+			Assert.That (vm.Section, Is.EqualTo (Section.Teams));
+			Assert.That (ed.Message, Does.Contain ("vuelva a cerrar"));
+			Assert.That (vm.HoldCloseForPendingTemplates (), Is.False);
 
 			// Al salir de la sección también se guarda
 			ed.Rows [0].Number = 3;

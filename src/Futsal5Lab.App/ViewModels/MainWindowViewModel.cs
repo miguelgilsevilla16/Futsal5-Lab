@@ -284,6 +284,25 @@ namespace Futsal5Lab.App.ViewModels
 
 		partial void OnSectionChanging (Section value) => SavePendingTemplates ();
 
+		bool closeWarned;
+
+		/// <summary>Al cerrar: si una plantilla tiene cambios que no se pueden guardar, la muestra con el aviso
+		/// y no cierra; un segundo intento cierra y los descarta.</summary>
+		public bool HoldCloseForPendingTemplates ()
+		{
+			if (closeWarned)
+				return false;
+			foreach (var (ed, sec) in new (TemplateEditorViewModel, Section) [] { (Teams, Section.Teams), (Dashboards, Section.Dashboards) }) {
+				if (ed?.SavePending () != null) {
+					closeWarned = true;
+					Section = sec;
+					ed.Message += " Corríjalo y guarde, o vuelva a cerrar para descartar los cambios.";
+					return true;
+				}
+			}
+			return false;
+		}
+
 		partial void OnSectionChanged (Section value)
 		{
 			if (value == Section.Statistics)

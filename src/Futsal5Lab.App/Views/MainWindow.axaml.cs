@@ -26,6 +26,10 @@ namespace Futsal5Lab.App.Views
 		public MainWindow ()
 		{
 			InitializeComponent ();
+			Closing += (s, e) => {
+				if (DataContext is MainWindowViewModel m && m.HoldCloseForPendingTemplates ())
+					e.Cancel = true;
+			};
 			AddHandler (KeyDownEvent, OnEditorKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 			AddHandler (KeyDownEvent, OnTagKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 			// Esc llega ya gestionada por Avalonia: este manejador la recibe igualmente para cerrar los atajos
