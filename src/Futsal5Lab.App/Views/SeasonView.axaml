@@ -50,6 +50,18 @@
       <DockPanel Grid.Column="2">
         <TextBlock DockPanel.Dock="Top" Text="Jugadores" FontWeight="SemiBold" Margin="0,0,0,6"/>
         <ScrollViewer HorizontalScrollBarVisibility="Auto">
+          <StackPanel>
+          <!-- Cabecera: antes las cifras salían sin decir qué eran -->
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,4">
+            <TextBlock Classes="secondary" Width="160" Text="Jugador"/>
+            <TextBlock Classes="secondary" Width="50" Text="Eventos" TextAlignment="Right"/>
+            <TextBlock Classes="secondary" Width="50" Text="Tiros" TextAlignment="Right"/>
+            <TextBlock Classes="secondary" Width="60" Text="Goles" TextAlignment="Right"/>
+            <TextBlock Classes="secondary" Width="60" Text="Pérdidas" TextAlignment="Right"/>
+            <TextBlock Classes="secondary" Width="70" Text="Recup." TextAlignment="Right"/>
+            <TextBlock Classes="secondary" Width="70" Text="F. com." TextAlignment="Right"/>
+            <TextBlock Classes="secondary" Width="70" Text="F. rec." TextAlignment="Right"/>
+          </StackPanel>
           <ItemsControl ItemsSource="{Binding Players}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:PlayerStatRow">
@@ -66,6 +78,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          </StackPanel>
         </ScrollViewer>
       </DockPanel>
     </Grid>

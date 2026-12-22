@@ -175,7 +175,9 @@ namespace Futsal5Lab.App.ViewModels
 				list.Add (new SeasonMatch {
 					Title = (d.LocalName ?? "Local") + " – " + (d.VisitorName ?? "Visitante"),
 					Date = d.MatchDate.ToLocalTime ().ToString ("dd/MM/yyyy"), // MatchDate se guarda en UTC
-					LocalGoals = d.LocalGoals, VisitorGoals = d.VisitorGoals,
+					// Del propio partido (la ficha guardada podía estar desfasada y mostrar 0 – 0)
+					LocalGoals = p.Timeline.Count (e => e.EventType?.Name == Lineups.GOAL_FOR),
+					VisitorGoals = p.Timeline.Count (e => e.EventType?.Name == Lineups.GOAL_AGAINST),
 					Events = c.Sum (r => r.Count)
 				});
 			}
