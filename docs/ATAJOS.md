@@ -32,7 +32,7 @@ mismas teclas 1 a 5 de la fila superior. Las pestañas muestran la misma combina
 | Flecha izquierda | Fotograma anterior |
 | Mayús+Flecha derecha | Saltar hacia delante |
 | Mayús+Flecha izquierda | Saltar hacia atrás |
-| M | Silenciar o activar el sonido |
+| M | Silenciar o activar el sonido (si ningún botón del panel usa la M; en fútbol sala la M es la roja) |
 | Intro (Enter) | Reproducir el elemento seleccionado |
 | Supr o Retroceso | Borrar el elemento seleccionado |
 | Escape | Cerrar la pregunta de zona abierta |

@@ -14,7 +14,6 @@
     <KeyBinding Gesture="Space" Command="{Binding PlayPauseKeyCommand}"/>
     <KeyBinding Gesture="Right" Command="{Binding Player.NextFrameCommand}"/>
     <KeyBinding Gesture="Left" Command="{Binding Player.PreviousFrameCommand}"/>
-    <KeyBinding Gesture="M" Command="{Binding Player.ToggleMuteCommand}"/>
     <KeyBinding Gesture="Escape" Command="{Binding Zone.CloseAskCommand, FallbackValue={x:Null}}"/>
     <KeyBinding Gesture="Shift+Right" Command="{Binding Player.SkipForwardCommand}"/>
     <KeyBinding Gesture="Shift+Left" Command="{Binding Player.SkipBackCommand}"/>
@@ -334,7 +333,8 @@
                   </StackPanel>
                   <Border Name="ChangeBar" IsVisible="{Binding Players.Changing}" Background="{StaticResource AmControlBrush}" CornerRadius="3" Padding="6">
                     <StackPanel Spacing="6">
-                      <TextBlock FontSize="11" TextWrapping="Wrap" Text="{Binding Players.ChangeText}"/>
+                      <!-- Alto fijo de dos líneas: si el texto cambia de una a dos líneas, los jugadores de arriba no saltan bajo el ratón -->
+                      <TextBlock FontSize="11" TextWrapping="Wrap" MinHeight="30" Text="{Binding Players.ChangeText}"/>
                       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !Players.AskFlyingKeeper}">
                         <Button Classes="accent" Content="Confirmar cambio" Command="{Binding Players.ConfirmChangeCommand}"/>
                         <Button Content="Cancelar" Command="{Binding Players.CancelChangeCommand}"/>

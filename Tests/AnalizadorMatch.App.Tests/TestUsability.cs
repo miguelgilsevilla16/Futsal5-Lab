@@ -58,6 +58,19 @@ namespace Tests.App
 			Dispatcher.UIThread.RunJobs ();
 		}
 
+		[AvaloniaTest]
+		public void DisciplineKeysTagCards ()
+		{
+			Open ();
+			vm.Section = Section.Analysis;
+			Dispatcher.UIThread.RunJobs ();
+			int n = vm.Project.Timeline.Count;
+			w.KeyPressQwerty (PhysicalKey.M, RawInputModifiers.None);
+			Dispatcher.UIThread.RunJobs ();
+			Assert.That (vm.Project.Timeline.Count, Is.EqualTo (n + 1), "M etiqueta la roja");
+			Assert.That (vm.Project.Timeline.Last ().EventType.Name, Is.EqualTo ("Roja"));
+		}
+
 		// Probado en Windows (20/12/2026): el vídeo empezó a reproducirse solo
 		[AvaloniaTest]
 		public void PlayerKeysOnlyActInAnalysisAndNotWhileTyping ()

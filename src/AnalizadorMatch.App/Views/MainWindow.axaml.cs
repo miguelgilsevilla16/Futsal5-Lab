@@ -188,6 +188,13 @@ namespace AnalizadorMatch.App.Views
 				e.KeyModifiers.HasFlag (Avalonia.Input.KeyModifiers.Alt) ? (int)AnalizadorMatch.Core.Common.Keyboard.KeyvalFromName ("Alt_L") : -1;
 			if (vm.Tagging.TryTagByKey (new AnalizadorMatch.Core.Store.HotKey { Key = (int)key, Modifier = mod }))
 				e.Handled = true;
+			// M silencia solo si ningún botón del panel usa la M (la plantilla de fútbol sala la usa para la roja).
+			// Antes era un atajo de la ventana y se adelantaba al etiquetado: la M nunca marcaba la roja.
+			else if (e.Key == Avalonia.Input.Key.M && e.KeyModifiers == Avalonia.Input.KeyModifiers.None &&
+			         vm.Player?.ToggleMuteCommand.CanExecute (null) == true) {
+				vm.Player.ToggleMuteCommand.Execute (null);
+				e.Handled = true;
+			}
 		}
 
 		protected override void OnDataContextChanged (System.EventArgs e)
