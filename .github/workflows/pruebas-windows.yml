@@ -93,8 +93,6 @@ jobs:
         shell: pwsh
         run: |
           dotnet publish src/AnalizadorMatch.App -c Release -r win-x64 --self-contained true -p:Version=$env:VERSION -o publicado/AnalizadorMatch
-          Copy-Item COPYING publicado/AnalizadorMatch/LICENSE.txt
-          Copy-Item docs/MANUAL.pdf publicado/AnalizadorMatch/Guia-rapida.pdf
           $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
           & $nsis -V2 "-DVERSION=$env:VERSION" "-DSRC=$PWD\publicado\AnalizadorMatch" installer/AnalizadorMatch.nsi

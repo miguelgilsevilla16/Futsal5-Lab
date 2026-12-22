@@ -23,10 +23,22 @@ namespace AnalizadorMatch.App
 
 		public override void OnFrameworkInitializationCompleted ()
 		{
-			if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-				desktop.MainWindow = new MainWindow { DataContext = new MainWindowViewModel (
+			if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
+				var vm = new MainWindowViewModel (
 					new ProjectsViewModel (new AppServices (), path => new AnalizadorMatch.Multimedia.GStreamer.GstDiscoverer ().DiscoverFile (path)),
-					new PlayerViewModel (() => new AnalizadorMatch.Multimedia.GStreamer.GstPlayer ())) { FrameSourceFactory = path => new AnalizadorMatch.App.Scoreboard.GstFrameSource (path) } };
+					new PlayerViewModel (() => new AnalizadorMatch.Multimedia.GStreamer.GstPlayer ())) { FrameSourceFactory = path => new AnalizadorMatch.App.Scoreboard.GstFrameSource (path) };
+				desktop.MainWindow = new MainWindow { DataContext = vm };
+				// Un error en la interfaz no cierra la app: se registra y se avisa en la barra de estado
+				Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (s, e) => {
+					Program.WriteError (e.Exception);
+					vm.ReportError (e.Exception);
+					e.Handled = true;
+				};
+				if (Program.PreviousSessionCrashed ())
+					vm.ReportPreviousCrash ();
+				desktop.Exit += (s, e) => Program.SessionClosed ();
+				_ = vm.CheckForUpdates ();
+			}
 			base.OnFrameworkInitializationCompleted ();
 		}
 	}

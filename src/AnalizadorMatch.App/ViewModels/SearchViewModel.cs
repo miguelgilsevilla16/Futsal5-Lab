@@ -75,6 +75,8 @@ namespace AnalizadorMatch.App.ViewModels
 		[ObservableProperty] double defaultZoom = 4;
 		/// <summary>Abrir el campo grande para marcar la zona al etiquetar un evento.</summary>
 		[ObservableProperty] bool askZone = true;
+		/// <summary>Comprobar al abrir si hay una versión nueva publicada.</summary>
+		[ObservableProperty] bool checkUpdates = true;
 
 		public static PreferencesViewModel Load (string dataDir)
 		{
@@ -93,7 +95,7 @@ namespace AnalizadorMatch.App.ViewModels
 		{
 			base.OnPropertyChanged (e);
 			if (!loading && DataDir != null)
-				System.IO.File.WriteAllText (File, JsonConvert.SerializeObject (new { PauseOnTag, FollowPlayhead, DefaultZoom, AskZone }, Formatting.Indented));
+				System.IO.File.WriteAllText (File, JsonConvert.SerializeObject (new { PauseOnTag, FollowPlayhead, DefaultZoom, AskZone, CheckUpdates }, Formatting.Indented));
 		}
 	}
 }

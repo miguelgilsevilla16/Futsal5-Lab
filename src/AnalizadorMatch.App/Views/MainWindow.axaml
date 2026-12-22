@@ -115,6 +115,17 @@
                   <NumericUpDown ShowButtonSpinner="False" Value="{Binding Prefs.DefaultZoom}" Minimum="0.5" Maximum="60" Increment="1" FormatString="0.#"/>
                 </DockPanel>
                 <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Prefs.DataDir, StringFormat=Datos en: {0}}"/>
+                <CheckBox IsChecked="{Binding Prefs.CheckUpdates}" Content="Avisar de versiones nuevas al abrir"/>
+                <Separator/>
+                <TextBlock Classes="pane-title" Text="ACERCA DE"/>
+                <TextBlock Name="AboutText" TextWrapping="Wrap" FontSize="11" Text="{Binding AboutText}"/>
+                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                  <Button Content="Guía rápida" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="Guia-rapida.pdf"/>
+                  <Button Content="Código fuente" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="https://github.com/miguelgilsevilla16/AnalisisMatch"/>
+                  <Button Content="Licencia" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="LICENSE.txt"/>
+                  <Button Content="Avisos de terceros" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="THIRD-PARTY-NOTICES.txt"/>
+                  <Button Content="Registro de errores" FontSize="11" Command="{Binding OpenLogFolderCommand}"/>
+                </WrapPanel>
               </StackPanel>
             </Flyout>
           </Button.Flyout>
@@ -444,6 +455,22 @@
         <Button DockPanel.Dock="Right" Name="ShortcutsButton" Padding="8,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding ToggleShortcutsCommand}"
                 Content="? Atajos de teclado" ToolTip.Tip="Ver las teclas de cada evento y los atajos de la aplicación"/>
         <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+          <!-- Error: la app sigue abierta; el detalle está en el registro -->
+          <Border Name="ErrorBar" IsVisible="{Binding ErrorNotice, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#6B2422" CornerRadius="3" Padding="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding ErrorNotice}" FontSize="{StaticResource AmFontSizeSmall}" VerticalAlignment="Center"/>
+              <Button Name="OpenLogButton" Content="Abrir carpeta del registro" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding OpenLogFolderCommand}"/>
+              <Button Content="Cerrar" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding DismissErrorCommand}"/>
+            </StackPanel>
+          </Border>
+          <!-- Versión nueva publicada -->
+          <Border Name="UpdateBar" IsVisible="{Binding UpdateNotice, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#22324A" CornerRadius="3" Padding="8,0">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding UpdateNotice}" FontSize="{StaticResource AmFontSizeSmall}" VerticalAlignment="Center"/>
+              <Button Name="OpenUpdateButton" Content="Descargar" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding OpenUpdateCommand}"/>
+              <Button Content="Ahora no" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding DismissUpdateCommand}"/>
+            </StackPanel>
+          </Border>
           <!-- Aviso tras etiquetar: qué se ha registrado y cómo deshacerlo -->
           <Border Name="TagToast" IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#1F4F33" CornerRadius="3" Padding="8,0">
             <StackPanel Orientation="Horizontal" Spacing="8">

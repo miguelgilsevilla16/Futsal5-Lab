@@ -150,6 +150,67 @@ namespace AnalizadorMatch.App.ViewModels
 
 		partial void OnTaggingChanged (TaggingViewModel value) => OnPropertyChanged (nameof (EventShortcuts));
 
+		// ---- Acerca de, errores y versiones nuevas (barra de estado y preferencias) ----
+
+		public string AboutText => "AnalizadorMatch " + AppInfo.VersionText + " · Licencia GPL v3 o posterior. Basado en LongoMatch 1.1.1 (GPL).";
+
+		/// <summary>Aviso de error: la app sigue abierta y el detalle queda en el registro.</summary>
+		[ObservableProperty] string errorNotice;
+		/// <summary>Aviso de versión nueva publicada.</summary>
+		[ObservableProperty] string updateNotice;
+		string updateUrl;
+
+		public void ReportError (Exception ex)
+		{
+			ErrorNotice = "Ha ocurrido un error" + (ex == null ? "" : " (" + ex.Message + ")") +
+				". El trabajo guardado no se pierde. Si se repite, envía el registro de errores.";
+		}
+
+		/// <summary>La sesión anterior terminó por un error (lo detecta Program al arrancar).</summary>
+		public void ReportPreviousCrash () =>
+			ErrorNotice = "La última vez la app se cerró por un error. Si vuelve a pasar, envía el registro de errores.";
+
+		[RelayCommand]
+		void DismissError () => ErrorNotice = null;
+
+		[RelayCommand]
+		void OpenLogFolder ()
+		{
+			System.IO.Directory.CreateDirectory (AppInfo.LogDir);
+			AppInfo.Open (AppInfo.LogDir);
+		}
+
+		[RelayCommand]
+		void OpenLink (string target)
+		{
+			if (string.IsNullOrEmpty (target))
+				return;
+			AppInfo.Open (target.StartsWith ("http") ? target : AppInfo.Bundled (target));
+		}
+
+		/// <summary>Busca una versión nueva (si la preferencia lo permite). Sin red no dice nada.</summary>
+		public async System.Threading.Tasks.Task CheckForUpdates ()
+		{
+			if (!Prefs.CheckUpdates)
+				return;
+			string json = await AppInfo.FetchLatest ();
+			var newer = json == null ? null : AppInfo.Newer (json, AppInfo.Current);
+			if (newer is (string v, string url)) {
+				updateUrl = url;
+				UpdateNotice = "Hay una versión nueva: " + v;
+			}
+		}
+
+		[RelayCommand]
+		void OpenUpdate ()
+		{
+			AppInfo.Open (updateUrl ?? AppInfo.RELEASES_URL);
+			UpdateNotice = null;
+		}
+
+		[RelayCommand]
+		void DismissUpdate () => UpdateNotice = null;
+
 		/// <summary>Aviso breve tras etiquetar: categoría y minuto, con «Deshacer» al lado (barra de estado).</summary>
 		[ObservableProperty] string toast;
 		int toastId;

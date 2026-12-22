@@ -40,4 +40,10 @@
     <ProjectReference Include="../AnalizadorMatch.Core/AnalizadorMatch.Core.csproj" />
     <ProjectReference Include="../AnalizadorMatch.Multimedia.GStreamer/AnalizadorMatch.Multimedia.GStreamer.csproj" />
   </ItemGroup>
+  <!-- Junto al ejecutable (portable e instalador): licencia, avisos de terceros y guía rápida, que abre «Acerca de» -->
+  <ItemGroup>
+    <None Include="../../COPYING" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../docs/MANUAL.pdf" Link="Guia-rapida.pdf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
