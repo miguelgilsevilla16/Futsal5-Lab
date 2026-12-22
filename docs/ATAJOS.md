@@ -37,6 +37,8 @@ mismas teclas 1 a 5 de la fila superior. Las pestañas muestran la misma combina
 | Supr o Retroceso | Borrar el elemento seleccionado |
 | Escape | Cerrar la pregunta de zona abierta |
 
+Espacio, Intro, Supr y Retroceso solo actúan en la pestaña Análisis, sin ninguna ventana abierta encima y sin un campo de texto en edición.
+
 ## Cuadro de búsqueda (Ctrl+K)
 
 | Tecla | Acción |

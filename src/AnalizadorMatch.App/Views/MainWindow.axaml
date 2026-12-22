@@ -11,7 +11,7 @@
         WindowStartupLocation="CenterScreen">
   <Window.KeyBindings>
     <KeyBinding Gesture="F1" Command="{Binding ToggleLeftPaneCommand}"/>
-    <KeyBinding Gesture="Space" Command="{Binding Player.PlayPauseCommand}"/>
+    <KeyBinding Gesture="Space" Command="{Binding PlayPauseKeyCommand}"/>
     <KeyBinding Gesture="Right" Command="{Binding Player.NextFrameCommand}"/>
     <KeyBinding Gesture="Left" Command="{Binding Player.PreviousFrameCommand}"/>
     <KeyBinding Gesture="M" Command="{Binding Player.ToggleMuteCommand}"/>
@@ -20,9 +20,9 @@
     <KeyBinding Gesture="Shift+Left" Command="{Binding Player.SkipBackCommand}"/>
     <KeyBinding Gesture="F3" Command="{Binding ToggleRightPaneCommand}"/>
     <KeyBinding Gesture="F4" Command="{Binding ToggleTimelineCommand}"/>
-    <KeyBinding Gesture="Enter" Command="{Binding PlaySelectedCommand}"/>
-    <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectedCommand}"/>
-    <KeyBinding Gesture="Back" Command="{Binding DeleteSelectedCommand}"/>
+    <KeyBinding Gesture="Enter" Command="{Binding PlaySelectedKeyCommand}"/>
+    <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectedKeyCommand}"/>
+    <KeyBinding Gesture="Back" Command="{Binding DeleteSelectedKeyCommand}"/>
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}"/>
     <KeyBinding Gesture="Ctrl+K" Command="{Binding OpenSearchCommand}"/>
     <KeyBinding Gesture="Ctrl+P" Command="{Binding Clock.ToggleStopCommand}"/>

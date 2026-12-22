@@ -58,6 +58,46 @@ namespace Tests.App
 			Dispatcher.UIThread.RunJobs ();
 		}
 
+		// Probado en Windows (20/12/2026): el vídeo empezó a reproducirse solo
+		[AvaloniaTest]
+		public void PlayerKeysOnlyActInAnalysisAndNotWhileTyping ()
+		{
+			Open ();
+			vm.Section = Section.Analysis;
+			Dispatcher.UIThread.RunJobs ();
+			void Space () { w.KeyPress (Key.Space, RawInputModifiers.None, PhysicalKey.Space, " "); Dispatcher.UIThread.RunJobs (); }
+			void Enter () { w.KeyPress (Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null); Dispatcher.UIThread.RunJobs (); }
+
+			Space ();
+			Assert.That (fake.Playing, Is.True, "en Análisis, Espacio reproduce");
+			Space ();
+			Assert.That (fake.Playing, Is.False);
+
+			vm.Section = Section.Statistics;
+			Dispatcher.UIThread.RunJobs ();
+			Space ();
+			Assert.That (fake.Playing, Is.False, "en otra pestaña el vídeo no se ve: no arranca");
+
+			// Intro en un campo de texto no reproduce el evento seleccionado
+			vm.Section = Section.Analysis;
+			var b = vm.Tagging.Buttons.First (x => x.Name == "Tiro a puerta");
+			vm.Prefs.AskZone = false;
+			b.Tag.Execute (b);
+			vm.Timeline.Selected = vm.Tagging.LastAdded;
+			Dispatcher.UIThread.RunJobs ();
+			var box = new TextBox ();
+			((Panel)w.Content).Children.Add (box);
+			box.Focus ();
+			Dispatcher.UIThread.RunJobs ();
+			Enter ();
+			Assert.That (fake.Playing, Is.False, "Intro es del campo de texto");
+			((Panel)w.Content).Children.Remove (box);
+			w.Focus ();
+			Dispatcher.UIThread.RunJobs ();
+			Enter ();
+			Assert.That (fake.Playing, Is.True, "fuera del texto, Intro reproduce el evento");
+		}
+
 		[AvaloniaTest]
 		public void SetupGuideTicksEachStepAndDisappears ()
 		{

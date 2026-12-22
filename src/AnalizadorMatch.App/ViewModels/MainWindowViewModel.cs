@@ -360,6 +360,38 @@ namespace AnalizadorMatch.App.ViewModels
 		[RelayCommand]
 		void ToggleRightPane () => RightPaneVisible = !RightPaneVisible;
 
+		/// <summary>Lo pone la ventana: hay un campo de texto con el foco (Intro o Espacio son para él).</summary>
+		public Func<bool> TextFocused { get; set; }
+
+		/// <summary>Las teclas del reproductor solo actúan en Análisis y sin ventanas encima ni texto en edición.
+		/// Probado en Windows (20/12/2026): el vídeo arrancaba solo con Intro en un campo de texto o con
+		/// Espacio en otra pestaña, donde no se ve el vídeo.</summary>
+		bool PlayerKeysOn => IsAnalysis && Zone?.Asking != true && !Search.IsOpen && !ShortcutsOpen && TextFocused?.Invoke () != true;
+
+		/// <summary>Espacio: reproducir o pausar.</summary>
+		[RelayCommand]
+		void PlayPauseKey ()
+		{
+			if (PlayerKeysOn && Player?.PlayPauseCommand.CanExecute (null) == true)
+				Player.PlayPauseCommand.Execute (null);
+		}
+
+		/// <summary>Intro: reproducir el evento seleccionado.</summary>
+		[RelayCommand]
+		void PlaySelectedKey ()
+		{
+			if (PlayerKeysOn)
+				PlaySelected ();
+		}
+
+		/// <summary>Supr / Retroceso: borrar el evento seleccionado, solo donde se ve.</summary>
+		[RelayCommand]
+		void DeleteSelectedKey ()
+		{
+			if (PlayerKeysOn)
+				DeleteSelected ();
+		}
+
 		/// <summary>Intro: reproduce solo el evento seleccionado.</summary>
 		[RelayCommand]
 		void PlaySelected ()

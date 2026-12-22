@@ -194,6 +194,7 @@ namespace AnalizadorMatch.App.Views
 		{
 			base.OnDataContextChanged (e);
 			if (DataContext is MainWindowViewModel vm) {
+				vm.TextFocused = () => TopLevel.GetTopLevel (this)?.FocusManager?.GetFocusedElement () is TextBox;
 				vm.PropertyChanged += OnViewModelChanged;
 				vm.Search.PropertyChanged += (s, e) => {
 					if (e.PropertyName == nameof (SearchViewModel.IsOpen)) {
