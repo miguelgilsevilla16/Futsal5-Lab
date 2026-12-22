@@ -36,7 +36,7 @@ namespace Futsal5Lab.App.Tests
 			ed.SelectedName = FutsalTemplate.NAME;
 			Assert.That (ed.IsStatic, "system template is read-only");
 			Assert.That (ed.SaveCommand.CanExecute (null), Is.False);
-			Assert.That (ed.Rows.Count, Is.EqualTo (FutsalTemplate.Create ().List.Count));
+			Assert.That (ed.Rows.Count, Is.EqualTo (FutsalTemplate.Create ().List.Count), "sin fila vacía en la de sistema");
 
 			ed.DuplicateCommand.Execute (null);
 			string copy = ed.SelectedName;
@@ -45,9 +45,11 @@ namespace Futsal5Lab.App.Tests
 			ed.Rows [0].Before = 7;
 			ed.Rows [0].Name = "Salida editada";
 			ed.RemoveRowCommand.Execute (ed.Rows [1]);
-			ed.AddRowCommand.Execute (null);
 			var nr = ed.Rows.Last ();
+			Assert.That (nr.IsNew, "fila vacía al final");
 			nr.Name = "Presión tras pérdida";
+			Assert.That (nr.IsNew, Is.False);
+			Assert.That (ed.Rows.Last ().IsNew, "aparece otra fila vacía");
 			nr.Color = "#AA3355";
 			nr.Key = "s"; // repetida con Salida de presión
 			ed.SaveCommand.Execute (null);
@@ -92,10 +94,11 @@ namespace Futsal5Lab.App.Tests
 			ed.PredefinedPick = "Tiro a puerta";
 			Assert.That (ed.Rows.Single (r => r.Name == "Tiro a puerta").UsesField, Is.True, "predefinido de campo");
 			Assert.That (ed.Predefined, Does.Not.Contain ("Tiro a puerta"));
-			ed.AddRowCommand.Execute (null);
+			Assert.That (ed.Rows [ed.Rows.Count - 2].Name, Is.EqualTo ("Tiro a puerta"), "el predefinido va antes de la fila vacía");
 			var mine = ed.Rows.Last ();
-			Assert.That (mine.FieldPending);
+			Assert.That (mine.FieldPending && !mine.FieldPendingShown, "la fila vacía no pregunta «¿Campo?»");
 			mine.Name = "Bloqueo";
+			Assert.That (mine.FieldPendingShown);
 			ed.SaveCommand.Execute (null);
 			Assert.That (ed.Message, Does.Contain ("Bloqueo").And.Contain ("campo"));
 			mine.SetFieldCommand.Execute ("0");
@@ -105,6 +108,27 @@ namespace Futsal5Lab.App.Tests
 			var types = d.List.OfType<AnalysisEventButton> ().ToDictionary (b => b.EventType.Name, b => b.EventType.TagFieldPosition);
 			Assert.That (types ["Tiro a puerta"], Is.True);
 			Assert.That (types ["Bloqueo"], Is.False);
+		}
+
+		// Probado en Windows (22/12/2026): «Duplicar» no usaba el nombre escrito
+		[AvaloniaTest]
+		public void DuplicateUsesTheTypedName ()
+		{
+			var services = new AppServices (dir);
+			var vm = new MainWindowViewModel (new ProjectsViewModel (services, p => null), null);
+			var ed = vm.Teams;
+			ed.SelectedName = ed.Names.First ();
+			ed.NewName = "Mi copia";
+			ed.DuplicateCommand.Execute (null);
+			Assert.That (ed.SelectedName, Is.EqualTo ("Mi copia"));
+			Assert.That (ed.NewName, Is.Empty);
+			ed.SelectedName = ed.Names.First ();
+			ed.NewName = "Mi copia";
+			ed.DuplicateCommand.Execute (null);
+			Assert.That (ed.Message, Does.Contain ("Ya existe"));
+			ed.NewName = "";
+			ed.DuplicateCommand.Execute (null);
+			Assert.That (ed.SelectedName, Does.EndWith ("copia"), "sin nombre escrito, como antes");
 		}
 
 		[Test]
@@ -129,14 +153,15 @@ namespace Futsal5Lab.App.Tests
 			var ed = vm.Teams;
 			ed.NewName = "Plantilla pegada";
 			ed.NewCommand.Execute (null);
-			ed.AddRowCommand.Execute (null);
+			ed.Rows [0].Name = "Luis";
 			ed.Rows [0].Number = 4;
 			var photo = new Futsal5Lab.Core.Common.Image (new SkiaSharp.SKBitmap (8, 8));
 			ed.Rows [0].PhotoImage = photo;
 			ed.RosterText = "1 Juan Pérez (P)\n4 Luis García\n7 Mario Ruiz";
 			ed.ApplyRosterCommand.Execute (null);
 			Assert.That (ed.Message, Does.StartWith ("3 jugadores"));
-			Assert.That (ed.Rows.Select (r => r.Number + " " + r.Name), Is.EqualTo (new [] { "1 Juan", "4 Luis", "7 Mario" }));
+			Assert.That (ed.Rows.Where (r => !r.IsNew).Select (r => r.Number + " " + r.Name), Is.EqualTo (new [] { "1 Juan", "4 Luis", "7 Mario" }));
+			Assert.That (ed.Rows.Last ().IsNew, "sigue la fila vacía al final");
 			Assert.That (ed.Rows [0].IsGoalkeeper, Is.True);
 			Assert.That (ed.Rows [1].PhotoImage, Is.SameAs (photo), "la foto del dorsal 4 se conserva");
 			ed.SaveCommand.Execute (null);
@@ -157,10 +182,16 @@ namespace Futsal5Lab.App.Tests
 			Assert.That (ed.SelectedName, Is.EqualTo ("Mi equipo"));
 			Assert.That (projects.TeamNames, Does.Contain ("Mi equipo"), "project form sees the new template");
 			ed.TeamName = "CD Futsal";
-			ed.AddRowCommand.Execute (null);
-			ed.AddRowCommand.Execute (null);
+			// Solo hay la fila vacía; al escribir el nombre aparece otra debajo, sin dorsal propuesto
+			Assert.That (ed.Rows.Count, Is.EqualTo (1));
+			Assert.That (ed.Rows [0].IsNew && ed.Rows [0].Number == null);
 			ed.Rows [0].Name = "Ana"; ed.Rows [0].Number = 10; ed.Rows [0].Position = "Pívot";
-			ed.Rows [1].Name = "Eva"; ed.Rows [1].Number = 10;
+			Assert.That (ed.Rows.Count, Is.EqualTo (2));
+			Assert.That (ed.Rows [1].IsNew && ed.Rows [1].Number == null);
+			ed.Rows [1].Name = "Eva";
+			ed.SaveCommand.Execute (null);
+			Assert.That (ed.Message, Does.Contain ("Falta el dorsal de «Eva»"));
+			ed.Rows [1].Number = 10;
 			ed.SaveCommand.Execute (null);
 			Assert.That (ed.Message, Does.Contain ("repetido"));
 			ed.Rows [1].Number = 1;

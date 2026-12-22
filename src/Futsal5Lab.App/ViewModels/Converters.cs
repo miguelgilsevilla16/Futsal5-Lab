@@ -33,5 +33,9 @@ namespace Futsal5Lab.App.ViewModels
 		/// <summary>Faltas: rojo a partir de la 5ª (siguiente falta = tiro libre sin barrera).</summary>
 		public static readonly Avalonia.Data.Converters.IValueConverter WarningBrush = new Avalonia.Data.Converters.FuncValueConverter<bool, Avalonia.Media.IBrush> (
 			w => w ? Avalonia.Media.Brushes.IndianRed : Avalonia.Media.Brushes.LightGray);
-}
+
+		/// <summary>Fila vacía del final de los editores: más tenue hasta que se rellena.</summary>
+		public static readonly Avalonia.Data.Converters.IValueConverter BlankRowOpacity =
+			new Avalonia.Data.Converters.FuncValueConverter<bool, double> (b => b ? 0.55 : 1.0);
+	}
 }

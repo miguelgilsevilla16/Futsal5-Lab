@@ -36,13 +36,12 @@
                     <TextBlock TextWrapping="Wrap" FontSize="11" Text="Un jugador por línea: dorsal, nombre y apellidos. Añada «(P)» o «portero» al portero. Ejemplo: 1 Juan Pérez (P)"/>
                     <TextBox Name="RosterBox" Text="{Binding RosterText}" AcceptsReturn="True" TextWrapping="NoWrap" Height="220"
                              Watermark="1 Juan Pérez (P)&#x0a;4 Luis García&#x0a;7 Mario Ruiz"/>
-                    <Button Classes="accent" Content="Usar esta plantilla" Command="{Binding ApplyRosterCommand}"
+                    <Button Name="ApplyRosterButton" Classes="accent" Content="Usar esta plantilla" Command="{Binding ApplyRosterCommand}" Click="OnApplyRoster"
                             ToolTip.Tip="Sustituye la lista de jugadores (las fotos de los dorsales que sigan se conservan). Después pulse Guardar."/>
                   </StackPanel>
                 </Flyout>
               </Button.Flyout>
             </Button>
-            <Button Command="{Binding AddRowCommand}" IsEnabled="{Binding !IsStatic}">Añadir jugador</Button>
             <Button Classes="primary" Command="{Binding SaveCommand}" ToolTip.Tip="Guardar cambios">Guardar</Button>
           </StackPanel>
           <TextBlock Classes="pane-title" Text="{Binding SelectedName}"/>
@@ -69,12 +68,13 @@
         <ItemsControl ItemsSource="{Binding Rows}" Margin="8,0,8,8">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:PlayerRow">
-              <Grid ColumnDefinitions="40,6,70,6,*,6,*,6,140,6,70,6,90,6,32" Margin="0,2">
+              <!-- La última fila está vacía: al escribir el nombre se convierte en jugador y aparece otra -->
+              <Grid ColumnDefinitions="40,6,70,6,*,6,*,6,140,6,70,6,90,6,32" Margin="0,2" Opacity="{Binding IsNew, Converter={x:Static vm:Converters.BlankRowOpacity}}">
                 <Border Width="32" Height="32" CornerRadius="16" ClipToBounds="True" Background="{StaticResource AmControlBrush}">
                   <Image Source="{Binding Photo}" Stretch="UniformToFill"/>
                 </Border>
                 <NumericUpDown Grid.Column="2" ShowButtonSpinner="False" Value="{Binding Number}" Minimum="0" Maximum="999" Increment="1" FormatString="0"/>
-                <TextBox Grid.Column="4" Text="{Binding Name}"/>
+                <TextBox Grid.Column="4" Text="{Binding Name}" Watermark="Nuevo jugador: escriba el nombre…"/>
                 <TextBox Grid.Column="6" Text="{Binding LastName}"/>
                 <TextBox Grid.Column="8" Text="{Binding Position}" Watermark="Pívot, cierre…"/>
                 <CheckBox Grid.Column="10" IsChecked="{Binding IsGoalkeeper}" ToolTip.Tip="Portero: en el quinteto lleva una «P» y cuenta para el portero-jugador"/>
@@ -83,7 +83,7 @@
                   <Button Classes="ic" Padding="4,2" ToolTip.Tip="Quitar foto" IsVisible="{Binding Photo, Converter={x:Static ObjectConverters.IsNotNull}}"
                           Command="{Binding $parent[ItemsControl].((vm:TeamEditorViewModel)DataContext).ClearPhotoCommand}" CommandParameter="{Binding}">−</Button>
                 </StackPanel>
-                <Button Grid.Column="14" Classes="ic" ToolTip.Tip="Quitar"
+                <Button Grid.Column="14" Classes="ic" ToolTip.Tip="Quitar" IsVisible="{Binding !IsNew}"
                         Command="{Binding $parent[ItemsControl].((vm:TeamEditorViewModel)DataContext).RemoveRowCommand}" CommandParameter="{Binding}">✕</Button>
               </Grid>
             </DataTemplate>

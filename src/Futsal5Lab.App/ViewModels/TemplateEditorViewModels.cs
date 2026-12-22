@@ -71,6 +71,14 @@ namespace Futsal5Lab.App.ViewModels
 				return;
 			LoadTemplate (value);
 			IsStatic = Provider.IsSystem (value);
+			if (!IsStatic)
+				AddBlankRow ();
+		}
+
+		/// <summary>Fila vacía al final (como en una hoja de cálculo): al escribir su nombre pasa a ser real
+		/// y aparece otra vacía debajo. Mientras está vacía no se guarda ni cuenta.</summary>
+		protected virtual void AddBlankRow ()
+		{
 		}
 
 		bool Editable => SelectedName != null && !IsStatic;
@@ -106,12 +114,19 @@ namespace Futsal5Lab.App.ViewModels
 		[RelayCommand (CanExecute = nameof (HasSelection))]
 		void Duplicate ()
 		{
-			string name = SelectedName + " copia";
+			// Si se ha escrito un nombre en «Nombre de la nueva plantilla», la copia se llama así (antes se ignoraba)
+			string wanted = NewName?.Trim ();
+			if (!string.IsNullOrEmpty (wanted) && Names.Contains (wanted)) {
+				Message = "Ya existe una plantilla llamada «" + wanted + "».";
+				return;
+			}
+			string name = !string.IsNullOrEmpty (wanted) ? wanted : SelectedName + " copia";
 			for (int i = 2; Names.Contains (name); i++)
 				name = SelectedName + " copia " + i;
 			Message = Try (() => Provider.Copy (SelectedName, name));
 			if (Message != null)
 				return;
+			NewName = "";
 			Reload (name);
 			Message = "Duplicada como «" + name + "».";
 			Changed?.Invoke ();
@@ -144,15 +159,20 @@ namespace Futsal5Lab.App.ViewModels
 	public partial class CategoryRow : ObservableObject
 	{
 		public AnalysisEventButton Button { get; set; }
+		/// <summary>Fila vacía del final: aún no es una categoría.</summary>
+		[ObservableProperty] bool isNew;
 		[ObservableProperty] string name;
 		[ObservableProperty] string color = "#4784CF";
 		[ObservableProperty] string key;
 		[ObservableProperty] decimal before = 5;
 		[ObservableProperty] decimal after = 5;
 		/// <summary>¿Se marca en el campo dónde ocurre? null = categoría nueva, aún sin responder.</summary>
-		[ObservableProperty, NotifyPropertyChangedFor (nameof (FieldAsked), nameof (FieldPending))] bool? usesField = false;
+		[ObservableProperty, NotifyPropertyChangedFor (nameof (FieldAsked), nameof (FieldPending), nameof (FieldPendingShown))] bool? usesField = false;
 		public bool FieldAsked => UsesField != null;
 		public bool FieldPending => UsesField == null;
+		/// <summary>La pregunta «¿Campo?» no se muestra en la fila vacía del final.</summary>
+		public bool FieldPendingShown => FieldPending && !IsNew;
+		partial void OnIsNewChanged (bool value) => OnPropertyChanged (nameof (FieldPendingShown));
 
 		[RelayCommand]
 		void SetField (string yes) => UsesField = yes == "1";
@@ -228,24 +248,34 @@ namespace Futsal5Lab.App.ViewModels
 				row.Button = null;
 				if (Rows.Any (r => string.Equals ((r.Key ?? "").Trim (), row.Key, StringComparison.OrdinalIgnoreCase)))
 					row.Key = "";
-				Rows.Add (row);
+				int blank = Rows.Count > 0 && Rows [Rows.Count - 1].IsNew ? Rows.Count - 1 : Rows.Count;
+				Rows.Insert (blank, row);
 				Message = "Añadido «" + value + "»" + (row.Key == "" ? " sin tecla (la suya ya estaba usada)." : ".");
 			}
 			PredefinedPick = null;
 			OnPropertyChanged (nameof (Predefined));
 		}
 
-		[RelayCommand]
-		void AddRow ()
+		protected override void AddBlankRow ()
 		{
-			// Categoría propia: hay que decir si se marca en el campo
-			Rows.Add (new CategoryRow { Name = "Nueva categoría", UsesField = null });
-			Message = "Nueva categoría: indique en «Campo» si quiere marcar dónde ocurre.";
+			var blank = new CategoryRow { IsNew = true, Name = "", UsesField = null };
+			blank.PropertyChanged += (s, e) => {
+				if (e.PropertyName != nameof (CategoryRow.Name) || !blank.IsNew || string.IsNullOrWhiteSpace (blank.Name))
+					return;
+				// Categoría propia: hay que decir si se marca en el campo
+				blank.IsNew = false;
+				Message = "Nueva categoría: indique en «Campo» si quiere marcar dónde ocurre.";
+				AddBlankRow ();
+				OnPropertyChanged (nameof (Predefined));
+			};
+			Rows.Add (blank);
 		}
 
 		[RelayCommand]
 		void RemoveRow (CategoryRow r)
 		{
+			if (r.IsNew)
+				return;
 			Rows.Remove (r);
 			OnPropertyChanged (nameof (Predefined));
 		}
@@ -253,7 +283,8 @@ namespace Futsal5Lab.App.ViewModels
 		protected override string ApplyRows ()
 		{
 			var keys = new HashSet<string> ();
-			foreach (var r in Rows) {
+			var rows = Rows.Where (r => !r.IsNew).ToList ();
+			foreach (var r in rows) {
 				if (string.IsNullOrWhiteSpace (r.Name))
 					return "Hay una categoría sin nombre.";
 				if (LColor.Parse (r.Color) == null)
@@ -266,9 +297,9 @@ namespace Futsal5Lab.App.ViewModels
 				if (r.UsesField == null)
 					return "Indique si «" + r.Name + "» se marca en el campo (columna Campo: Sí o No).";
 			}
-			current.List.RemoveAll (b => b is AnalysisEventButton && !Rows.Any (r => r.Button == b));
+			current.List.RemoveAll (b => b is AnalysisEventButton && !rows.Any (r => r.Button == b));
 			int i = 0;
-			foreach (var r in Rows) {
+			foreach (var r in rows) {
 				var b = r.Button;
 				if (b == null) {
 					b = r.Button = new AnalysisEventButton {
@@ -298,7 +329,9 @@ namespace Futsal5Lab.App.ViewModels
 	public partial class PlayerRow : ObservableObject
 	{
 		public Player Player { get; set; }
-		[ObservableProperty] decimal number;
+		/// <summary>Fila vacía del final: aún no es un jugador.</summary>
+		[ObservableProperty] bool isNew;
+		[ObservableProperty] decimal? number;
 		[ObservableProperty] string name;
 		[ObservableProperty] string lastName;
 		[ObservableProperty]
@@ -417,11 +450,25 @@ namespace Futsal5Lab.App.ViewModels
 			Shield = null;
 		}
 
-		[RelayCommand]
-		void AddRow () => Rows.Add (new PlayerRow { Number = Rows.Count == 0 ? 1 : Rows.Max (r => r.Number) + 1, Name = "Jugador" });
+		protected override void AddBlankRow ()
+		{
+			// Sin dorsal propuesto: lo escribe el usuario
+			var blank = new PlayerRow { IsNew = true, Name = "", Number = null };
+			blank.PropertyChanged += (s, e) => {
+				if (e.PropertyName != nameof (PlayerRow.Name) || !blank.IsNew || string.IsNullOrWhiteSpace (blank.Name))
+					return;
+				blank.IsNew = false;
+				AddBlankRow ();
+			};
+			Rows.Add (blank);
+		}
 
 		[RelayCommand]
-		void RemoveRow (PlayerRow r) => Rows.Remove (r);
+		void RemoveRow (PlayerRow r)
+		{
+			if (!r.IsNew)
+				Rows.Remove (r);
+		}
 
 		/// <summary>Plantilla escrita o pegada: un jugador por línea («dorsal nombre apellidos», «(P)» para el portero).</summary>
 		[ObservableProperty] string rosterText;
@@ -436,7 +483,7 @@ namespace Futsal5Lab.App.ViewModels
 				Message = error;
 				return;
 			}
-			var old = Rows.GroupBy (r => r.Number).ToDictionary (g => g.Key, g => g.First ());
+			var old = Rows.Where (r => !r.IsNew && r.Number != null).GroupBy (r => r.Number.Value).ToDictionary (g => g.Key, g => g.First ());
 			Rows.Clear ();
 			foreach (var p in parsed) {
 				old.TryGetValue (p.Number, out var prev);
@@ -446,6 +493,7 @@ namespace Futsal5Lab.App.ViewModels
 					PhotoImage = prev?.PhotoImage, Photo = prev?.Photo
 				});
 			}
+			AddBlankRow ();
 			RosterText = null;
 			Message = parsed.Count + " jugadores en la lista. Pulse Guardar para conservarlos.";
 		}
@@ -490,14 +538,18 @@ namespace Futsal5Lab.App.ViewModels
 
 		protected override string ApplyRows ()
 		{
-			if (Rows.Any (r => string.IsNullOrWhiteSpace (r.Name)))
+			var rows = Rows.Where (r => !r.IsNew).ToList ();
+			if (rows.Any (r => string.IsNullOrWhiteSpace (r.Name)))
 				return "Hay un jugador sin nombre.";
-			var dup = Rows.GroupBy (r => r.Number).FirstOrDefault (g => g.Count () > 1);
+			var noNumber = rows.FirstOrDefault (r => r.Number == null);
+			if (noNumber != null)
+				return "Falta el dorsal de «" + noNumber.Name.Trim () + "».";
+			var dup = rows.GroupBy (r => r.Number).FirstOrDefault (g => g.Count () > 1);
 			if (dup != null)
 				return "El dorsal " + dup.Key + " está repetido.";
 			current.TeamName = TeamName?.Trim ();
 			current.Shield = shieldImage;
-			current.List = Rows.Select (r => {
+			current.List = rows.Select (r => {
 				var p = r.Player ?? (r.Player = new Player { Playing = true });
 				p.Number = (int)r.Number;
 				p.Name = r.Name.Trim ();

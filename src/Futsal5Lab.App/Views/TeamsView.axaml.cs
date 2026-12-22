@@ -21,6 +21,13 @@ namespace Futsal5Lab.App.Views
 
 		TeamEditorViewModel VM => DataContext as TeamEditorViewModel;
 
+		/// <summary>Con la lista aplicada sin errores, el desplegable se cierra y se ven los jugadores.</summary>
+		void OnApplyRoster (object sender, Avalonia.Interactivity.RoutedEventArgs e)
+		{
+			if (VM?.RosterText == null)
+				this.FindControl<Button> ("PasteRosterButton")?.Flyout?.Hide ();
+		}
+
 		async Task<string> PickImage (string title)
 		{
 			var files = await TopLevel.GetTopLevel (this).StorageProvider.OpenFilePickerAsync (new FilePickerOpenOptions {

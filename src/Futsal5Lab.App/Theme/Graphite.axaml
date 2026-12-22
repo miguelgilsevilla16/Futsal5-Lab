@@ -20,6 +20,8 @@
     <Color x:Key="AmAccent">#4784CF</Color>
     <Color x:Key="AmAccentDim">#334784CF</Color>
     <Color x:Key="AmPlayer">#101010</Color>
+    <!-- Campo de texto con el foco: el tema Fluent lo pinta negro; aquí, un gris del tema -->
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1F1F1F"/>
     <SolidColorBrush x:Key="AmBgBrush" Color="{StaticResource AmBg}"/>
     <SolidColorBrush x:Key="AmPanelBrush" Color="{StaticResource AmPanel}"/>
     <SolidColorBrush x:Key="AmControlBrush" Color="{StaticResource AmControl}"/>

@@ -30,7 +30,6 @@
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
             <ComboBox ItemsSource="{Binding Predefined}" SelectedItem="{Binding PredefinedPick}" PlaceholderText="Añadir evento predefinido…" MinWidth="220" IsEnabled="{Binding !IsStatic}"
                       ToolTip.Tip="Eventos de fútbol sala listos para usar (con su color, tecla y si se marcan en el campo)"/>
-            <Button Command="{Binding AddRowCommand}" IsEnabled="{Binding !IsStatic}">Añadir categoría propia</Button>
             <Button Classes="primary" Command="{Binding SaveCommand}" ToolTip.Tip="Guardar cambios">Guardar</Button>
           </StackPanel>
           <TextBlock Classes="pane-title" Text="{Binding SelectedName}"/>
@@ -49,19 +48,20 @@
         <ItemsControl ItemsSource="{Binding Rows}" Margin="8,0,8,8">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:CategoryRow">
-              <Grid ColumnDefinitions="*,6,110,6,70,6,70,6,70,6,110,6,32" Margin="0,2">
-                <TextBox Text="{Binding Name}"/>
+              <!-- La última fila está vacía: al escribir el nombre se convierte en categoría y aparece otra -->
+              <Grid ColumnDefinitions="*,6,110,6,70,6,70,6,70,6,110,6,32" Margin="0,2" Opacity="{Binding IsNew, Converter={x:Static vm:Converters.BlankRowOpacity}}">
+                <TextBox Text="{Binding Name}" Watermark="Nueva categoría: escriba el nombre…"/>
                 <DockPanel Grid.Column="2"><Border DockPanel.Dock="Left" Width="14" Height="14" CornerRadius="2" Margin="0,0,4,0" Background="{Binding Swatch}"/><TextBox Text="{Binding Color}"/></DockPanel>
                 <TextBox Grid.Column="4" Text="{Binding Key}" Watermark="⇧1"/>
                 <NumericUpDown ShowButtonSpinner="False" Grid.Column="6" Value="{Binding Before}" Minimum="0" Maximum="600" Increment="1" FormatString="0"/>
                 <NumericUpDown ShowButtonSpinner="False" Grid.Column="8" Value="{Binding After}" Minimum="0" Maximum="600" Increment="1" FormatString="0"/>
                 <CheckBox Grid.Column="10" IsChecked="{Binding UsesField}" IsVisible="{Binding FieldAsked}" Content="Sí" ToolTip.Tip="Marcar en el campo dónde ocurre"/>
-                <StackPanel Grid.Column="10" Orientation="Horizontal" Spacing="2" IsVisible="{Binding FieldPending}" ToolTip.Tip="¿Quiere marcar en el campo dónde ocurre este evento?">
+                <StackPanel Grid.Column="10" Orientation="Horizontal" Spacing="2" IsVisible="{Binding FieldPendingShown}" ToolTip.Tip="¿Quiere marcar en el campo dónde ocurre este evento?">
                   <TextBlock Text="¿Campo?" VerticalAlignment="Center" Foreground="#E8A33D" Margin="0,0,2,0"/>
                   <Button Padding="6,1" Command="{Binding SetFieldCommand}" CommandParameter="1">Sí</Button>
                   <Button Padding="6,1" Command="{Binding SetFieldCommand}" CommandParameter="0">No</Button>
                 </StackPanel>
-                <Button Grid.Column="12" Classes="ic" ToolTip.Tip="Quitar"
+                <Button Grid.Column="12" Classes="ic" ToolTip.Tip="Quitar" IsVisible="{Binding !IsNew}"
                         Command="{Binding $parent[ItemsControl].((vm:DashboardEditorViewModel)DataContext).RemoveRowCommand}" CommandParameter="{Binding}">✕</Button>
               </Grid>
             </DataTemplate>
