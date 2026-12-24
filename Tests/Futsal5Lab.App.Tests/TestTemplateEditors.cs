@@ -11,6 +11,7 @@ using System.IO;
 using System.Linq;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
+using Avalonia.Controls;
 using Futsal5Lab.App;
 using Futsal5Lab.App.ViewModels;
 using Futsal5Lab.App.Templates;
@@ -283,6 +284,39 @@ namespace Futsal5Lab.App.Tests
 			var form = new ProjectsViewModel (new AppServices (dir), p => null);
 			Assert.That (form.HomeTeam, Is.EqualTo ("Auditoría"));
 			Assert.That (form.AwayTeam, Is.EqualTo ("Equipo visitante"));
+		}
+	
+		[AvaloniaTest]
+		public void NewTemplateIsCreatedFromAButtonThatAsksTheName ()
+		{
+			var ed = new DashboardEditorViewModel (new AppServices (dir));
+			var view = new Futsal5Lab.App.Views.DashboardsView { DataContext = ed };
+			var w = new Avalonia.Controls.Window { Content = view, Width = 1200, Height = 700 };
+			w.Show ();
+			var actions = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants (view).OfType<Futsal5Lab.App.Views.TemplateActions> ().Single ();
+			var newButton = actions.FindControl<Avalonia.Controls.Button> ("NewTemplateButton");
+			Assert.That (Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants (view).OfType<Avalonia.Controls.TextBox> ()
+				.Any (t => t.Watermark?.ToString () == "Nombre de la nueva plantilla"), Is.False, "ya no hay campo de nombre fijo abajo");
+
+			// Nueva…: se abre la ventanita, se escribe el nombre e Intro crea la plantilla
+			newButton.Flyout.ShowAt (newButton);
+			Avalonia.Threading.Dispatcher.UIThread.RunJobs ();
+			var box = actions.FindControl<Avalonia.Controls.TextBox> ("NewNameBox");
+			Assert.That (box.IsVisible && box.IsEffectivelyVisible, Is.True);
+			box.Text = "Mi panel nuevo";
+			box.RaiseEvent (new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Enter });
+			Assert.That (ed.Names, Does.Contain ("Mi panel nuevo"));
+			Assert.That (ed.SelectedName, Is.EqualTo ("Mi panel nuevo"));
+
+			// Duplicar…: propone «X copia» y duplica con el nombre escrito
+			Assert.That (ed.SuggestedCopyName, Is.EqualTo ("Mi panel nuevo copia"));
+			var dup = actions.FindControl<Avalonia.Controls.Button> ("DuplicateTemplateButton");
+			dup.Flyout.ShowAt (dup);
+			Avalonia.Threading.Dispatcher.UIThread.RunJobs ();
+			Assert.That (ed.NewName, Is.EqualTo ("Mi panel nuevo copia"));
+			actions.FindControl<Avalonia.Controls.Button> ("ConfirmDuplicateButton").RaiseEvent (new Avalonia.Interactivity.RoutedEventArgs (Avalonia.Controls.Button.ClickEvent));
+			Assert.That (ed.Names, Does.Contain ("Mi panel nuevo copia"));
+			w.Close ();
 		}
 	}
 }

@@ -202,6 +202,7 @@ namespace Tests.App
 			other.ImportFrom (f5l);
 			Assert.That (other.Projects.Count, Is.EqualTo (2));
 			Assert.That (other.ListMessage, Does.Contain ("copia"));
+			Assert.That (other.Projects.Count (d => d.Title.Contains ("(copia)")), Is.EqualTo (1), "la copia se distingue en la lista");
 
 			// En el ordenador original el vídeo ya no está: no se abre y se puede buscar
 			vm.Refresh ();

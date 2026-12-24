@@ -148,6 +148,18 @@ namespace Futsal5Lab.App.ViewModels
 		bool HasSelection => SelectedName != null;
 		bool CanCreate => !string.IsNullOrWhiteSpace (NewName);
 
+		/// <summary>Nombre propuesto al duplicar: «X copia», «X copia 2»…</summary>
+		public string SuggestedCopyName {
+			get {
+				if (SelectedName == null)
+					return "";
+				string name = SelectedName + " copia";
+				for (int i = 2; Names.Contains (name); i++)
+					name = SelectedName + " copia " + i;
+				return name;
+			}
+		}
+
 		string Try (Action a)
 		{
 			try {

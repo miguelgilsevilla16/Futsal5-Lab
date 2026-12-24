@@ -25,6 +25,8 @@ namespace Futsal5Lab.App
 		{
 			if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
 				// Pantalla de carga: se ve al momento; la ventana principal se prepara después (motor de vídeo, partidos)
+				// Motor de vídeo y complementos en segundo plano: abrir el primer partido ya no congela la ventana
+				System.Threading.Tasks.Task.Run (Futsal5Lab.Multimedia.GStreamer.GstPreload.Run);
 				var splash = new SplashWindow ();
 				desktop.MainWindow = splash;
 				splash.Show ();
@@ -59,7 +61,11 @@ namespace Futsal5Lab.App
 					vm.ReportPreviousCrash ();
 				desktop.Exit += (s, e) => {
 					vm.SavePendingTemplates ();
+					vm.Player?.Close ();
 					Program.SessionClosed ();
+					// Todo está guardado (cada cambio se guarda al momento): se sale ya. Antes el proceso
+					// seguía unos segundos vivo tras cerrar la ventana y no dejaba volver a abrir ni actualizar.
+					System.Environment.Exit (0);
 				};
 				_ = vm.CheckForUpdates ();
 			}

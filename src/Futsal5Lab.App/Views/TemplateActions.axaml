@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Futsal5Lab.App.ViewModels"
+             x:Class="Futsal5Lab.App.Views.TemplateActions"
+             x:DataType="vm:TemplateEditorViewModel">
+  <!-- Crear, duplicar y eliminar plantillas: primero el botón y después el nombre -->
+  <StackPanel Orientation="Horizontal" Spacing="4">
+    <Button Name="NewTemplateButton" Classes="primary" ToolTip.Tip="Crear una plantilla vacía">
+      Nueva…
+      <Button.Flyout>
+        <Flyout Placement="TopEdgeAlignedLeft" Opening="OnNewOpening">
+          <StackPanel Width="240" Spacing="6" Margin="2">
+            <TextBlock Classes="pane-title" Text="NUEVA PLANTILLA"/>
+            <TextBox Name="NewNameBox" Text="{Binding NewName}" Watermark="Nombre" KeyDown="OnNameKey"/>
+            <Button Name="ConfirmNewButton" Classes="primary" HorizontalAlignment="Right" Click="OnConfirmNew">Crear</Button>
+          </StackPanel>
+        </Flyout>
+      </Button.Flyout>
+    </Button>
+    <Button Name="DuplicateTemplateButton" IsEnabled="{Binding SelectedName, Converter={x:Static ObjectConverters.IsNotNull}}"
+            ToolTip.Tip="Copiar la plantilla seleccionada con otro nombre">
+      Duplicar…
+      <Button.Flyout>
+        <Flyout Placement="TopEdgeAlignedLeft" Opening="OnDuplicateOpening">
+          <StackPanel Width="240" Spacing="6" Margin="2">
+            <TextBlock Classes="pane-title" Text="DUPLICAR COMO"/>
+            <TextBox Name="CopyNameBox" Text="{Binding NewName}" Watermark="Nombre de la copia" KeyDown="OnNameKey"/>
+            <Button Name="ConfirmDuplicateButton" Classes="primary" HorizontalAlignment="Right" Click="OnConfirmDuplicate">Duplicar</Button>
+          </StackPanel>
+        </Flyout>
+      </Button.Flyout>
+    </Button>
+    <Button AutomationProperties.Name="Eliminar plantilla" Command="{Binding DeleteCommand}" ToolTip.Tip="Eliminar plantilla (pide confirmación)">
+      <TextBlock Text="{Binding ConfirmDelete, Converter={x:Static vm:Converters.DeleteLabel}}"/>
+    </Button>
+  </StackPanel>
+</UserControl>

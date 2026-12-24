@@ -302,6 +302,9 @@ namespace Futsal5Lab.App.ViewModels
 				p.ID = Guid.NewGuid ();
 				p.Description.ID = p.ID;
 			}
+			// La copia se distingue del original en la lista (antes salían iguales y era fácil borrar el que no era)
+			if (copy)
+				p.Description.Competition = ((p.Description.Competition ?? "") + " (copia)").Trim ();
 			p.Description.ProjectID = p.ID;
 			if (p.Description.MatchPartner != Guid.Empty && !services.DB.GetAllProjects ().Any (d => d.ProjectID == p.Description.MatchPartner))
 				p.Description.MatchPartner = Guid.Empty;

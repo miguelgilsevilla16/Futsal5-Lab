@@ -1,24 +1,14 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Futsal5Lab.App.ViewModels"
+             xmlns:v="using:Futsal5Lab.App.Views"
              x:Class="Futsal5Lab.App.Views.TeamsView"
              x:DataType="vm:TeamEditorViewModel">
   <Grid ColumnDefinitions="260,1,*">
     <!-- Plantillas -->
     <DockPanel>
       <Border DockPanel.Dock="Top" Classes="pane-header"><TextBlock Classes="pane-title" Text="PLANTILLAS DE EQUIPO"/></Border>
-      <StackPanel DockPanel.Dock="Bottom" Margin="8" Spacing="4">
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Margin="4,0,0,0" Command="{Binding NewCommand}" ToolTip.Tip="Crear plantilla vacía">Crear</Button>
-          <TextBox Text="{Binding NewName}" Watermark="Nombre de la nueva plantilla"/>
-        </DockPanel>
-        <StackPanel Orientation="Horizontal" Spacing="4">
-          <Button Command="{Binding DuplicateCommand}" ToolTip.Tip="Copiar la plantilla seleccionada">Duplicar</Button>
-          <Button AutomationProperties.Name="Eliminar plantilla" Command="{Binding DeleteCommand}" ToolTip.Tip="Eliminar plantilla (pide confirmación)">
-            <TextBlock Text="{Binding ConfirmDelete, Converter={x:Static vm:Converters.DeleteLabel}}"/>
-          </Button>
-        </StackPanel>
-      </StackPanel>
+      <v:TemplateActions DockPanel.Dock="Bottom" Margin="8"/>
       <ListBox ItemsSource="{Binding Names}" SelectedItem="{Binding SelectedName}" Background="Transparent"/>
     </DockPanel>
     <Border Grid.Column="1" Background="{StaticResource AmBorderBrush}"/>

@@ -44,6 +44,18 @@ namespace Tests.Multimedia
 		}
 
 		[Test]
+		public void PreloadCanRunInTheBackgroundAndTwice ()
+		{
+			// Al arrancar la app se llama desde otro hilo; abrir después debe seguir funcionando
+			var t = new Thread (GstPreload.Run);
+			t.Start ();
+			GstPreload.Run ();
+			Assert.IsTrue (t.Join (TimeSpan.FromSeconds (30)));
+			OpenAndWait ();
+			Assert.AreEqual (10000, player.StreamLength.MSeconds, 100);
+		}
+
+		[Test]
 		public void OpensAndReportsLength ()
 		{
 			OpenAndWait ();
