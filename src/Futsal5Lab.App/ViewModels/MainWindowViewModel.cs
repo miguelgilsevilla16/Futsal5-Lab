@@ -28,7 +28,6 @@ namespace Futsal5Lab.App.ViewModels
 
 	public enum Section
 	{
-		Home,
 		Projects,
 		Analysis,
 		Dashboards,
@@ -297,39 +296,6 @@ namespace Futsal5Lab.App.ViewModels
 
 		partial void OnSectionChanging (Section value) => SavePendingTemplates ();
 
-		// --- Inicio: logo, accesos rápidos y últimos partidos ---
-
-		/// <summary>Últimos partidos modificados (hasta 5), para retomarlos desde Inicio.</summary>
-		public List<ProjectDescription> RecentProjects => Projects?.Projects.OrderByDescending (d => d.LastModified).Take (5).ToList ()
-			?? new List<ProjectDescription> ();
-
-		public bool HasRecentProjects => RecentProjects.Count > 0;
-
-		/// <summary>Versión y licencia bajo el logo.</summary>
-		public string HomeVersion => "Versión " + AppInfo.VersionText + " · GPL v3";
-
-		partial void OnSectionChanged (Section oldValue, Section newValue)
-		{
-			if (newValue == Section.Home) {
-				OnPropertyChanged (nameof (RecentProjects));
-				OnPropertyChanged (nameof (HasRecentProjects));
-			}
-		}
-
-		[RelayCommand]
-		void OpenRecent (ProjectDescription d)
-		{
-			if (Projects == null || d == null)
-				return;
-			Projects.Selected = Projects.Projects.FirstOrDefault (x => x.ProjectID == d.ProjectID);
-			if (Projects.SelectedVideoMissing) {
-				// Sin vídeo no se abre: en Proyectos está el aviso y «Buscar vídeo…»
-				Projects.OpenCommand.Execute (null);
-				Section = Section.Projects;
-				return;
-			}
-			Projects.OpenCommand.Execute (null);
-		}
 
 		bool closeWarned;
 
@@ -503,7 +469,7 @@ namespace Futsal5Lab.App.ViewModels
 
 		[ObservableProperty]
 		[NotifyPropertyChangedFor (nameof (IsAnalysis))]
-		Section section = Section.Home;
+		Section section = Section.Projects;
 
 		[ObservableProperty] bool leftPaneVisible = true;
 		[ObservableProperty] bool rightPaneVisible = true;

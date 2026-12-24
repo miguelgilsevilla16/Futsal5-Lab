@@ -254,15 +254,12 @@ namespace Tests.App
 				var vm = new MainWindowViewModel (projects);
 				var w = new MainWindow { DataContext = vm, Width = 1366, Height = 768 };
 				w.Show ();
-				// Arranca en Inicio: logo, accesos y sin partidos todavía
-				Assert.That (w.FindControl<Control> ("HomePage").IsVisible, Is.True);
-				Assert.That (w.FindControl<Control> ("ProjectsPage").IsVisible, Is.False);
-				Assert.That (vm.HasRecentProjects, Is.False);
-				if (!string.IsNullOrEmpty (Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR")))
-					w.CaptureRenderedFrame ().Save (Path.Combine (Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR"), "inicio-vacio.png"));
-				Named<Button> (w, "HomeNewButton").Command.Execute (Section.Projects);
-				Dispatcher.UIThread.RunJobs ();
+				// Arranca en Proyectos; sin partidos, el logo va en el centro de la lista
 				Assert.That (w.FindControl<Control> ("ProjectsPage").IsVisible, Is.True);
+				Assert.That (Named<StackPanel> (w, "EmptyState").IsVisible, Is.True);
+				Assert.That (Named<StackPanel> (w, "BrandPanel").IsVisible, Is.False);
+				if (!string.IsNullOrEmpty (Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR")))
+					w.CaptureRenderedFrame ().Save (Path.Combine (Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR"), "proyectos-vacio.png"));
 				projects.VideoPath = "/videos/futsal-j12.mp4";
 				projects.Competition = "Liga";
 				Dispatcher.UIThread.RunJobs ();
@@ -305,15 +302,13 @@ namespace Tests.App
 					ProjectsViewModel.VideoExists = exists;
 				}
 
-				// Inicio muestra el partido entre los últimos y lo abre con un clic
-				vm.ShowSectionCommand.Execute (Section.Home);
+				// Con partidos, el logo pasa al pie del panel «Nuevo proyecto»
+				vm.ShowSectionCommand.Execute (Section.Projects);
 				Dispatcher.UIThread.RunJobs ();
-				Assert.That (vm.RecentProjects.Count, Is.EqualTo (1));
-				Assert.That (Named<ItemsControl> (w, "RecentList").ItemCount, Is.EqualTo (1));
+				Assert.That (Named<StackPanel> (w, "EmptyState").IsVisible, Is.False);
+				Assert.That (Named<StackPanel> (w, "BrandPanel").IsVisible, Is.True);
 				if (!string.IsNullOrEmpty (shots))
-					w.CaptureRenderedFrame ().Save (Path.Combine (shots, "inicio.png"));
-				vm.OpenRecentCommand.Execute (vm.RecentProjects [0]);
-				Assert.That (vm.Section, Is.EqualTo (Section.Analysis));
+					w.CaptureRenderedFrame ().Save (Path.Combine (shots, "proyectos-logo.png"));
 			} finally {
 				Directory.Delete (dir, true);
 			}

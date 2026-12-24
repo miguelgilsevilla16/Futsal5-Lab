@@ -248,6 +248,9 @@ namespace Futsal5Lab.App.ViewModels
 
 		// --- Exportar e importar partidos, y volver a enlazar el vídeo ---
 
+		/// <summary>Versión bajo el logo de la pantalla de proyectos.</summary>
+		public string VersionLine => "Futsal5 Lab " + AppInfo.VersionText + " · Análisis de fútbol sala";
+
 		/// <summary>Extensión de un partido exportado (el mismo JSON que se guarda, sin el vídeo).</summary>
 		public const string EXPORT_EXT = ".f5l";
 

@@ -49,8 +49,12 @@
         </StackPanel>
       </Border>
       <Grid>
-        <TextBlock Classes="secondary" Text="No hay proyectos. Cree uno a partir de un vídeo." Margin="8"
-                   IsVisible="{Binding !Projects.Count}"/>
+        <!-- Sin proyectos: el logo y por dónde empezar -->
+        <StackPanel Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" IsVisible="{Binding !Projects.Count}">
+          <Image Source="/Assets/marca/logo.png" Width="300"/>
+          <TextBlock Classes="secondary" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="360"
+                     Text="Aún no hay partidos. Cree uno a partir de un vídeo (a la derecha) o pulse «Importar…»."/>
+        </StackPanel>
         <ListBox Name="ProjectList" ItemsSource="{Binding Projects}" SelectedItem="{Binding Selected}" Background="Transparent"
                  DoubleTapped="OnDoubleTapped">
           <ListBox.ItemTemplate>
@@ -74,6 +78,12 @@
     <!-- Nuevo proyecto -->
     <DockPanel Grid.Column="2">
       <Border DockPanel.Dock="Top" Classes="pane-header"><TextBlock Classes="pane-title" Text="NUEVO PROYECTO"/></Border>
+      <!-- Marca al pie del panel (con la lista vacía el logo va en el centro) -->
+      <StackPanel DockPanel.Dock="Bottom" Name="BrandPanel" Spacing="6" Margin="8,8,8,18" IsVisible="{Binding !!Projects.Count}">
+        <Image Source="/Assets/marca/logo.png" Width="180" HorizontalAlignment="Center"/>
+        <TextBlock Classes="secondary" HorizontalAlignment="Center" FontSize="{StaticResource AmFontSizeSmall}"
+                   Text="{Binding VersionLine}"/>
+      </StackPanel>
       <StackPanel Margin="8" Spacing="4">
         <TextBlock Classes="secondary" Text="Vídeo"/>
         <DockPanel>

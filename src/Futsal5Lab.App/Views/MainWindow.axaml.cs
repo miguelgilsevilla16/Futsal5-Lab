@@ -62,7 +62,7 @@ namespace Futsal5Lab.App.Views
 		}
 
 		static readonly (string Name, Section Section) [] NavTabs = {
-			("TabHome", Section.Home), ("TabProjects", Section.Projects), ("TabAnalysis", Section.Analysis), ("TabDashboards", Section.Dashboards),
+			("TabProjects", Section.Projects), ("TabAnalysis", Section.Analysis), ("TabDashboards", Section.Dashboards),
 			("TabTeams", Section.Teams), ("TabStatistics", Section.Statistics), ("TabSeason", Section.Season),
 		};
 
@@ -348,7 +348,6 @@ namespace Futsal5Lab.App.Views
 			this.FindControl<Control> ("BottomSplitter").IsVisible = vm.TimelineVisible;
 
 			this.FindControl<RadioButton> (System.Array.Find (NavTabs, t => t.Section == vm.Section).Name).IsChecked = true;
-			this.FindControl<Control> ("HomePage").IsVisible = vm.Section == Section.Home;
 			bool projectsPage = vm.Section == Section.Projects && vm.Projects != null;
 			this.FindControl<Control> ("ProjectsPage").IsVisible = projectsPage;
 			this.FindControl<Control> ("DashboardsPage").IsVisible = vm.Section == Section.Dashboards && vm.Dashboards != null;
