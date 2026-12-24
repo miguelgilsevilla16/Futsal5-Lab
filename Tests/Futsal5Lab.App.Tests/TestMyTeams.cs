@@ -188,6 +188,25 @@ namespace Tests.App
 			w.Close ();
 		}
 	
+		[Test]
+		public void RenamingOrDeletingTheActiveTeamUpdatesTheHeader ()
+		{
+			var main = new MainWindowViewModel (new ProjectsViewModel (new AppServices (dir), Fake)) { RequireTeam = true };
+			main.MyTeams.NewName = "Cadete";
+			main.MyTeams.CreateCommand.Execute (null);
+			main.MyTeams.EnterCommand.Execute (main.MyTeams.Cards.Single ());
+			Assert.That (main.ActiveTeamName, Is.EqualTo ("Cadete"));
+			main.ShowSectionCommand.Execute (Section.MyTeams);
+			main.MyTeams.Rename (main.MyTeams.Cards.Single (), "Cadete B");
+			Assert.That (main.ActiveTeamName, Is.EqualTo ("Cadete B"));
+			var card = main.MyTeams.Cards.Single ();
+			main.MyTeams.DeleteCommand.Execute (card);
+			main.MyTeams.DeleteCommand.Execute (card);
+			Assert.That (main.HasActiveTeam, Is.False, "ya no se está en un equipo eliminado");
+			main.ShowSectionCommand.Execute (Section.Projects);
+			Assert.That (main.Section, Is.EqualTo (Section.MyTeams), "Ctrl+1 no entra en un equipo que ya no existe");
+		}
+
 		// Un lector de pantalla no debe anunciar ningún botón como «Avalonia.Controls…»
 		static void AssertReadableButtons (Window w)
 		{

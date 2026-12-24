@@ -62,6 +62,17 @@ namespace Futsal5Lab.App.ViewModels
 				Season = new SeasonViewModel (projects);
 				MyTeams = new MyTeamsViewModel (projects.Services);
 				MyTeams.Entered += EnterTeam;
+				MyTeams.Changed += (team, deleted) => {
+					if (Projects.ActiveTeam?.Id != team.Id)
+						return;
+					if (deleted) {
+						// Se ha eliminado el equipo en el que se estaba: no queda ninguno elegido
+						CloseProject ();
+						Projects.EnterTeam (null);
+					}
+					OnPropertyChanged (nameof (ActiveTeamName));
+					OnPropertyChanged (nameof (HasActiveTeam));
+				};
 				MyTeams.RostersChanged += () => {
 					Teams.ReloadNames ();
 					projects.TemplatesChanged ();

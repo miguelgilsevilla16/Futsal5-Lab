@@ -64,6 +64,9 @@ namespace Futsal5Lab.App.ViewModels
 		/// <summary>Se ha entrado en un equipo.</summary>
 		public event Action<AnalyzedTeam> Entered;
 
+		/// <summary>Se ha eliminado o renombrado un equipo (si es en el que se está, hay que salir o actualizar el nombre).</summary>
+		public event Action<AnalyzedTeam, bool> Changed;
+
 		/// <summary>Se ha creado una plantilla de jugadores (para que se vea en Plantillas y en Proyectos).</summary>
 		public event Action RostersChanged;
 
@@ -173,6 +176,7 @@ namespace Futsal5Lab.App.ViewModels
 				return "Ya hay un equipo llamado «" + name + "».";
 			card.Team.Name = name;
 			services.AnalyzedTeams.Update (card.Team);
+			Changed?.Invoke (card.Team, false);
 			Reload ();
 			return null;
 		}
@@ -195,6 +199,7 @@ namespace Futsal5Lab.App.ViewModels
 				return;
 			}
 			services.AnalyzedTeams.Remove (card.Team.Id);
+			Changed?.Invoke (card.Team, true);
 			Message = null;
 			Reload ();
 		}
