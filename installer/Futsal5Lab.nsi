@@ -14,8 +14,9 @@ Unicode true
 !define GST_URL "https://gstreamer.freedesktop.org/data/pkg/windows/${GST_VER}/msvc/${GST_EXE}"
 !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\Futsal5Lab"
 
-!define MUI_ICON "${__FILEDIR__}/../src/Futsal5Lab.App/Assets/marca/icono.ico"
-!define MUI_UNICON "${__FILEDIR__}/../src/Futsal5Lab.App/Assets/marca/icono.ico"
+; El icono va en la app publicada (así no depende de la carpeta desde la que se llama a makensis)
+!define MUI_ICON "${SRC}/icono.ico"
+!define MUI_UNICON "${SRC}/icono.ico"
 !include "MUI2.nsh"
 !include "x64.nsh"
 
