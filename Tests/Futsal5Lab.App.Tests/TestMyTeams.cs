@@ -170,6 +170,7 @@ namespace Tests.App
 			Assert.That (w.FindControl<Control> ("Tabs").IsVisible, Is.False, "sin pestañas hasta entrar en un equipo");
 			var cards = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants (w).OfType<ItemsControl> ().First (c => c.Name == "TeamCards");
 			Assert.That (cards.ItemCount, Is.EqualTo (2));
+			AssertReadableButtons (w);
 			string shots = Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR");
 			if (!string.IsNullOrEmpty (shots))
 				w.CaptureRenderedFrame ().Save (Path.Combine (shots, "mis-equipos.png"));
@@ -181,9 +182,20 @@ namespace Tests.App
 			Assert.That (w.FindControl<Control> ("Tabs").IsVisible, Is.True);
 			Assert.That (w.FindControl<Button> ("ActiveTeamButton").IsVisible, Is.True);
 			Assert.That (w.FindControl<RadioButton> ("TabTeams").Content, Is.EqualTo ("Plantillas"));
+			AssertReadableButtons (w);
 			if (!string.IsNullOrEmpty (shots))
 				w.CaptureRenderedFrame ().Save (Path.Combine (shots, "equipo-dentro.png"));
 			w.Close ();
+		}
+	
+		// Un lector de pantalla no debe anunciar ningún botón como «Avalonia.Controls…»
+		static void AssertReadableButtons (Window w)
+		{
+			var bad = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants (w).OfType<Button> ().Where (b => b.IsEffectivelyVisible && b.Name?.StartsWith ("PART_") != true) // PART_: piezas internas de Avalonia
+				.Select (b => (b, Name: Avalonia.Automation.Peers.ControlAutomationPeer.CreatePeerForElement (b).GetName ()))
+				.Where (x => string.IsNullOrWhiteSpace (x.Name) || x.Name.StartsWith ("Avalonia."))
+				.Select (x => (x.b.Name ?? "?") + " → «" + x.Name + "»").ToList ();
+			Assert.That (bad, Is.Empty, string.Join ("\n", bad));
 		}
 	}
 }

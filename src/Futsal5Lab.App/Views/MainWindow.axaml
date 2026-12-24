@@ -36,7 +36,7 @@
           <Image Source="/Assets/marca/logo.png" Height="20"/>
         </Button>
         <!-- Equipo en el que se está: clic para cambiar de equipo -->
-        <Button DockPanel.Dock="Left" Name="ActiveTeamButton" Margin="6,0,0,0" IsVisible="{Binding HasActiveTeam}"
+        <Button DockPanel.Dock="Left" Name="ActiveTeamButton" AutomationProperties.Name="Cambiar de equipo" Margin="6,0,0,0" IsVisible="{Binding HasActiveTeam}"
                 ToolTip.Tip="Cambiar de equipo" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.MyTeams}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Text="{Binding ActiveTeamName}" FontWeight="SemiBold" Foreground="{StaticResource AmAccentBrush}"/>
