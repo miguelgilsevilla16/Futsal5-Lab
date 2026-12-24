@@ -143,6 +143,24 @@ namespace Tests.App
 			Assert.That (main.SavedNotice, Is.EqualTo ("✓ Guardado 18:05"));
 		}
 
+		[Test]
+		public void DeletingTheOpenProjectClosesIt ()
+		{
+			var projects = new ProjectsViewModel (new AppServices (dir), FakeDiscover);
+			var main = new MainWindowViewModel (projects, null);
+			projects.VideoPath = "/videos/j1.mp4";
+			projects.CreateCommand.Execute (null);
+			Assert.That (main.HasProject, Is.True);
+			projects.Selected = projects.Projects [0];
+			projects.DeleteCommand.Execute (null);
+			projects.DeleteCommand.Execute (null);
+			Assert.That (projects.Projects, Is.Empty);
+			Assert.That (main.HasProject, Is.False, "antes seguía abierto y un cambio lo volvía a guardar");
+			Assert.That (main.Project, Is.Null);
+			Assert.That (main.Tagging, Is.Null);
+			Assert.That (main.WindowTitle, Is.EqualTo ("Futsal5 Lab"));
+		}
+
 		void ExportImportAndRelink ()
 		{
 			Directory.CreateDirectory (dir);

@@ -60,8 +60,13 @@ namespace Futsal5Lab.App.ViewModels
 				Teams.Changed += projects.TemplatesChanged;
 				Season = new SeasonViewModel (projects);
 			}
-			if (projects != null)
+			if (projects != null) {
 				projects.ProjectOpened += OnProjectOpened;
+				projects.ProjectDeleted += id => {
+					if (Project?.ID == id)
+						CloseProject ();
+				};
+			}
 		}
 
 		public ProjectsViewModel Projects { get; }
@@ -333,6 +338,31 @@ namespace Futsal5Lab.App.ViewModels
 				return null;
 			using var src = FrameSourceFactory (path);
 			return src.GetFrame (ms);
+		}
+
+		/// <summary>Cierra el proyecto abierto (al eliminarlo: antes seguía abierto y cada cambio lo volvía a guardar).</summary>
+		void CloseProject ()
+		{
+			Player?.Close ();
+			Setup?.CancelCommand.Execute (null);
+			Setup?.CancelScanCommand.Execute (null);
+			Project = null;
+			Tagging = null;
+			Timeline = null;
+			Statistics = null;
+			Players = null;
+			Zone = null;
+			ClipExport = null;
+			Periods = null;
+			Clock = null;
+			Setup = null;
+			Drawing = null;
+			undo.Clear ();
+			redo.Clear ();
+			ProjectName = null;
+			ProjectSummary = null;
+			SavedNotice = null;
+			UpdateSetup ();
 		}
 
 		void OnProjectOpened (Futsal5Lab.Core.Store.Project p)

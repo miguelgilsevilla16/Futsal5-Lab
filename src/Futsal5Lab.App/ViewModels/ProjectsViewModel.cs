@@ -181,6 +181,9 @@ namespace Futsal5Lab.App.ViewModels
 		/// <summary>Se lanza tras guardar un proyecto en disco (para el aviso «Guardado» de la barra de estado).</summary>
 		public event Action Saved;
 
+		/// <summary>Se lanza al eliminar un proyecto (si estaba abierto hay que cerrarlo).</summary>
+		public event Action<Guid> ProjectDeleted;
+
 		public void Save (Project p)
 		{
 			services.DB.UpdateProject (p);
@@ -342,7 +345,9 @@ namespace Futsal5Lab.App.ViewModels
 				ConfirmDelete = true;
 				return;
 			}
-			services.DB.RemoveProject (Selected.ProjectID);
+			var id = Selected.ProjectID;
+			services.DB.RemoveProject (id);
+			ProjectDeleted?.Invoke (id);
 			ConfirmDelete = false;
 			Selected = null;
 			Refresh ();
