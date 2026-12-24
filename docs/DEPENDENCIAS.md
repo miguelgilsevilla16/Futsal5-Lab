@@ -18,3 +18,6 @@ Futsal5 Lab se distribuye bajo **GPL v3 o posterior** (obra derivada de LongoMat
 
 Recursos reutilizados del Programa A (GPL): código fuente de `longomatch-core` (commit `1c2a578`),
 catálogos de traducción `.po/.mo`. **No** se usa ningún fichero, recurso ni texto del Programa B.
+
+## Logo
+`docs/marca/` y `src/Futsal5Lab.App/Assets/marca/` (logo e icono): aportados por el autor del proyecto (imagen generada con Google Gemini y recortada). Se distribuyen con la app como parte del proyecto.

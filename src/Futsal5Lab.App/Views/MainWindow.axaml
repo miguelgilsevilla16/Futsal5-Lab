@@ -8,6 +8,7 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding WindowTitle}"
         Width="1366" Height="768" WindowState="Maximized" MinWidth="1024" MinHeight="640"
+        Icon="/Assets/marca/icono.ico"
         WindowStartupLocation="CenterScreen">
   <!-- Espacio, flechas, Intro, Supr, Retroceso y Ctrl+Z/Y van en MainWindow.axaml.cs (OnEditorKey): así no se los quitan a los campos de texto -->
   <Window.KeyBindings>
@@ -17,6 +18,7 @@
     <KeyBinding Gesture="F4" Command="{Binding ToggleTimelineCommand}"/>
     <KeyBinding Gesture="Ctrl+K" Command="{Binding OpenSearchCommand}"/>
     <KeyBinding Gesture="Ctrl+P" Command="{Binding Clock.ToggleStopCommand}"/>
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Home}"/>
     <KeyBinding Gesture="Ctrl+D1" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Projects}"/>
     <KeyBinding Gesture="Ctrl+D2" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Analysis}"/>
     <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Dashboards}"/>
@@ -29,10 +31,16 @@
     <!-- Barra superior -->
     <Border Grid.Row="0" Classes="pane" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,0,0,1">
       <DockPanel Margin="8,0" LastChildFill="False">
-        <TextBlock DockPanel.Dock="Left" Text="Futsal5 Lab" FontWeight="SemiBold" Classes="secondary" VerticalAlignment="Center"/>
+        <!-- Logo: lleva a Inicio -->
+        <Button DockPanel.Dock="Left" Name="LogoButton" Classes="ic" Padding="2" AutomationProperties.Name="Inicio"
+                ToolTip.Tip="Inicio (Ctrl+0)" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Home}">
+          <Image Source="/Assets/marca/logo.png" Height="20"/>
+        </Button>
         <Border DockPanel.Dock="Left" Width="1" Height="16" Background="{StaticResource AmBorderBrush}" Margin="8,0"/>
         <TextBlock DockPanel.Dock="Left" Name="ProjectLabel" Text="{Binding ProjectTitle}" VerticalAlignment="Center"/>
         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="12,0,0,0" Name="Tabs">
+          <RadioButton Classes="tab" Name="TabHome" Content="Inicio" GroupName="nav" ToolTip.Tip="Inicio (Ctrl+0)"
+                       Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Home}"/>
           <RadioButton Classes="tab" Name="TabProjects" Content="Proyectos" GroupName="nav" ToolTip.Tip="Proyectos (Ctrl+1)"
                        Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Projects}"/>
           <RadioButton Classes="tab" Name="TabAnalysis" Content="Análisis" GroupName="nav" ToolTip.Tip="Análisis (Ctrl+2)"
@@ -431,6 +439,7 @@
     <Border Grid.Row="1" IsVisible="{Binding !IsAnalysis}" Classes="pane" Name="SectionHost">
       <Grid>
         <TextBlock Name="SectionMessage" Classes="secondary" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <v:HomeView Name="HomePage" IsVisible="False"/>
         <v:ProjectsView Name="ProjectsPage" DataContext="{Binding Projects}" IsVisible="False"/>
         <v:DashboardsView Name="DashboardsPage" DataContext="{Binding Dashboards}" IsVisible="False"/>
         <v:TeamsView Name="TeamsPage" DataContext="{Binding Teams}" IsVisible="False"/>

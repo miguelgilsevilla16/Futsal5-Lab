@@ -12,6 +12,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icono del ejecutable (accesos directos, explorador); la ventana usa el mismo -->
+    <ApplicationIcon>Assets\marca\icono.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Futsal5Lab.App.Tests" />

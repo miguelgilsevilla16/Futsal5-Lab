@@ -24,10 +24,25 @@ namespace Futsal5Lab.App
 		public override void OnFrameworkInitializationCompleted ()
 		{
 			if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
+				// Pantalla de carga: se ve al momento; la ventana principal se prepara después (motor de vídeo, partidos)
+				var splash = new SplashWindow ();
+				desktop.MainWindow = splash;
+				splash.Show ();
+				Avalonia.Threading.Dispatcher.UIThread.Post (() => Start (desktop, splash), Avalonia.Threading.DispatcherPriority.Background);
+			}
+			base.OnFrameworkInitializationCompleted ();
+		}
+
+		void Start (IClassicDesktopStyleApplicationLifetime desktop, SplashWindow splash)
+		{
+			{
 				var vm = new MainWindowViewModel (
 					new ProjectsViewModel (new AppServices (), path => new Futsal5Lab.Multimedia.GStreamer.GstDiscoverer ().DiscoverFile (path)),
 					new PlayerViewModel (() => new Futsal5Lab.Multimedia.GStreamer.GstPlayer ())) { FrameSourceFactory = path => new Futsal5Lab.App.Scoreboard.GstFrameSource (path) };
-				desktop.MainWindow = new MainWindow { DataContext = vm };
+				var main = new MainWindow { DataContext = vm };
+				desktop.MainWindow = main;
+				main.Show ();
+				splash.Close ();
 				// Un error en la interfaz no cierra la app: se registra y se avisa en la barra de estado
 				Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (s, e) => {
 					Program.WriteError (e.Exception);
@@ -42,7 +57,6 @@ namespace Futsal5Lab.App
 				};
 				_ = vm.CheckForUpdates ();
 			}
-			base.OnFrameworkInitializationCompleted ();
 		}
 	}
 }

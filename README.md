@@ -1,6 +1,10 @@
+<p align="center"><img src="docs/marca/logo.png" alt="Futsal5 Lab" width="320"></p>
+
 # Futsal5 Lab
 
 Análisis de vídeo de partidos de **fútbol sala** para entrenadores y analistas, en Windows. Se etiqueta el partido mientras se ve el vídeo, con atajos de teclado. La app lleva el minutaje leyendo el reloj del marcador del pabellón y saca las estadísticas del equipo, de los jugadores y de los quintetos, que se exportan a Excel y PDF.
+
+![Inicio de Futsal5 Lab](docs/capturas/inicio.png)
 
 ![Estadísticas de un partido](docs/capturas/estadisticas.jpg)
 

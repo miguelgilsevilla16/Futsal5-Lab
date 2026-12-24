@@ -107,5 +107,18 @@ namespace Tests.App
 			if (!string.IsNullOrEmpty (dir))
 				frame.Save (Path.Combine (dir, "ventana-principal.png"));
 		}
+	
+		[AvaloniaTest]
+		public void SplashShowsTheLogoWhileLoading ()
+		{
+			var splash = new SplashWindow ();
+			splash.Show ();
+			Assert.That (splash.FindControl<TextBlock> ("SplashText").Text, Is.EqualTo ("Cargando…"));
+			Assert.That (splash.Icon, Is.Not.Null, "icono de la barra de tareas");
+			string shots = System.Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR");
+			if (!string.IsNullOrEmpty (shots))
+				splash.CaptureRenderedFrame ().Save (System.IO.Path.Combine (shots, "carga.png"));
+			splash.Close ();
+		}
 	}
 }

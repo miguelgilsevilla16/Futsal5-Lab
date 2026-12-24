@@ -16,6 +16,8 @@ Primera versión pública. Notas en `docs/NOTAS-VERSION.md`.
 - Un error de la interfaz ya no cierra la app: aviso en la barra de estado con «Abrir carpeta del registro»; aviso si la sesión anterior terminó por un error.
 - Aviso de versión nueva (consulta la última release de GitHub; desactivable).
 - Resultado real en la lista de proyectos y la temporada (antes siempre 0-0); las tarjetas restan en la valoración (amarilla −1, roja −3).
+- Logo de Futsal5 Lab: icono del ejecutable, de la ventana y de la barra de tareas, del instalador y del README (`docs/marca/`). Pantalla de carga con el logo al abrir. Nueva sección **Inicio** al arrancar: logo, «Nuevo partido», «Todos los partidos», «Importar partido…» y los 5 últimos partidos para abrirlos con un clic (Ctrl+0 o clic en el logo de la barra).
+- Eliminar el partido abierto lo cierra; la lista de proyectos corrige al arrancar los resultados desfasados.
 - Exportar e importar partidos (Proyectos › «Exportar…» / «Importar…»): fichero `.f5l` sin el vídeo; también importa proyectos `.lgm` de LongoMatch 1.1. Si el partido ya existe entra como copia; el vídeo se busca junto al fichero importado.
 - Vídeo movido o de otro ordenador: el proyecto no se abre a ciegas; aviso y botón «Buscar vídeo…» para enlazarlo de nuevo.
 - Aviso «✓ Guardado HH:MM» en la barra de estado: cada cambio del partido se guarda solo.

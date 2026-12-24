@@ -14,6 +14,8 @@ Unicode true
 !define GST_URL "https://gstreamer.freedesktop.org/data/pkg/windows/${GST_VER}/msvc/${GST_EXE}"
 !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\Futsal5Lab"
 
+!define MUI_ICON "${__FILEDIR__}/../src/Futsal5Lab.App/Assets/marca/icono.ico"
+!define MUI_UNICON "${__FILEDIR__}/../src/Futsal5Lab.App/Assets/marca/icono.ico"
 !include "MUI2.nsh"
 !include "x64.nsh"
 
