@@ -30,7 +30,26 @@ namespace Futsal5Lab.App.ViewModels
 		{
 			this.services = services;
 			this.discover = discover;
+			FixStaleScores ();
 			Refresh ();
+		}
+
+		/// <summary>Partidos guardados antes de que la ficha llevara el resultado: la lista los mostraba 0-0 hasta abrirlos.
+		/// Se corrigen una vez al arrancar (al guardar, la ficha toma los goles de la línea temporal).</summary>
+		void FixStaleScores ()
+		{
+			foreach (var d in services.DB.GetAllProjects ().ToList ()) {
+				try {
+					var p = services.DB.GetProject (d.ProjectID);
+					if (p?.Timeline == null)
+						continue;
+					if (d.LocalGoals != p.Timeline.Count (e => e.EventType?.Name == Lineups.GOAL_FOR) ||
+						d.VisitorGoals != p.Timeline.Count (e => e.EventType?.Name == Lineups.GOAL_AGAINST))
+						services.DB.UpdateProject (p);
+				} catch (Exception) {
+					// Un proyecto dañado no impide abrir la lista
+				}
+			}
 		}
 
 		public ObservableCollection<ProjectDescription> Projects { get; } = new ObservableCollection<ProjectDescription> ();
@@ -348,6 +367,7 @@ namespace Futsal5Lab.App.ViewModels
 			var id = Selected.ProjectID;
 			services.DB.RemoveProject (id);
 			ProjectDeleted?.Invoke (id);
+			ListMessage = null;
 			ConfirmDelete = false;
 			Selected = null;
 			Refresh ();

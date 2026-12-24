@@ -7,6 +7,7 @@
 //  (at your option) any later version.
 //
 using System;
+using System.Linq;
 using System.IO;
 using Futsal5Lab.App;
 using Futsal5Lab.App.ViewModels;
@@ -68,6 +69,15 @@ namespace Tests.App
 			vm.Refresh ();
 			Assert.That ((vm.Projects [0].LocalGoals, vm.Projects [0].VisitorGoals), Is.EqualTo ((2, 1)));
 			Assert.That (vm.Projects [0].Title, Does.Contain ("(2-1)"));
+
+			// Ficha guardada sin resultado (versiones anteriores): se corrige al arrancar, sin abrir el partido
+			foreach (var db in Directory.GetFiles (dir, "*", SearchOption.AllDirectories)
+				.Where (f => System.Text.RegularExpressions.Regex.IsMatch (File.ReadAllText (f), "\"LocalGoals\":\\s*2")))
+				File.WriteAllText (db, System.Text.RegularExpressions.Regex.Replace (System.Text.RegularExpressions.Regex.Replace (File.ReadAllText (db),
+					"\"LocalGoals\":(\\s*)2", "\"LocalGoals\":${1}0"), "\"VisitorGoals\":(\\s*)1", "\"VisitorGoals\":${1}0"));
+			Assert.That (new AppServices (dir).DB.GetAllProjects () [0].LocalGoals, Is.EqualTo (0), "ficha desfasada");
+			var later = new ProjectsViewModel (new AppServices (dir), FakeDiscover);
+			Assert.That (later.Projects [0].Title, Does.Contain ("(2-1)"));
 		}
 
 		[Test]
