@@ -90,5 +90,7 @@ En Windows hace falta el runtime de GStreamer 1.x (MSVC x64) en el PATH para los
 - `ProjectsViewModel.VideoExists` es inyectable: las pruebas lo ponen a «siempre existe» (TestsSetup).
 - Pendiente: probar en el PC del usuario los últimos cambios (el portable de Descargas no los tiene); borrar datos de prueba
   «Auditoría» y «Panel auditoría»; el usuario borra el borrador de release viejo, lanza el workflow con release ✓, hace público el repo y publica.
-- Para 1.1: abrir un proyecto congela unos segundos; cerrar la app tarda ~5 s.
+- 24/12: «Mis equipos» (Section.MyTeams, MyTeamsViewModel, AnalyzedTeamStore → equipos.json; ProjectDescription.AnalyzedTeam).
+  La app arranca en Mis equipos con RequireTeam=true (las pruebas antiguas navegan sin equipo). Pestaña «Equipos» → «Plantillas».
+  GstPreload al arrancar (sin congelación al abrir); al salir Environment.Exit tras guardar (cierre inmediato).
 
