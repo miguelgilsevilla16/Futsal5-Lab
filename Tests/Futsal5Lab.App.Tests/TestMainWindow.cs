@@ -49,7 +49,8 @@ namespace Tests.App
 			Assert.That (app.FindResource ("AmBorder"), Is.EqualTo (Color.Parse ("#3B3B3B")));
 			Assert.That (app.FindResource ("AmText"), Is.EqualTo (Color.Parse ("#E5E5E5")));
 			Assert.That (app.FindResource ("AmText2"), Is.EqualTo (Color.Parse ("#999999")));
-			Assert.That (app.FindResource ("AmAccent"), Is.EqualTo (Color.Parse ("#4784CF")));
+			Assert.That (app.FindResource ("AmAccent"), Is.EqualTo (Color.Parse ("#19C3AC")), "turquesa de la marca");
+			Assert.That (app.FindResource ("AmAccentStrong"), Is.EqualTo (Color.Parse ("#0B7F73")));
 			Assert.That (app.FindResource ("AmPlayer"), Is.EqualTo (Color.Parse ("#101010")));
 			Assert.That (((CornerRadius)app.FindResource ("AmRadius")).TopLeft, Is.LessThanOrEqualTo (4));
 		}

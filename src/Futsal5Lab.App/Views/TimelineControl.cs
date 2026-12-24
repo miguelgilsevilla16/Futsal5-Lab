@@ -58,7 +58,7 @@ namespace Futsal5Lab.App.Views
 			new Size (X (Duration) + 40, IsRuler ? RULER : ROW * Math.Max (1, Tracks?.Count ?? 0));
 
 		static readonly IBrush rowA = Brush.Parse ("#222222"), rowB = Brush.Parse ("#1F1F1F"), text2 = Brush.Parse ("#999999");
-		static readonly IPen tick = new Pen (Brush.Parse ("#3B3B3B"), 1), playhead = new Pen (Brush.Parse ("#4784CF"), 1), outline = new Pen (Brush.Parse ("#55000000"), 1);
+		static readonly IPen tick = new Pen (Brush.Parse ("#3B3B3B"), 1), playhead = new Pen (Brush.Parse ("#19C3AC"), 1), outline = new Pen (Brush.Parse ("#55000000"), 1);
 		static readonly Typeface bold = new Typeface (FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
 		static readonly IBrush dark = Brush.Parse ("#101010");
 		static readonly IPen selected = new Pen (Brushes.White, 2);

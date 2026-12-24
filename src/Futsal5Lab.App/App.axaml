@@ -3,7 +3,13 @@
              x:Class="Futsal5Lab.App.App"
              RequestedThemeVariant="Dark">
   <Application.Styles>
-    <FluentTheme DensityStyle="Compact"/>
+    <!-- Acento de los controles estándar (casillas, barras de progreso, foco): el turquesa de la marca, no el color de Windows -->
+    <FluentTheme DensityStyle="Compact">
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#0B7F73"/>
+        <ColorPaletteResources x:Key="Light" Accent="#0B7F73"/>
+      </FluentTheme.Palettes>
+    </FluentTheme>
     <StyleInclude Source="avares://Futsal5Lab/Theme/Graphite.axaml"/>
     <!-- Los botones no se quedan con el foco: si no, la barra espaciadora (reproducir/pausa) vuelve a pulsar el último botón usado, p. ej. un evento -->
     <Style Selector="Button"><Setter Property="Focusable" Value="False"/></Style>

@@ -209,7 +209,7 @@
           </WrapPanel>
         </Border>
         <!-- Guía para preparar el partido: desaparece cuando están los tres pasos -->
-        <Border DockPanel.Dock="Top" Name="SetupBar" IsVisible="{Binding SetupVisible}" Background="#22324A" Padding="10,5">
+        <Border DockPanel.Dock="Top" Name="SetupBar" IsVisible="{Binding SetupVisible}" Background="#16302D" Padding="10,5">
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="Ocultar" FontSize="11" Command="{Binding DismissSetupCommand}" ToolTip.Tip="Ocultar la guía en este partido"/>
             <TextBlock DockPanel.Dock="Left" Text="Para empezar:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -466,7 +466,7 @@
             </StackPanel>
           </Border>
           <!-- Versión nueva publicada -->
-          <Border Name="UpdateBar" IsVisible="{Binding UpdateNotice, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#22324A" CornerRadius="3" Padding="8,0">
+          <Border Name="UpdateBar" IsVisible="{Binding UpdateNotice, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#16302D" CornerRadius="3" Padding="8,0">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <TextBlock Text="{Binding UpdateNotice}" FontSize="{StaticResource AmFontSizeSmall}" VerticalAlignment="Center"/>
               <Button Name="OpenUpdateButton" Content="Descargar" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding OpenUpdateCommand}"/>

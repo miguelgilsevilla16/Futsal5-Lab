@@ -17,8 +17,11 @@
     <Color x:Key="AmText">#E5E5E5</Color>
     <Color x:Key="AmText2">#999999</Color>
     <Color x:Key="AmTextDisabled">#5F5F5F</Color>
-    <Color x:Key="AmAccent">#4784CF</Color>
-    <Color x:Key="AmAccentDim">#334784CF</Color>
+    <!-- Color de la marca (turquesa del logo). AmAccent: líneas, bordes y textos sobre fondo oscuro (7:1);
+         AmAccentStrong: relleno de los botones principales con texto blanco (4,9:1) -->
+    <Color x:Key="AmAccent">#19C3AC</Color>
+    <Color x:Key="AmAccentStrong">#0B7F73</Color>
+    <Color x:Key="AmAccentDim">#3319C3AC</Color>
     <Color x:Key="AmPlayer">#101010</Color>
     <!-- Campo de texto con el foco: el tema Fluent lo pinta negro; aquí, un gris del tema -->
     <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1F1F1F"/>
@@ -32,6 +35,7 @@
     <SolidColorBrush x:Key="AmText2Brush" Color="{StaticResource AmText2}"/>
     <SolidColorBrush x:Key="AmTextDisabledBrush" Color="{StaticResource AmTextDisabled}"/>
     <SolidColorBrush x:Key="AmAccentBrush" Color="{StaticResource AmAccent}"/>
+    <SolidColorBrush x:Key="AmAccentStrongBrush" Color="{StaticResource AmAccentStrong}"/>
     <SolidColorBrush x:Key="AmAccentDimBrush" Color="{StaticResource AmAccentDim}"/>
     <SolidColorBrush x:Key="AmPlayerBrush" Color="{StaticResource AmPlayer}"/>
     <!-- Tipografía, bordes y espaciado (múltiplos de 4) -->
@@ -86,11 +90,16 @@
     <Setter Property="BorderBrush" Value="{StaticResource AmAccentBrush}"/>
   </Style>
   <Style Selector="Button.primary">
-    <Setter Property="Background" Value="{StaticResource AmAccentBrush}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource AmAccentBrush}"/>
+    <Setter Property="Background" Value="{StaticResource AmAccentStrongBrush}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource AmAccentStrongBrush}"/>
     <Setter Property="Foreground" Value="White"/>
   </Style>
-  <!-- Botón de icono (24×24, transparente; .on = seleccionado en azul) -->
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#0D8C7F"/>
+    <Setter Property="BorderBrush" Value="#0D8C7F"/>
+    <Setter Property="Foreground" Value="White"/>
+  </Style>
+  <!-- Botón de icono (24×24, transparente; .on = seleccionado en turquesa) -->
   <Style Selector="Button.ic">
     <Setter Property="Width" Value="24"/>
     <Setter Property="Padding" Value="0"/>
@@ -122,7 +131,7 @@
   </Style>
   <Style Selector="Button.tag.on /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="{StaticResource AmAccentBrush}"/>
-    <Setter Property="Background" Value="#2A3442"/>
+    <Setter Property="Background" Value="#1D3532"/>
   </Style>
   <Style Selector="Button.tag TextBlock">
     <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -189,7 +198,7 @@
     <Setter Property="FontFamily" Value="{StaticResource AmMono}"/>
   </Style>
 
-  <!-- Separadores redimensionables (4 px, azul al pasar) -->
+  <!-- Separadores redimensionables (4 px, turquesa al pasar) -->
   <Style Selector="GridSplitter">
     <Setter Property="Background" Value="{StaticResource AmBgBrush}"/>
     <Setter Property="MinWidth" Value="4"/>
