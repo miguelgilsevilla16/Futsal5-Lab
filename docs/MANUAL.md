@@ -1,7 +1,7 @@
 # Futsal5 Lab · Guía rápida del entrenador
 
 ## 1. Crear el partido
-Antes, en **Equipos**, crea tu equipo: escribe el nombre abajo a la izquierda y pulsa **Crear**. Después pulsa **Pegar plantilla…**, escribe un jugador por línea (por ejemplo «1 Juan Pérez (P)») y pulsa **Guardar**.
+Al abrir la app, en **Mis equipos**, crea tu equipo (por ejemplo «Juvenil A») con **Crear equipo** y entra en él: cada equipo tiene sus partidos, temporadas y estadísticas. Para añadir los jugadores, en **Plantillas** elige la del equipo, pulsa **Pegar plantilla…**, escribe un jugador por línea (por ejemplo «1 Juan Pérez (P)») y pulsa **Guardar**.
 
 En la pestaña **Proyectos**, en «Nuevo proyecto»: pulsa **Examinar…**, elige el vídeo y rellena los equipos, la competición y los minutos por parte. Luego pulsa **Crear proyecto**. Con un vídeo largo tarda unos segundos (verás una barra de progreso).
 

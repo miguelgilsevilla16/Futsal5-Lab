@@ -167,7 +167,9 @@ namespace Futsal5Lab.App.ViewModels
 		public void Refresh ()
 		{
 			Projects.Clear ();
-			foreach (var p in services.DB.GetAllProjects ().OrderByDescending (p => p.LastModified))
+			// Solo los partidos del equipo en el que se ha entrado (sin equipo elegido, todos: pruebas y migración)
+			foreach (var p in services.DB.GetAllProjects ().Where (d => ActiveTeam == null || d.AnalyzedTeam == ActiveTeam.Id)
+				         .OrderByDescending (p => p.LastModified))
 				Projects.Add (p);
 			Dashboard = Dashboard ?? (DashboardNames.Contains (Futsal5Lab.App.Templates.FutsalTemplate.NAME) ?
 				Futsal5Lab.App.Templates.FutsalTemplate.NAME : DashboardNames.FirstOrDefault ());
@@ -177,7 +179,10 @@ namespace Futsal5Lab.App.ViewModels
 			// Antes se elegían por orden alfabético y un equipo propio desplazaba al visitante.
 			var names = TeamNames;
 			var own = names.Where (n => !services.Teams.IsSystem (n)).ToList ();
-			HomeTeam = HomeTeam ?? own.FirstOrDefault () ?? names.FirstOrDefault ();
+			// Dentro de un equipo: su plantilla; si aún no tiene, la genérica (no la de otro equipo)
+			HomeTeam = HomeTeam ?? (ActiveTeam?.Roster != null && names.Contains (ActiveTeam.Roster) ? ActiveTeam.Roster : null)
+				?? (ActiveTeam != null ? names.FirstOrDefault (n => services.Teams.IsSystem (n) && !n.Contains ("visitante", StringComparison.OrdinalIgnoreCase)) : null)
+				?? own.FirstOrDefault () ?? names.FirstOrDefault ();
 			AwayTeam = AwayTeam ?? names.Where (n => n != HomeTeam && services.Teams.IsSystem (n))
 				.OrderByDescending (n => n.Contains ("visitante", StringComparison.OrdinalIgnoreCase)).FirstOrDefault ()
 				?? names.FirstOrDefault (n => n != HomeTeam) ?? HomeTeam;
@@ -248,6 +253,20 @@ namespace Futsal5Lab.App.ViewModels
 
 		// --- Exportar e importar partidos, y volver a enlazar el vídeo ---
 
+		/// <summary>Equipo analizado en el que se ha entrado («Mis equipos»): la lista, la temporada y los partidos nuevos son suyos.</summary>
+		public Futsal5Lab.App.Storage.AnalyzedTeam ActiveTeam { get; private set; }
+
+		/// <summary>Entra en un equipo: lista solo sus partidos y propone su plantilla como local.</summary>
+		public void EnterTeam (Futsal5Lab.App.Storage.AnalyzedTeam team)
+		{
+			ActiveTeam = team;
+			HomeTeam = null;
+			Selected = null;
+			ListMessage = null;
+			Refresh ();
+			OnPropertyChanged (nameof (ActiveTeam));
+		}
+
 		/// <summary>Versión bajo el logo de la pantalla de proyectos.</summary>
 		public string VersionLine => "Futsal5 Lab " + AppInfo.VersionText + " · Análisis de fútbol sala";
 
@@ -306,6 +325,8 @@ namespace Futsal5Lab.App.ViewModels
 			if (copy)
 				p.Description.Competition = ((p.Description.Competition ?? "") + " (copia)").Trim ();
 			p.Description.ProjectID = p.ID;
+			// Entra en el equipo en el que se está
+			p.Description.AnalyzedTeam = ActiveTeam?.Id ?? Guid.Empty;
 			if (p.Description.MatchPartner != Guid.Empty && !services.DB.GetAllProjects ().Any (d => d.ProjectID == p.Description.MatchPartner))
 				p.Description.MatchPartner = Guid.Empty;
 			var file = p.Description.FileSet?.FirstOrDefault ();
@@ -403,13 +424,19 @@ namespace Futsal5Lab.App.ViewModels
 						Competition = Competition, Season = Season, MatchDate = MatchDate ?? DateTime.Today,
 						VideoPart = Math.Clamp (VideoPart, 0, 2), PeriodMinutes = Minutes (PeriodMinutes),
 						LocalName = home.TeamName, VisitorName = away.TeamName,
-						FileSet = new MediaFileSet { file }
+						FileSet = new MediaFileSet { file },
+						AnalyzedTeam = ActiveTeam?.Id ?? Guid.Empty
 					},
 					Dashboard = services.Dashboards.Load (Dashboard),
 					LocalTeamTemplate = home,
 					VisitorTeamTemplate = away
 				};
 				services.DB.AddProject (project);
+				// El equipo sin plantilla propia se queda con la que se ha elegido como local
+				if (ActiveTeam != null && ActiveTeam.Roster == null && !services.Teams.IsSystem (HomeTeam)) {
+					ActiveTeam.Roster = HomeTeam;
+					services.AnalyzedTeams.Update (ActiveTeam);
+				}
 				if (NewPartner != null && NewPartner.ID != Guid.Empty) {
 					Link (project, NewPartner.ID);
 					services.DB.UpdateProject (project);

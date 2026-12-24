@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Futsal5Lab.App.ViewModels"
+             x:Class="Futsal5Lab.App.Views.MyTeamsView"
+             x:DataType="vm:MyTeamsViewModel">
+  <!-- Mis equipos: pantalla al abrir. Una tarjeta por equipo analizado; dentro, sus partidos y temporadas -->
+  <ScrollViewer>
+    <StackPanel Margin="0,36,0,36" Spacing="22" HorizontalAlignment="Center" Width="860">
+      <StackPanel Spacing="6" HorizontalAlignment="Center">
+        <Image Source="/Assets/marca/logo.png" Width="220" HorizontalAlignment="Center"/>
+        <TextBlock Text="Mis equipos" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+        <TextBlock Classes="secondary" HorizontalAlignment="Center"
+                   Text="Cada equipo tiene sus partidos, temporadas y estadísticas. Elija con cuál va a trabajar."/>
+      </StackPanel>
+
+      <ItemsControl Name="TeamCards" ItemsSource="{Binding Cards}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center"/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:TeamCard">
+            <Border Width="270" Margin="7" CornerRadius="6" Background="{StaticResource AmControlBrush}"
+                    BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1">
+              <DockPanel>
+                <!-- Acciones de la tarjeta -->
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="4" Margin="10,0,10,10" HorizontalAlignment="Right">
+                  <Button Name="RenameTeamButton" ToolTip.Tip="Cambiar el nombre del equipo">
+                    Nombre…
+                    <Button.Flyout>
+                      <Flyout Placement="Bottom">
+                        <StackPanel Width="220" Spacing="6" Margin="2">
+                          <TextBlock Classes="pane-title" Text="NOMBRE DEL EQUIPO"/>
+                          <TextBox Name="RenameBox" Text="{Binding Name, Mode=OneWay}"/>
+                          <Button Classes="primary" HorizontalAlignment="Right" Click="OnRename">Guardar</Button>
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                  <Button AutomationProperties.Name="Eliminar equipo" ToolTip.Tip="Eliminar el equipo (solo si no tiene partidos; pide confirmación)"
+                          Command="{Binding $parent[ItemsControl].((vm:MyTeamsViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}">
+                    <TextBlock Text="{Binding ConfirmDelete, Converter={x:Static vm:Converters.DeleteLabel}}"/>
+                  </Button>
+                </StackPanel>
+                <!-- Entrar: toda la parte de arriba de la tarjeta -->
+                <Button Name="EnterTeamButton" Height="NaN" Background="Transparent" BorderThickness="0" Padding="14,14,14,8"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="Entrar en este equipo"
+                        Command="{Binding $parent[ItemsControl].((vm:MyTeamsViewModel)DataContext).EnterCommand}" CommandParameter="{Binding}">
+                  <DockPanel>
+                    <Panel DockPanel.Dock="Left" Width="52" Height="52" Margin="0,0,12,0" VerticalAlignment="Top">
+                      <Border CornerRadius="26" Background="{StaticResource AmAccentStrongBrush}" IsVisible="{Binding !HasShield}">
+                        <TextBlock Text="{Binding Initial}" FontSize="22" FontWeight="SemiBold" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                      <Image Source="{Binding Shield}" IsVisible="{Binding HasShield}" Stretch="Uniform"/>
+                    </Panel>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Classes="secondary" Text="{Binding Summary}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </DockPanel>
+                </Button>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Nuevo equipo -->
+      <Border HorizontalAlignment="Center" Width="560" Padding="14" CornerRadius="6" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="1">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="pane-title" Text="NUEVO EQUIPO"/>
+          <Grid ColumnDefinitions="*,8,200,8,Auto">
+            <TextBox Name="NewTeamName" Text="{Binding NewName}" Watermark="Nombre (p. ej. Juvenil A)" KeyDown="OnNewKey"/>
+            <ComboBox Grid.Column="2" ItemsSource="{Binding RosterChoices}" SelectedItem="{Binding NewRoster}" HorizontalAlignment="Stretch"
+                      ToolTip.Tip="Jugadores del equipo: una plantilla nueva con su nombre o una que ya exista"/>
+            <Button Grid.Column="4" Name="CreateTeamButton" Classes="primary" Command="{Binding CreateCommand}">Crear equipo</Button>
+          </Grid>
+          <TextBlock Name="MyTeamsMessage" Text="{Binding Message}" Foreground="{StaticResource AmAccentBrush}" TextWrapping="Wrap"
+                     IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

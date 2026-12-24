@@ -44,6 +44,7 @@ namespace Futsal5Lab.App
 			Config.LoadState (state ?? new ConfigState ());
 			// Proyectos y plantillas con almacenamiento propio, en las mismas carpetas y formato de siempre
 			DB = new ProjectStore (Path.Combine (BaseDir, "db", DEFAULT_DB + ".ldb")); // misma carpeta que versiones anteriores
+			AnalyzedTeams = new AnalyzedTeamStore (BaseDir);
 			string templates = Path.Combine (BaseDir, "templates");
 			Dashboards = new TemplateStore<Dashboard> (Path.Combine (templates, "analysis"), Constants.CAT_TEMPLATE_EXT, n => Dashboard.DefaultTemplate (20));
 			Dashboards.Create (Catalog.GetString ("Default dashboard"));
@@ -63,6 +64,9 @@ namespace Futsal5Lab.App
 		public string BaseDir { get; private set; }
 
 		public ProjectStore DB { get; private set; }
+
+		/// <summary>Equipos que se analizan («Mis equipos»).</summary>
+		public AnalyzedTeamStore AnalyzedTeams { get; private set; }
 
 		public TemplateStore<Dashboard> Dashboards { get; private set; }
 

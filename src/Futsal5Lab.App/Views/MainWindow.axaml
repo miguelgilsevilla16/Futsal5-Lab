@@ -30,21 +30,29 @@
     <!-- Barra superior -->
     <Border Grid.Row="0" Classes="pane" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,0,0,1">
       <DockPanel Margin="8,0" LastChildFill="False">
-        <!-- Logo: lleva a Proyectos -->
-        <Button DockPanel.Dock="Left" Name="LogoButton" Classes="ic" Padding="2" AutomationProperties.Name="Proyectos"
-                ToolTip.Tip="Proyectos (Ctrl+1)" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Projects}">
+        <!-- Logo: lleva a «Mis equipos» -->
+        <Button DockPanel.Dock="Left" Name="LogoButton" Classes="ic" Padding="2" AutomationProperties.Name="Mis equipos"
+                ToolTip.Tip="Mis equipos" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.MyTeams}">
           <Image Source="/Assets/marca/logo.png" Height="20"/>
+        </Button>
+        <!-- Equipo en el que se está: clic para cambiar de equipo -->
+        <Button DockPanel.Dock="Left" Name="ActiveTeamButton" Margin="6,0,0,0" IsVisible="{Binding HasActiveTeam}"
+                ToolTip.Tip="Cambiar de equipo" Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.MyTeams}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding ActiveTeamName}" FontWeight="SemiBold" Foreground="{StaticResource AmAccentBrush}"/>
+            <TextBlock Text="· cambiar" Classes="secondary"/>
+          </StackPanel>
         </Button>
         <Border DockPanel.Dock="Left" Width="1" Height="16" Background="{StaticResource AmBorderBrush}" Margin="8,0"/>
         <TextBlock DockPanel.Dock="Left" Name="ProjectLabel" Text="{Binding ProjectTitle}" VerticalAlignment="Center"/>
-        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="12,0,0,0" Name="Tabs">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="12,0,0,0" Name="Tabs" IsVisible="{Binding ShowTabs}">
           <RadioButton Classes="tab" Name="TabProjects" Content="Proyectos" GroupName="nav" ToolTip.Tip="Proyectos (Ctrl+1)"
                        Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Projects}"/>
           <RadioButton Classes="tab" Name="TabAnalysis" Content="Análisis" GroupName="nav" ToolTip.Tip="Análisis (Ctrl+2)"
                        Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Analysis}"/>
           <RadioButton Classes="tab" Name="TabDashboards" Content="Paneles" GroupName="nav" ToolTip.Tip="Paneles de etiquetado (Ctrl+3)"
                        Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Dashboards}"/>
-          <RadioButton Classes="tab" Name="TabTeams" Content="Equipos" GroupName="nav" ToolTip.Tip="Equipos (Ctrl+4)"
+          <RadioButton Classes="tab" Name="TabTeams" Content="Plantillas" GroupName="nav" ToolTip.Tip="Plantillas de jugadores de cada equipo (Ctrl+4)"
                        Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Teams}"/>
           <RadioButton Classes="tab" Name="TabStatistics" Content="Estadísticas" GroupName="nav" ToolTip.Tip="Estadísticas (Ctrl+5)"
                        Command="{Binding ShowSectionCommand}" CommandParameter="{x:Static vm:Section.Statistics}"/>
@@ -436,6 +444,7 @@
     <Border Grid.Row="1" IsVisible="{Binding !IsAnalysis}" Classes="pane" Name="SectionHost">
       <Grid>
         <TextBlock Name="SectionMessage" Classes="secondary" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <v:MyTeamsView Name="MyTeamsPage" DataContext="{Binding MyTeams}" IsVisible="False"/>
         <v:ProjectsView Name="ProjectsPage" DataContext="{Binding Projects}" IsVisible="False"/>
         <v:DashboardsView Name="DashboardsPage" DataContext="{Binding Dashboards}" IsVisible="False"/>
         <v:TeamsView Name="TeamsPage" DataContext="{Binding Teams}" IsVisible="False"/>

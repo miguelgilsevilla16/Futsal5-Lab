@@ -20,7 +20,8 @@ Windows puede avisar de que el instalador no está firmado («Windows protegió 
 - Exportación de clips y listas guardadas.
 - Exportar e importar partidos (`.f5l`, también proyectos `.lgm` de LongoMatch) para llevarlos a otro ordenador; «Buscar vídeo…» si el vídeo se ha movido.
 - Autoguardado de cada cambio, con el aviso «✓ Guardado» en la barra de estado.
-- Plantilla del equipo escrita o pegada de una vez («Pegar plantilla…» en Equipos).
+- **Mis equipos**: varios equipos (Sénior, Juvenil…) con sus partidos, temporadas y estadísticas separados.
+- Plantilla del equipo escrita o pegada de una vez («Pegar plantilla…» en Plantillas).
 - Acerca de (versión, licencia, código fuente), aviso si algo falla con acceso al registro, y aviso de versiones nuevas (se puede desactivar).
 
 ## Límites conocidos

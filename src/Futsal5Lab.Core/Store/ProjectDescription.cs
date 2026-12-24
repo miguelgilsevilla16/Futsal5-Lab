@@ -210,6 +210,15 @@ namespace Futsal5Lab.Core.Store
 			}
 		}
 
+		/// <summary>
+		/// Equipo analizado al que pertenece el partido (Futsal5 Lab: «Mis equipos»). Vacío en proyectos antiguos:
+		/// se asignan al primer equipo al migrar.
+		/// </summary>
+		public Guid AnalyzedTeam {
+			get;
+			set;
+		}
+
 		public DateTime LastModified {
 			get {
 				return lastModified;

@@ -16,6 +16,9 @@ Primera versión pública. Notas en `docs/NOTAS-VERSION.md`.
 - Un error de la interfaz ya no cierra la app: aviso en la barra de estado con «Abrir carpeta del registro»; aviso si la sesión anterior terminó por un error.
 - Aviso de versión nueva (consulta la última release de GitHub; desactivable).
 - Resultado real en la lista de proyectos y la temporada (antes siempre 0-0); las tarjetas restan en la valoración (amarilla −1, roja −3).
+- **Mis equipos** (pantalla al abrir): una tarjeta por equipo analizado con escudo, partidos, temporadas y fecha del último partido; «Crear equipo» (con plantilla de jugadores nueva o una existente), cambiar el nombre y eliminar (solo sin partidos). Al entrar en un equipo, Proyectos, Temporada, los partidos nuevos y los importados son solo suyos; arriba se ve el equipo y «cambiar». Los partidos de versiones anteriores pasan a un primer equipo con el nombre más usado como local, sin cambiar su fecha. La pestaña «Equipos» pasa a llamarse «Plantillas».
+- Abrir el primer partido ya no congela la ventana: GStreamer y sus complementos se cargan al arrancar, en segundo plano. Cerrar la app es inmediato.
+- Plantillas y paneles: «Nueva…» y «Duplicar…» abren una ventanita para el nombre (Intro confirma). El partido importado que ya existía entra como «(copia)».
 - Logo de Futsal5 Lab: icono del ejecutable, de la ventana y de la barra de tareas, del instalador y del README (`docs/marca/`). Pantalla de carga con el logo al abrir. En Proyectos, el logo va en el centro cuando no hay partidos y al pie del panel «Nuevo proyecto» cuando los hay; el logo pequeño de la barra superior lleva a Proyectos.
 - Color de la app: el turquesa del logo sustituye al azul (pestañas, foco, botones principales, casillas, barras de progreso, guía «Para empezar»). Botones principales con texto blanco a contraste 4,9:1.
 - Eliminar el partido abierto lo cierra; la lista de proyectos corrige al arrancar los resultados desfasados.

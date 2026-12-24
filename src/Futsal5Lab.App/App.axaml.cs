@@ -45,6 +45,9 @@ namespace Futsal5Lab.App
 				var vm = new MainWindowViewModel (
 					new ProjectsViewModel (new AppServices (), path => new Futsal5Lab.Multimedia.GStreamer.GstDiscoverer ().DiscoverFile (path)),
 					new PlayerViewModel (() => new Futsal5Lab.Multimedia.GStreamer.GstPlayer ())) { FrameSourceFactory = path => new Futsal5Lab.App.Scoreboard.GstFrameSource (path) };
+				// Se empieza en «Mis equipos»: hay que entrar en un equipo para ver sus partidos
+				vm.RequireTeam = true;
+				vm.Section = Section.MyTeams;
 				var main = new MainWindow { DataContext = vm };
 				if (shown.ElapsedMilliseconds < SPLASH_MIN_MS)
 					await System.Threading.Tasks.Task.Delay (SPLASH_MIN_MS - (int)shown.ElapsedMilliseconds);

@@ -4,7 +4,7 @@
 
 Análisis de vídeo de partidos de **fútbol sala** para entrenadores y analistas, en Windows. Se etiqueta el partido mientras se ve el vídeo, con atajos de teclado. La app lleva el minutaje leyendo el reloj del marcador del pabellón y saca las estadísticas del equipo, de los jugadores y de los quintetos, que se exportan a Excel y PDF.
 
-![Pantalla de proyectos](docs/capturas/proyectos.png)
+![Mis equipos](docs/capturas/mis-equipos.png)
 
 ![Estadísticas de un partido](docs/capturas/estadisticas.jpg)
 

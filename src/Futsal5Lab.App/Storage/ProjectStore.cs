@@ -122,6 +122,23 @@ namespace Futsal5Lab.App.Storage
 			AddProject (project);
 		}
 
+		/// <summary>Pasa un partido a otro equipo analizado sin tocar su fecha de modificación.</summary>
+		public void SetAnalyzedTeam (Guid id, Guid team)
+		{
+			var p = GetProject (id);
+			if (p == null)
+				return;
+			var modified = p.Description.LastModified;
+			p.Description.AnalyzedTeam = team;
+			string file = FileOf (p.ID), tmp = file + ".tmp";
+			Serializer.Save (p, tmp);
+			File.Move (tmp, file, true);
+			p.Description.LastModified = modified;
+			index.Projects.RemoveAll (d => d.ProjectID == id);
+			index.Projects.Add (p.Description);
+			SaveIndex ();
+		}
+
 		public bool RemoveProject (Guid id)
 		{
 			string file = FileOf (id);

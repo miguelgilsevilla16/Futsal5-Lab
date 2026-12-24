@@ -28,6 +28,7 @@ namespace Futsal5Lab.App.ViewModels
 
 	public enum Section
 	{
+		MyTeams,
 		Projects,
 		Analysis,
 		Dashboards,
@@ -59,6 +60,12 @@ namespace Futsal5Lab.App.ViewModels
 				Dashboards.Changed += projects.TemplatesChanged;
 				Teams.Changed += projects.TemplatesChanged;
 				Season = new SeasonViewModel (projects);
+				MyTeams = new MyTeamsViewModel (projects.Services);
+				MyTeams.Entered += EnterTeam;
+				MyTeams.RostersChanged += () => {
+					Teams.ReloadNames ();
+					projects.TemplatesChanged ();
+				};
 			}
 			if (projects != null) {
 				projects.ProjectOpened += OnProjectOpened;
@@ -70,6 +77,32 @@ namespace Futsal5Lab.App.ViewModels
 		}
 
 		public ProjectsViewModel Projects { get; }
+
+		/// <summary>«Mis equipos»: los equipos analizados y la entrada a cada uno.</summary>
+		public MyTeamsViewModel MyTeams { get; }
+
+		/// <summary>La app real exige entrar en un equipo antes de ver el resto (las pruebas antiguas navegan sin equipo).</summary>
+		public bool RequireTeam { get; set; }
+
+		/// <summary>Nombre del equipo en el que se ha entrado (botón de la barra superior para cambiar).</summary>
+		public string ActiveTeamName => Projects?.ActiveTeam?.Name;
+
+		public bool HasActiveTeam => Projects?.ActiveTeam != null;
+
+		/// <summary>Pestañas visibles: no en «Mis equipos».</summary>
+		public bool ShowTabs => Section != Section.MyTeams;
+
+		/// <summary>Entra en un equipo: Proyectos, Estadísticas y Temporada pasan a ser solo suyos.</summary>
+		void EnterTeam (Futsal5Lab.App.Storage.AnalyzedTeam team)
+		{
+			if (Project != null && Project.Description?.AnalyzedTeam != team.Id)
+				CloseProject ();
+			Projects.EnterTeam (team);
+			Season?.Reload ();
+			OnPropertyChanged (nameof (ActiveTeamName));
+			OnPropertyChanged (nameof (HasActiveTeam));
+			Section = Section.Projects;
+		}
 
 		public DashboardEditorViewModel Dashboards { get; }
 
@@ -88,7 +121,7 @@ namespace Futsal5Lab.App.ViewModels
 		IEnumerable<SearchResult> SearchItems ()
 		{
 			foreach (var (sec, name) in new[] { (Section.Projects, "Proyectos"), (Section.Analysis, "Análisis"), (Section.Dashboards, "Paneles de etiquetado"),
-				(Section.Teams, "Equipos"), (Section.Statistics, "Estadísticas"), (Section.Season, "Temporada") })
+				(Section.Teams, "Plantillas"), (Section.Statistics, "Estadísticas"), (Section.Season, "Temporada") })
 				yield return new SearchResult { Title = "Ir a " + name, Detail = "sección", Go = () => Section = sec };
 			if (CanUndo)
 				yield return new SearchResult { Title = "Deshacer", Detail = "Ctrl+Z", Go = () => UndoCommand.Execute (null) };
@@ -468,7 +501,7 @@ namespace Futsal5Lab.App.ViewModels
 		}
 
 		[ObservableProperty]
-		[NotifyPropertyChangedFor (nameof (IsAnalysis))]
+		[NotifyPropertyChangedFor (nameof (IsAnalysis), nameof (ShowTabs))]
 		Section section = Section.Projects;
 
 		[ObservableProperty] bool leftPaneVisible = true;
@@ -490,7 +523,15 @@ namespace Futsal5Lab.App.ViewModels
 		public string WindowTitle => HasProject ? ProjectName + " — Futsal5 Lab" : "Futsal5 Lab";
 
 		[RelayCommand]
-		void ShowSection (Section s) => Section = s;
+		void ShowSection (Section s)
+		{
+			// Sin equipo elegido solo se puede estar en «Mis equipos»
+			if (RequireTeam && s != Section.MyTeams && Projects?.ActiveTeam == null)
+				return;
+			if (s == Section.MyTeams)
+				MyTeams?.Reload ();
+			Section = s;
+		}
 
 		[RelayCommand]
 		void ToggleLeftPane () => LeftPaneVisible = !LeftPaneVisible;

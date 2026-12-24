@@ -347,7 +347,10 @@ namespace Futsal5Lab.App.Views
 			this.FindControl<Control> ("Timeline").IsVisible = vm.TimelineVisible;
 			this.FindControl<Control> ("BottomSplitter").IsVisible = vm.TimelineVisible;
 
-			this.FindControl<RadioButton> (System.Array.Find (NavTabs, t => t.Section == vm.Section).Name).IsChecked = true;
+			var tab = System.Array.Find (NavTabs, t => t.Section == vm.Section);
+			if (tab.Name != null)
+				this.FindControl<RadioButton> (tab.Name).IsChecked = true;
+			this.FindControl<Control> ("MyTeamsPage").IsVisible = vm.Section == Section.MyTeams && vm.MyTeams != null;
 			bool projectsPage = vm.Section == Section.Projects && vm.Projects != null;
 			this.FindControl<Control> ("ProjectsPage").IsVisible = projectsPage;
 			this.FindControl<Control> ("DashboardsPage").IsVisible = vm.Section == Section.Dashboards && vm.Dashboards != null;

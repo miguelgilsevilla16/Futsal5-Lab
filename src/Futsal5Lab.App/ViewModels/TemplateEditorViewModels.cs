@@ -56,6 +56,13 @@ namespace Futsal5Lab.App.ViewModels
 		/// <summary>Se lanza tras guardar, crear o borrar (para refrescar otras listas).</summary>
 		public event Action Changed;
 
+		/// <summary>Vuelve a leer la lista (p. ej. al crear un equipo con su plantilla desde «Mis equipos»).</summary>
+		public void ReloadNames ()
+		{
+			SavePending ();
+			Reload (SelectedName);
+		}
+
 		protected void Reload (string select = null)
 		{
 			Names.Clear ();
