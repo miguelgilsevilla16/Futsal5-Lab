@@ -28,18 +28,24 @@ namespace Futsal5Lab.App
 				var splash = new SplashWindow ();
 				desktop.MainWindow = splash;
 				splash.Show ();
-				Avalonia.Threading.Dispatcher.UIThread.Post (() => Start (desktop, splash), Avalonia.Threading.DispatcherPriority.Background);
+				var shown = System.Diagnostics.Stopwatch.StartNew ();
+				Avalonia.Threading.Dispatcher.UIThread.Post (() => Start (desktop, splash, shown), Avalonia.Threading.DispatcherPriority.Background);
 			}
 			base.OnFrameworkInitializationCompleted ();
 		}
 
-		void Start (IClassicDesktopStyleApplicationLifetime desktop, SplashWindow splash)
+		/// <summary>Tiempo mínimo de la pantalla de carga: si la app arranca muy rápido, que no sea un parpadeo.</summary>
+		const int SPLASH_MIN_MS = 1200;
+
+		async void Start (IClassicDesktopStyleApplicationLifetime desktop, SplashWindow splash, System.Diagnostics.Stopwatch shown)
 		{
 			{
 				var vm = new MainWindowViewModel (
 					new ProjectsViewModel (new AppServices (), path => new Futsal5Lab.Multimedia.GStreamer.GstDiscoverer ().DiscoverFile (path)),
 					new PlayerViewModel (() => new Futsal5Lab.Multimedia.GStreamer.GstPlayer ())) { FrameSourceFactory = path => new Futsal5Lab.App.Scoreboard.GstFrameSource (path) };
 				var main = new MainWindow { DataContext = vm };
+				if (shown.ElapsedMilliseconds < SPLASH_MIN_MS)
+					await System.Threading.Tasks.Task.Delay (SPLASH_MIN_MS - (int)shown.ElapsedMilliseconds);
 				desktop.MainWindow = main;
 				main.Show ();
 				splash.Close ();
