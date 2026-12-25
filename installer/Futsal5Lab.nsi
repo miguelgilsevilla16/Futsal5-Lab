@@ -1,6 +1,8 @@
 ; Instalador de Futsal5 Lab (NSIS 3). Se genera con installer/build.sh.
 ; Instala la app publicada (self-contained) y, si falta, el runtime oficial de GStreamer.
 ; Silencioso: Setup.exe /S [/D=carpeta]. En silencio no pregunta ni descarga GStreamer.
+; Actualización desde la app: /S /UPDATE /PID=n /D=carpeta. Espera a que se cierre la app, no vuelve a crear
+; accesos directos que el usuario haya quitado y abre la versión nueva.
 Unicode true
 !ifndef VERSION
   !define VERSION "1.0.0"
@@ -19,6 +21,9 @@ Unicode true
 !define MUI_UNICON "${SRC}/icono.ico"
 !include "MUI2.nsh"
 !include "x64.nsh"
+!include "FileFunc.nsh"
+
+Var Update
 
 Name "Futsal5 Lab"
 OutFile "Futsal5Lab-${VERSION}-setup-win64.exe"
@@ -53,6 +58,25 @@ Function .onInit
     Abort
   ${EndIf}
   SetRegView 64
+  StrCpy $Update "0"
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/UPDATE" $R1
+  IfErrors noupdate
+  StrCpy $Update "1"
+  ClearErrors
+  ${GetOptions} $R0 "/PID=" $R1
+  IfErrors noupdate
+  ; IntOp deja solo un número: lo que llega en la línea de órdenes no se ejecuta como texto
+  IntOp $R1 $R1 + 0
+  nsExec::Exec 'powershell.exe -NoProfile -Command "Wait-Process -Id $R1 -Timeout 30 -ErrorAction SilentlyContinue"'
+  Pop $R2
+  noupdate:
+FunctionEnd
+
+Function .onInstSuccess
+  StrCmp $Update "1" 0 +2
+  Call OpenApp
 FunctionEnd
 
 ; Mismas rutas que busca la app (Interop/Native.cs)
@@ -83,15 +107,23 @@ Section "Futsal5 Lab" SecApp
 SectionEnd
 
 Section "Acceso en el menú Inicio" SecStart
+  StrCmp $Update "1" 0 create
+  IfFileExists "$SMPROGRAMS\Futsal5 Lab\Futsal5 Lab.lnk" create done
+  create:
   CreateDirectory "$SMPROGRAMS\Futsal5 Lab"
   CreateShortcut "$SMPROGRAMS\Futsal5 Lab\Futsal5 Lab.lnk" "$INSTDIR\Futsal5Lab.exe"
   CreateShortcut "$SMPROGRAMS\Futsal5 Lab\Desinstalar.lnk" "$INSTDIR\Desinstalar.exe"
   IfFileExists "$INSTDIR\Guia-rapida.pdf" 0 +2
   CreateShortcut "$SMPROGRAMS\Futsal5 Lab\Guía rápida.lnk" "$INSTDIR\Guia-rapida.pdf"
+  done:
 SectionEnd
 
 Section "Acceso directo en el escritorio" SecDesktop
+  StrCmp $Update "1" 0 create
+  IfFileExists "$DESKTOP\Futsal5 Lab.lnk" create done
+  create:
   CreateShortcut "$DESKTOP\Futsal5 Lab.lnk" "$INSTDIR\Futsal5Lab.exe"
+  done:
 SectionEnd
 
 Section "GStreamer (vídeo)" SecGst

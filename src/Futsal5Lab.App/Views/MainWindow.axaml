@@ -474,8 +474,8 @@
           <Border Name="UpdateBar" IsVisible="{Binding UpdateNotice, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#16302D" CornerRadius="3" Padding="8,0">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <TextBlock Text="{Binding UpdateNotice}" FontSize="{StaticResource AmFontSizeSmall}" VerticalAlignment="Center"/>
-              <Button Name="OpenUpdateButton" Content="Descargar" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding OpenUpdateCommand}"/>
-              <Button Content="Ahora no" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding DismissUpdateCommand}"/>
+              <Button Name="OpenUpdateButton" Content="{Binding UpdateAction}" IsEnabled="{Binding !Updating}" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding OpenUpdateCommand}"/>
+              <Button Content="Ahora no" IsVisible="{Binding !Updating}" Padding="6,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding DismissUpdateCommand}"/>
             </StackPanel>
           </Border>
           <!-- Aviso tras etiquetar: qué se ha registrado y cómo deshacerlo -->

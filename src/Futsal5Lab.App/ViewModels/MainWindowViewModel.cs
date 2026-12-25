@@ -214,7 +214,12 @@ namespace Futsal5Lab.App.ViewModels
 
 		/// <summary>Hora del aviso (las pruebas la fijan).</summary>
 		public Func<DateTime> Now { get; set; } = () => DateTime.Now;
-		string updateUrl;
+		ReleaseInfo update;
+
+		/// <summary>Descarga de la actualización en curso (el botón se desactiva).</summary>
+		[ObservableProperty] bool updating;
+		/// <summary>«Actualizar» en la app instalada; «Descargar» en la portable (abre la página).</summary>
+		[ObservableProperty] string updateAction = "Descargar";
 
 		public void ReportError (Exception ex)
 		{
@@ -250,18 +255,42 @@ namespace Futsal5Lab.App.ViewModels
 			if (!Prefs.CheckUpdates)
 				return;
 			string json = await AppInfo.FetchLatest ();
-			var newer = json == null ? null : AppInfo.Newer (json, AppInfo.Current);
-			if (newer is (string v, string url)) {
-				updateUrl = url;
-				UpdateNotice = "Hay una versión nueva: " + v;
+			var newer = json == null ? null : Updater.Parse (json, AppInfo.Current);
+			if (newer != null) {
+				update = newer;
+				UpdateAction = Updater.CanAutoUpdate (newer) ? "Actualizar" : "Descargar";
+				UpdateNotice = "Hay una versión nueva: " + newer.Version;
 			}
 		}
 
+		/// <summary>App instalada: descarga, comprueba, lanza el instalador y cierra. Portable: abre la página de descarga.</summary>
 		[RelayCommand]
-		void OpenUpdate ()
+		async System.Threading.Tasks.Task OpenUpdate ()
 		{
-			AppInfo.Open (updateUrl ?? AppInfo.RELEASES_URL);
-			UpdateNotice = null;
+			if (Updating)
+				return;
+			if (!Updater.CanAutoUpdate (update)) {
+				AppInfo.Open (update?.Url ?? AppInfo.RELEASES_URL);
+				UpdateNotice = null;
+				return;
+			}
+			Updating = true;
+			try {
+				var progress = new Progress<double> (p => {
+					if (Updating)
+						UpdateNotice = "Descargando la versión " + update.Version + "… " + (int)(p * 100) + " %";
+				});
+				string installer = await Updater.Download (update, progress);
+				Updating = false;
+				if (Updater.Launch (Updater.StartInfo (installer, AppContext.BaseDirectory, Environment.ProcessId)))
+					Updater.Shutdown ();
+				else
+					UpdateNotice = "Actualización cancelada: Windows necesita tu permiso para instalar la " + update.Version;
+			} catch (Exception ex) {
+				Futsal5Lab.Core.Common.Log.Exception (ex);
+				Updating = false;
+				UpdateNotice = "No se ha podido actualizar: " + ex.Message;
+			}
 		}
 
 		[RelayCommand]

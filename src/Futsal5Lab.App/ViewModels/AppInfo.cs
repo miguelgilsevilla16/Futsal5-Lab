@@ -10,7 +10,6 @@ using System;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Newtonsoft.Json.Linq;
 
 namespace Futsal5Lab.App.ViewModels
 {
@@ -37,23 +36,6 @@ namespace Futsal5Lab.App.ViewModels
 
 		/// <summary>Fichero de la app instalada (licencia, avisos de terceros, guía rápida).</summary>
 		public static string Bundled (string name) => Path.Combine (AppContext.BaseDirectory, name);
-
-		/// <summary>Lee la respuesta de GitHub «releases/latest»: devuelve la versión y su página si es más nueva.
-		/// Los borradores y las versiones previas no salen en «latest».</summary>
-		public static (string Version, string Url)? Newer (string json, Version current)
-		{
-			try {
-				var o = JObject.Parse (json);
-				string tag = (string)o ["tag_name"];
-				string url = (string)o ["html_url"] ?? RELEASES_URL;
-				if (tag == null || !Version.TryParse (tag.TrimStart ('v', 'V'), out var v))
-					return null;
-				var norm = new Version (v.Major, v.Minor, Math.Max (0, v.Build));
-				return norm > current ? (norm.ToString (3), url) : null;
-			} catch (Exception) {
-				return null;
-			}
-		}
 
 		/// <summary>Descarga la última versión publicada. Las pruebas la sustituyen; sin red o con error devuelve null.</summary>
 		public static Func<Task<string>> FetchLatest = async () => {

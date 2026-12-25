@@ -69,11 +69,67 @@ namespace Tests.App
 		public void NewerReleaseIsDetectedFromGitHubAnswer ()
 		{
 			var v1 = new Version (1, 0, 0);
-			Assert.That (AppInfo.Newer ("{\"tag_name\":\"v1.1.0\",\"html_url\":\"https://x/r/v1.1.0\"}", v1), Is.EqualTo (("1.1.0", "https://x/r/v1.1.0")));
-			Assert.That (AppInfo.Newer ("{\"tag_name\":\"v1.0.0\"}", v1), Is.Null, "misma versión");
-			Assert.That (AppInfo.Newer ("{\"tag_name\":\"v0.9\"}", v1), Is.Null, "más antigua");
-			Assert.That (AppInfo.Newer ("{\"message\":\"Not Found\"}", v1), Is.Null, "repositorio privado o sin releases");
-			Assert.That (AppInfo.Newer ("no es json", v1), Is.Null);
+			Assert.That (Updater.Parse ("{\"tag_name\":\"v1.1.0\",\"html_url\":\"https://x/r/v1.1.0\"}", v1), Is.EqualTo (new ReleaseInfo ("1.1.0", "https://x/r/v1.1.0", null, null, null)));
+			Assert.That (Updater.Parse ("{\"tag_name\":\"v1.0.0\"}", v1), Is.Null, "misma versión");
+			Assert.That (Updater.Parse ("{\"tag_name\":\"v0.9\"}", v1), Is.Null, "más antigua");
+			Assert.That (Updater.Parse ("{\"message\":\"Not Found\"}", v1), Is.Null, "repositorio privado o sin releases");
+			Assert.That (Updater.Parse ("no es json", v1), Is.Null);
+		}
+
+		[AvaloniaTest]
+		public async Task OneClickUpdateDownloadsVerifiesLaunchesAndCloses ()
+		{
+			var saved = (AppInfo.FetchLatest, Updater.IsInstalled, Updater.DownloadFile, Updater.DownloadText, Updater.Launch, Updater.Shutdown);
+			try {
+				const string NAME = "Futsal5Lab-9.0.0-setup-win64.exe";
+				var bytes = new byte [] { 1, 2, 3 };
+				string good = Convert.ToHexString (System.Security.Cryptography.SHA256.HashData (bytes)).ToLowerInvariant ();
+				string sums = good + "  " + NAME + "\n";
+				bool closed = false, accept = true;
+				System.Diagnostics.ProcessStartInfo launched = null;
+				AppInfo.FetchLatest = () => Task.FromResult ("{\"tag_name\":\"v9.0.0\",\"html_url\":\"https://x/v9\",\"assets\":[" +
+					"{\"name\":\"" + NAME + "\",\"browser_download_url\":\"https://x/setup\"}," +
+					"{\"name\":\"SHA256SUMS.txt\",\"browser_download_url\":\"https://x/sums\"}]}");
+				Updater.DownloadText = (u, ct) => Task.FromResult (sums);
+				Updater.DownloadFile = (u, path, pr, ct) => File.WriteAllBytesAsync (path, bytes, ct);
+				Updater.Launch = psi => { launched = psi; return accept; };
+				Updater.Shutdown = () => closed = true;
+				var projects = new ProjectsViewModel (new AppServices (dir), p => new MediaFile { FilePath = p, Duration = new Time (60000), HasVideo = true });
+				var vm = new MainWindowViewModel (projects);
+
+				Updater.IsInstalled = () => false;
+				await vm.CheckForUpdates ();
+				Assert.That (vm.UpdateAction, Is.EqualTo ("Descargar"), "la portable abre la página");
+				Updater.IsInstalled = () => true;
+				await vm.CheckForUpdates ();
+				Assert.That (vm.UpdateAction, Is.EqualTo ("Actualizar"));
+
+				// Suma distinta: no se lanza nada ni se cierra la app
+				sums = new string ('0', 64) + "  " + NAME;
+				await vm.OpenUpdateCommand.ExecuteAsync (null);
+				Assert.That (launched, Is.Null);
+				Assert.That (closed, Is.False);
+				Assert.That (vm.UpdateNotice, Does.Contain ("no coincide"));
+				// Sin suma publicada tampoco
+				sums = "";
+				await vm.OpenUpdateCommand.ExecuteAsync (null);
+				Assert.That (launched, Is.Null);
+
+				// Permiso denegado en Windows: la app sigue abierta
+				sums = good + "  " + NAME;
+				accept = false;
+				await vm.OpenUpdateCommand.ExecuteAsync (null);
+				Assert.That (closed, Is.False);
+				Assert.That (vm.UpdateNotice, Does.Contain ("cancelada"));
+
+				accept = true;
+				await vm.OpenUpdateCommand.ExecuteAsync (null);
+				Assert.That (closed, Is.True);
+				Assert.That (launched.Arguments, Does.StartWith ("/S /UPDATE /PID=").And.Contain (" /D="));
+				Assert.That (Updater.StartInfo ("x.exe", "C:\\Program Files\\Futsal5Lab\\", 7).Arguments, Is.EqualTo ("/S /UPDATE /PID=7 /D=C:\\Program Files\\Futsal5Lab"));
+			} finally {
+				(AppInfo.FetchLatest, Updater.IsInstalled, Updater.DownloadFile, Updater.DownloadText, Updater.Launch, Updater.Shutdown) = saved;
+			}
 		}
 
 		[Test]
@@ -100,7 +156,7 @@ namespace Tests.App
 				var vm = new MainWindowViewModel (projects);
 				var w = new MainWindow { DataContext = vm, Width = 1366, Height = 768 };
 				w.Show ();
-				Assert.That (vm.AboutText, Does.Contain ("1.0.0").And.Contain ("GPL"));
+				Assert.That (vm.AboutText, Does.Contain (AppInfo.VersionText).And.Contain ("GPL"));
 
 				await vm.CheckForUpdates ();
 				Dispatcher.UIThread.RunJobs ();

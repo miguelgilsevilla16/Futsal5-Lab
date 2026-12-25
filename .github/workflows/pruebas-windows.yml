@@ -127,7 +127,20 @@ jobs:
           Start-Sleep -Seconds 25
           if ($app.HasExited) { throw "La app se cerró sola con código $($app.ExitCode)" }
           Write-Host "La app sigue abierta tras 25 s (memoria: $([int]($app.WorkingSet64/1MB)) MB)"
+          # Actualización como la lanza la app: espera a que se cierre y no repone el acceso directo que el usuario quitó
+          Remove-Item "$env:USERPROFILE\Desktop\Futsal5 Lab.lnk"
+          $u = Start-Process $setup -ArgumentList "/S", "/UPDATE", "/PID=$($app.Id)", "/D=C:\AMPrueba" -PassThru
+          Start-Sleep -Seconds 5
+          if ($u.HasExited) { throw "El instalador no esperó a que se cerrara la app" }
           Stop-Process -Id $app.Id -Force
+          if (-not $u.WaitForExit(180000)) { throw "La actualización no terminó" }
+          if ($u.ExitCode -ne 0) { throw "La actualización terminó con código $($u.ExitCode)" }
+          if (-not (Test-Path "C:\AMPrueba\Futsal5Lab.exe")) { throw "La actualización no dejó la app" }
+          if (Test-Path "$env:USERPROFILE\Desktop\Futsal5 Lab.lnk") { throw "La actualización repuso el acceso directo" }
+          Start-Sleep -Seconds 10
+          $again = Get-Process Futsal5Lab -ErrorAction SilentlyContinue
+          if ($again) { Write-Host "Actualizada y reabierta" } else { Write-Host "::warning::La app no se reabrió tras actualizar" }
+          $again | Stop-Process -Force
           Start-Sleep -Seconds 2
           Start-Process "C:\AMPrueba\Desinstalar.exe" -ArgumentList "/S" -Wait
           for ($i = 0; $i -lt 30 -and (Test-Path "C:\AMPrueba\Futsal5Lab.exe"); $i++) { Start-Sleep -Seconds 1 }
@@ -159,12 +172,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # La app comprueba el instalador con este fichero antes de actualizarse
+          (cd dist && sha256sum *.exe > SHA256SUMS.txt)
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             tag="v${{ inputs.version }}"
             # Borrador sobre este commit: la etiqueta se crea en GitHub al pulsar «Publish release»
-            gh release create "$tag" dist/*.exe --draft --target "${{ github.sha }}" \
+            gh release create "$tag" dist/*.exe dist/SHA256SUMS.txt --draft --target "${{ github.sha }}" \
               --title "Futsal5Lab $tag" --notes-file docs/NOTAS-VERSION.md
           else
-            gh release create "${{ github.ref_name }}" dist/*.exe --draft --verify-tag \
+            gh release create "${{ github.ref_name }}" dist/*.exe dist/SHA256SUMS.txt --draft --verify-tag \
               --title "Futsal5Lab ${{ github.ref_name }}" --notes-file docs/NOTAS-VERSION.md
           fi
