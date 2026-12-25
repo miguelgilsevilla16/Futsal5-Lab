@@ -73,6 +73,36 @@ namespace Tests.App
 				Assert.That (rows [0].Share, Does.StartWith ("23"));
 				Assert.That (rows.Single (r => r.Name == "Córner").Count, Is.EqualTo (1));
 				Assert.That (rows.Count (r => r.Count == 0), Is.EqualTo (rows.Count - 10));
+
+				// Registro de eventos en pantalla: todos por orden, filtro por bloque y por evento, clic = ir a la jugada
+				var st = vm.Statistics;
+				Assert.That (st.LogItems.Count, Is.EqualTo (13));
+				Assert.That (st.LogItems.Select (x => x.StartMs).ToList (), Is.Ordered);
+				Assert.That (st.LogBlocks [0], Is.EqualTo (StatisticsViewModel.ALL_BLOCKS));
+				string abp = st.LogItems.First (x => x.Category == "Córner").Group;
+				st.LogBlock = abp;
+				Assert.That (st.LogItems.All (x => x.Group == abp));
+				Assert.That (st.LogCategories, Does.Contain ("Córner"));
+				st.LogBlock = StatisticsViewModel.ALL_BLOCKS;
+				st.LogCategory = "Falta cometida";
+				Assert.That (st.LogItems.Count, Is.EqualTo (2));
+				Assert.That (st.LogText, Is.EqualTo ("2 eventos de 13"));
+				Dispatcher.UIThread.RunJobs ();
+				var list = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants (w).OfType<Avalonia.Controls.ItemsControl> ().First (c => c.Name == "LogList");
+				Assert.That (list.ItemCount, Is.EqualTo (2));
+				string logShots = Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR");
+				if (!string.IsNullOrEmpty (logShots) && vm.Zone.CloseAskCommand.CanExecute (null))
+					vm.Zone.CloseAskCommand.Execute (null);
+				Dispatcher.UIThread.RunJobs ();
+				if (!string.IsNullOrEmpty (logShots))
+					w.CaptureRenderedFrame ()?.Save (Path.Combine (logShots, "registro-pantalla.png"));
+				var foul = st.LogItems [0];
+				player.Position = 0;
+				st.OpenEventCommand.Execute (foul);
+				Assert.That (vm.Section, Is.EqualTo (Section.Analysis));
+				Assert.That (vm.Timeline.Selected, Is.SameAs (foul.Event));
+				Assert.That (player.Position, Is.EqualTo (foul.StartMs));
+				vm.ShowSectionCommand.Execute (Section.Statistics);
 				Assert.That (vm.Statistics.Summary, Does.StartWith ("13 eventos"));
 				string csv = vm.Statistics.ToCsv ();
 				Assert.That (csv, Does.Contain ("Salida de presión;3;23,1;30,0;10,0"));

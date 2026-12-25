@@ -66,6 +66,18 @@ namespace Futsal5Lab.App.ViewModels
 	}
 
 	/// <summary>Estadísticas del proyecto abierto: por categoría del panel, eventos y tiempo.</summary>
+	/// <summary>Un evento del registro por minuto (Excel, PDF): minuto de partido, tramo de 5 minutos, bloque y quién.</summary>
+	public record EventLogRow (string Minute, string Span, string Period, string Group, string Category, string Color,
+		string Players, string Zone, int StartMs, int StopMs, string Video)
+	{
+		/// <summary>Evento y partido de origen (para ir a la jugada desde la pantalla).</summary>
+		public TimelineEvent Event { get; init; }
+		public Project Project { get; init; }
+		/// <summary>Minuto de partido o, sin él, el tiempo en el vídeo.</summary>
+		public string When => Minute.Length > 0 ? Minute : "vídeo " + StatRow.Fmt (StartMs);
+		public Avalonia.Media.IBrush Brush => Avalonia.Media.Brush.Parse (Color);
+	}
+
 	public partial class StatisticsViewModel : ObservableObject
 	{
 		const double BAR = 220;
@@ -213,6 +225,12 @@ namespace Futsal5Lab.App.ViewModels
 
 		public void Refresh ()
 		{
+			RefreshAll ();
+			RefreshLog ();
+		}
+
+		void RefreshAll ()
+		{
 			var items = Items ();
 			var all = items.Select (x => x.E).ToList ();
 			var list = buttons.GroupBy (b => b.Name).Select (g => {
@@ -345,9 +363,56 @@ namespace Futsal5Lab.App.ViewModels
 		sealed record TeamLine (string Concept, double? Ours, double? Theirs);
 
 		/// <summary>Datos calculados una sola vez para los dos informes (Excel y PDF): así los dos muestran las mismas cifras.</summary>
-		/// <summary>Un evento del registro por minuto (Excel, PDF): minuto de partido, tramo de 5 minutos, bloque y quién.</summary>
-		public record EventLogRow (string Minute, string Span, string Period, string Group, string Category, string Color,
-			string Players, string Zone, int StartMs, int StopMs, string Video);
+		// --- Registro de eventos en pantalla: filtro por bloque y por evento; clic = ir a la jugada ---
+		public const string ALL_BLOCKS = "Todos los bloques", ALL_EVENTS = "Todos los eventos";
+		List<EventLogRow> log = new List<EventLogRow> ();
+		[ObservableProperty] List<string> logBlocks = new List<string> ();
+		[ObservableProperty] List<string> logCategories = new List<string> ();
+		[ObservableProperty] string logBlock = ALL_BLOCKS;
+		[ObservableProperty] string logCategory = ALL_EVENTS;
+		[ObservableProperty] List<EventLogRow> logItems = new List<EventLogRow> ();
+		public bool HasLog => log.Count > 0;
+		public string LogText => LogItems.Count + (LogItems.Count == 1 ? " evento" : " eventos") + (LogItems.Count < log.Count ? " de " + log.Count : "");
+
+		/// <summary>Se pide ir a una jugada (la ventana pasa a Análisis con el evento seleccionado).</summary>
+		public event Action<Project, TimelineEvent> GoTo;
+
+		partial void OnLogBlockChanged (string value) => FilterLog (keepCategory: false);
+		partial void OnLogCategoryChanged (string value) => FilterLog (keepCategory: true);
+		partial void OnLogItemsChanged (List<EventLogRow> value) => OnPropertyChanged (nameof (LogText));
+
+		void RefreshLog ()
+		{
+			log = EventLog ();
+			string block = LogBlock, cat = LogCategory;
+			var order = Futsal5Lab.App.Templates.FutsalTemplate.Groups.Select (g => g.Title).ToList ();
+			LogBlocks = new [] { ALL_BLOCKS }.Concat (log.Select (x => x.Group).Distinct ()
+				.OrderBy (g => order.IndexOf (g) < 0 ? int.MaxValue : order.IndexOf (g)).ThenBy (g => g)).ToList ();
+			logBlock = LogBlocks.Contains (block) ? block : ALL_BLOCKS;
+			OnPropertyChanged (nameof (LogBlock));
+			FilterLog (keepCategory: false);
+			if (LogCategories.Contains (cat) && cat != LogCategory)
+				LogCategory = cat;
+			OnPropertyChanged (nameof (HasLog));
+		}
+
+		void FilterLog (bool keepCategory)
+		{
+			var inBlock = log.Where (x => LogBlock == null || LogBlock == ALL_BLOCKS || x.Group == LogBlock).ToList ();
+			if (!keepCategory) {
+				LogCategories = new [] { ALL_EVENTS }.Concat (inBlock.Select (x => x.Category).Distinct ().OrderBy (c => c)).ToList ();
+				logCategory = ALL_EVENTS;
+				OnPropertyChanged (nameof (LogCategory));
+			}
+			LogItems = inBlock.Where (x => LogCategory == null || LogCategory == ALL_EVENTS || x.Category == LogCategory).ToList ();
+		}
+
+		[CommunityToolkit.Mvvm.Input.RelayCommand]
+		void OpenEvent (EventLogRow row)
+		{
+			if (row?.Event != null)
+				GoTo?.Invoke (row.Project, row.Event);
+		}
 
 		/// <summary>
 		/// Registro de todos los eventos en orden de partido. Sin minuto de partido (crono sin lecturas o antes del saque)
@@ -371,7 +436,8 @@ namespace Futsal5Lab.App.ViewModels
 					colors.TryGetValue (name, out var c) ? c : "#888888",
 					string.Join (", ", (e.Players ?? new List<Player> ()).Select (pl => (pl.Number + " " + pl.Name).Trim ())),
 					ZoneViewModel.Of (e) is Futsal5Lab.Core.Common.Point z ? ZoneViewModel.Label (z.X, z.Y) : "",
-					e.Start.MSeconds, e.Stop.MSeconds, System.IO.Path.GetFileName (x.P.Description?.FileSet?.FirstOrDefault ()?.FilePath ?? ""));
+					e.Start.MSeconds, e.Stop.MSeconds, System.IO.Path.GetFileName (x.P.Description?.FileSet?.FirstOrDefault ()?.FilePath ?? "")) {
+					Event = e, Project = x.P };
 			}).ToList ();
 		}
 

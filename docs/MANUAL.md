@@ -29,7 +29,7 @@ Tras las acciones de juego se abre la pista: haz clic donde ocurrió y en el jug
 - Con doble amarilla o roja, el jugador sale de la pista. Con crono, el equipo juega 2 minutos con uno menos, o hasta que marque el rival.
 
 ## 5. Ver y sacar los datos
-En **Estadísticas** tienes el resumen, los jugadores (minutos, +/−, valoración, tarjetas) y los quintetos. **Exportar Excel** y **Exportar PDF** guardan el informe completo. En **Temporada** se suman todos los partidos de una competición.
+En **Estadísticas** tienes el resumen, los jugadores (minutos, +/−, valoración, tarjetas) y los quintetos. En **Registro de eventos** ves todas las acciones por minuto; filtra por bloque o por evento y pulsa una fila para ir a esa jugada en el vídeo. **Exportar Excel** y **Exportar PDF** guardan el informe completo. En **Temporada** se suman todos los partidos de una competición.
 
 **Llevar un partido a otro ordenador.** En **Proyectos**, **Exportar…** guarda el partido en un fichero `.f5l` (el vídeo se copia aparte) e **Importar…** lo añade; también abre proyectos `.lgm` de LongoMatch. Si el vídeo no está en su sitio, **Buscar vídeo…** lo enlaza de nuevo.
 

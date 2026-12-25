@@ -436,6 +436,16 @@ namespace Futsal5Lab.App.ViewModels
 			undo.Clear ();
 			redo.Clear ();
 			Statistics = new StatisticsViewModel (p, Tagging.Buttons, Projects?.Partner (p));
+			Statistics.GoTo += (proj, ev) => {
+				// Solo las jugadas del partido abierto (con «partido completo», las de la otra parte se ven al abrirla)
+				if (proj != Project)
+					return;
+				Section = Section.Analysis;
+				if (Timeline != null)
+					Timeline.Selected = ev;
+				if (Player != null)
+					Player.Position = ev.Start.MSeconds;
+			};
 			Players = new PlayersViewModel (p, () => Timeline?.Selected ?? Tagging?.LastAdded, () => {
 				Projects.Save (p);
 				Timeline.Refresh ();
