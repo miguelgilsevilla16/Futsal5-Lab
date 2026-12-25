@@ -66,7 +66,7 @@ namespace Futsal5Lab.App.ViewModels
 				.OrderByDescending (p => p.Events).ThenBy (p => p.Label).ToList ();
 
 		/// <summary>Libro Excel: hojas Partidos, Categorías y Jugadores (valores, sin fórmulas).</summary>
-		public static void WriteExcel (Stream output, List<SeasonMatch> matches, List<StatRow> categories, List<PlayerStatRow> players)
+		public static void WriteExcel (Stream output, List<SeasonMatch> matches, List<StatRow> categories, List<PlayerStatRow> players, List<EvolutionMatch> evolution = null)
 		{
 			using var wb = new ClosedXML.Excel.XLWorkbook ();
 
@@ -106,6 +106,19 @@ namespace Futsal5Lab.App.ViewModels
 				ws.Cell (r, 10).Value = p.Saves;
 			}
 
+			if (evolution?.Count > 0) {
+				ws = wb.Worksheets.Add ("Evolución");
+				Header (ws, new [] { "Dato" }.Concat (evolution.Select (m => m.Label.Replace ('\n', ' '))).Append ("Media").ToArray ());
+				var rows = Evolution.Rows (evolution);
+				for (int i = 0; i < rows.Count; i++) {
+					ws.Cell (i + 2, 1).Value = rows [i].Name;
+					for (int c = 0; c < rows [i].Values.Count; c++)
+						ws.Cell (i + 2, c + 2).Value = rows [i].Values [c];
+					ws.Cell (i + 2, evolution.Count + 2).Value = Math.Round (rows [i].Average, 1);
+				}
+				ws.Columns ().AdjustToContents ();
+			}
+
 			wb.SaveAs (output);
 		}
 
@@ -137,6 +150,41 @@ namespace Futsal5Lab.App.ViewModels
 		[ObservableProperty] List<PlayerStatRow> players = new List<PlayerStatRow> ();
 		[ObservableProperty] string summary;
 
+		// --- Evolución: el mismo dato (o dos) partido a partido ---
+		static readonly EvolutionMetric NONE = new EvolutionMetric ("(nada más)", null);
+		List<EvolutionMatch> evolution = new List<EvolutionMatch> ();
+		[ObservableProperty] List<EvolutionMetric> metrics = Evolution.Main.ToList ();
+		[ObservableProperty] List<EvolutionMetric> compareMetrics = Evolution.Main.Prepend (NONE).ToList ();
+		[ObservableProperty] EvolutionMetric metric = Evolution.Main [0];
+		[ObservableProperty] EvolutionMetric compareMetric = Evolution.Main [1];
+		[ObservableProperty] List<EvolutionBar> bars = new List<EvolutionBar> ();
+		[ObservableProperty] List<EvolutionRow> evolutionRows = new List<EvolutionRow> ();
+		public List<string> EvolutionHeads => evolution.Select (m => m.Label).ToList ();
+		public bool Comparing => CompareMetric?.Categories != null;
+		partial void OnMetricChanged (EvolutionMetric value) => UpdateBars ();
+		partial void OnCompareMetricChanged (EvolutionMetric value) => UpdateBars ();
+
+		void UpdateBars ()
+		{
+			// Al cambiar la lista de datos, el ComboBox pasa un momento por null
+			if (Metric != null)
+				Bars = evolution.Select (m => new EvolutionBar (m.Label, m.Sum (Metric.Categories), Comparing ? m.Sum (CompareMetric.Categories) : null)).ToList ();
+			OnPropertyChanged (nameof (Comparing));
+		}
+
+		void SetEvolution (List<EvolutionMatch> list)
+		{
+			evolution = list;
+			string a = Metric?.Name, b = CompareMetric?.Name;
+			Metrics = Evolution.Metrics (list);
+			CompareMetrics = Metrics.Prepend (NONE).ToList ();
+			Metric = Metrics.FirstOrDefault (m => m.Name == a) ?? Metrics [0];
+			CompareMetric = CompareMetrics.FirstOrDefault (m => m.Name == b) ?? NONE;
+			UpdateBars ();
+			EvolutionRows = Evolution.Rows (list);
+			OnPropertyChanged (nameof (EvolutionHeads));
+		}
+
 		public bool HasPlayers => Players?.Count > 0;
 		partial void OnPlayersChanged (List<PlayerStatRow> value) => OnPropertyChanged (nameof (HasPlayers));
 		/// <summary>Hay partidos en la temporada elegida: sin ellos no hay nada que exportar.</summary>
@@ -164,12 +212,14 @@ namespace Futsal5Lab.App.ViewModels
 			var list = new List<SeasonMatch> ();
 			var cats = new List<IEnumerable<StatRow>> ();
 			var pls = new List<IEnumerable<PlayerStatRow>> ();
+			var parts = new List<(ProjectDescription, List<StatRow>)> ();
 			foreach (var d in descs) {
 				var p = projects.Services.DB.GetProject (d.ProjectID);
 				if (p == null)
 					continue;
 				var c = SeasonTotals.CategoriesOf (p);
 				cats.Add (c);
+				parts.Add ((d, c));
 				// Jugadores: mismas cifras que la pestaña Estadísticas de ese partido (sin panel de etiquetado)
 				pls.Add (new StatisticsViewModel (p, new List<TagButtonViewModel> ()).PlayerRows ?? new List<PlayerStatRow> ());
 				list.Add (new SeasonMatch {
@@ -184,11 +234,12 @@ namespace Futsal5Lab.App.ViewModels
 			Matches = list;
 			Categories = SeasonTotals.Categories (cats);
 			Players = SeasonTotals.Players (pls);
+			SetEvolution (Evolution.Matches (parts));
 			Summary = SelectedSeason == null ? "Ningún partido tiene temporada: rellénala en Proyectos, en el partido seleccionado."
 				: list.Count + " partidos · " + Categories.Sum (c => c.Count) + " eventos";
 		}
 
 		/// <summary>Exporta la temporada actual a un libro Excel.</summary>
-		public void SaveExcel (Stream output) => SeasonTotals.WriteExcel (output, Matches, Categories, Players);
+		public void SaveExcel (Stream output) => SeasonTotals.WriteExcel (output, Matches, Categories, Players, evolution);
 	}
 }

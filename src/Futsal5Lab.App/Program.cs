@@ -17,6 +17,7 @@ namespace Futsal5Lab.App
 		public static void Main (string[] args)
 		{
 			AppDomain.CurrentDomain.UnhandledException += (s, e) => WriteError (e.ExceptionObject as Exception);
+			WaitForPrevious (args);
 			DataMigration.Run ();
 			System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (s, e) => { WriteError (e.Exception); e.SetObserved (); };
 			try {
@@ -24,6 +25,22 @@ namespace Futsal5Lab.App
 			} catch (Exception ex) {
 				WriteError (ex);
 				throw;
+			}
+		}
+
+		public const string WAIT_ARG = "--esperar=";
+
+		/// <summary>Reinicio (tras restaurar una copia): espera a que la app anterior termine de guardar y salir.</summary>
+		static void WaitForPrevious (string [] args)
+		{
+			foreach (string a in args) {
+				if (!a.StartsWith (WAIT_ARG) || !int.TryParse (a.Substring (WAIT_ARG.Length), out int pid))
+					continue;
+				try {
+					System.Diagnostics.Process.GetProcessById (pid).WaitForExit (15000);
+				} catch (ArgumentException) {
+					// ya ha terminado
+				}
 			}
 		}
 

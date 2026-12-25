@@ -120,6 +120,25 @@
                 <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Prefs.DataDir, StringFormat=Datos en: {0}}"/>
                 <CheckBox IsChecked="{Binding Prefs.CheckUpdates}" Content="Avisar de versiones nuevas al abrir"/>
                 <Separator/>
+                <StackPanel Spacing="6" DataContext="{Binding Backups}">
+                  <TextBlock Classes="pane-title" Text="COPIAS DE SEGURIDAD"/>
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,8,0" Text="Copia automática"/>
+                    <ComboBox Name="BackupFrequency" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:BackupViewModel.Frequencies}" SelectedIndex="{Binding Frequency}"/>
+                  </DockPanel>
+                  <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="Al abrir la app. Incluye partidos, equipos y plantillas; los vídeos no. Se guardan las 10 últimas."/>
+                  <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Dir, StringFormat=Carpeta: {0}}"/>
+                  <WrapPanel ItemSpacing="6" LineSpacing="6">
+                    <Button Content="Cambiar carpeta…" FontSize="11" Click="OnBackupDirClick"/>
+                    <Button Content="Copiar ahora" FontSize="11" Command="{Binding BackupNowCommand}"/>
+                  </WrapPanel>
+                  <StackPanel Spacing="6" IsVisible="{Binding Items.Count}">
+                    <ComboBox Name="BackupList" HorizontalAlignment="Stretch" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}"/>
+                    <Button Content="{Binding RestoreLabel}" FontSize="11" Command="{Binding RestoreCommand}"/>
+                  </StackPanel>
+                  <TextBlock FontSize="11" TextWrapping="Wrap" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                </StackPanel>
+                <Separator/>
                 <TextBlock Classes="pane-title" Text="ACERCA DE"/>
                 <TextBlock Name="AboutText" TextWrapping="Wrap" FontSize="11" Text="{Binding AboutText}"/>
                 <WrapPanel ItemSpacing="6" LineSpacing="6">

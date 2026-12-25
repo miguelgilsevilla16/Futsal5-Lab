@@ -53,6 +53,8 @@ namespace Futsal5Lab.App.ViewModels
 			Projects = projects;
 			Search = new SearchViewModel (SearchItems);
 			Prefs = PreferencesViewModel.Load (projects?.Services?.BaseDir);
+			if (Prefs.DataDir != null)
+				Backups = new BackupViewModel (Prefs);
 			if (projects?.Services != null) {
 				Dashboards = new DashboardEditorViewModel (projects.Services);
 				Teams = new TeamEditorViewModel (projects.Services);
@@ -125,6 +127,7 @@ namespace Futsal5Lab.App.ViewModels
 		[ObservableProperty] ScoreboardSetupViewModel setup;
 
 		public PreferencesViewModel Prefs { get; }
+		public BackupViewModel Backups { get; }
 
 		[RelayCommand]
 		void OpenSearch () => Search.Open ();

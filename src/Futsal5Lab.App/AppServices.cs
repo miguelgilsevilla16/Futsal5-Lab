@@ -24,11 +24,13 @@ namespace Futsal5Lab.App
 	{
 		public const string DEFAULT_DB = "Principal";
 
+		public static string DefaultBaseDir => Path.Combine (Environment.GetFolderPath (Environment.SpecialFolder.Personal), "Futsal5Lab");
+
 		public AppServices (string baseDir = null)
 		{
 			// Español por defecto (la aplicación se distribuye en español); textos del núcleo vía gettext.
 			Catalog.Init ("futsal5lab", Path.Combine (AppContext.BaseDirectory, "locale"), new System.Globalization.CultureInfo ("es-ES"));
-			BaseDir = baseDir ?? Path.Combine (Environment.GetFolderPath (Environment.SpecialFolder.Personal), "Futsal5Lab");
+			BaseDir = baseDir ?? DefaultBaseDir;
 			Directory.CreateDirectory (Path.Combine (BaseDir, "db"));
 			Directory.CreateDirectory (Path.Combine (BaseDir, "templates"));
 			// Preferencias en la misma carpeta. No se usa Config.Load(): carga recursos gráficos de GTK.

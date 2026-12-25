@@ -66,6 +66,15 @@ namespace Futsal5Lab.App.Views
 			("TabTeams", Section.Teams), ("TabStatistics", Section.Statistics), ("TabSeason", Section.Season),
 		};
 
+		async void OnBackupDirClick (object sender, RoutedEventArgs e)
+		{
+			if (DataContext is not MainWindowViewModel vm || TopLevel.GetTopLevel (this) is not TopLevel top)
+				return;
+			var dirs = await top.StorageProvider.OpenFolderPickerAsync (new Avalonia.Platform.Storage.FolderPickerOpenOptions { Title = "Carpeta de las copias de seguridad" });
+			if (dirs.Count > 0 && Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath (dirs [0]) is string dir)
+				vm.Backups.SetDir (dir);
+		}
+
 		async void OnExportClipsClick (object sender, RoutedEventArgs e)
 		{
 			if (DataContext is not MainWindowViewModel vm || vm.ClipExport == null || TopLevel.GetTopLevel (this) is not TopLevel top)

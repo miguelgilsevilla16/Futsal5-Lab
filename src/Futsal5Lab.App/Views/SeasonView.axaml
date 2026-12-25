@@ -1,17 +1,63 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Futsal5Lab.App.ViewModels"
+             xmlns:v="using:Futsal5Lab.App.Views"
              x:Class="Futsal5Lab.App.Views.SeasonView"
              x:DataType="vm:SeasonViewModel">
   <DockPanel>
     <Border DockPanel.Dock="Top" Classes="pane-header">
       <DockPanel>
         <Button DockPanel.Dock="Right" Classes="primary" Margin="4,0,0,0" Click="OnExportExcel" IsEnabled="{Binding HasMatches}"
-                ToolTip.Tip="Libro Excel de la temporada: partidos, categorías y jugadores">Exportar Excel</Button>
+                ToolTip.Tip="Libro Excel de la temporada: partidos, categorías, jugadores y evolución">Exportar Excel</Button>
         <TextBlock DockPanel.Dock="Left" Text="Temporada" VerticalAlignment="Center" Margin="12,0,0,0"/>
         <ComboBox DockPanel.Dock="Left" ItemsSource="{Binding Seasons}" SelectedItem="{Binding SelectedSeason}" MinWidth="160" Margin="8,0,0,0"
                   ToolTip.Tip="Temporada (campo Temporada de cada partido)"/>
         <TextBlock Classes="secondary" Text="{Binding Summary}" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </Border>
+    <!-- Evolución: comparar los partidos de la temporada -->
+    <Border DockPanel.Dock="Top" IsVisible="{Binding HasMatches}" Margin="12,12,12,0">
+      <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" ItemSpacing="8" LineSpacing="4" Margin="0,0,0,6">
+          <TextBlock Text="Evolución por partido" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <Border Width="10" Height="10" Background="{x:Static v:EvolutionChart.BrushA}" VerticalAlignment="Center"/>
+          <ComboBox Name="MetricBox" AutomationProperties.Name="Dato de la gráfica" ItemsSource="{Binding Metrics}" SelectedItem="{Binding Metric}" MinWidth="190"/>
+          <TextBlock Classes="secondary" Text="comparado con" VerticalAlignment="Center"/>
+          <Border Width="10" Height="10" Background="{x:Static v:EvolutionChart.BrushB}" VerticalAlignment="Center" IsVisible="{Binding Comparing}"/>
+          <ComboBox Name="CompareBox" AutomationProperties.Name="Segundo dato de la gráfica" ItemsSource="{Binding CompareMetrics}" SelectedItem="{Binding CompareMetric}" MinWidth="190"/>
+          <TextBlock Classes="secondary" Text="Línea discontinua: media del primer dato" VerticalAlignment="Center"/>
+        </WrapPanel>
+        <Grid ColumnDefinitions="*,*">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <v:EvolutionChart Name="EvolutionChart" Bars="{Binding Bars}" Height="210" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+          </ScrollViewer>
+          <ScrollViewer Grid.Column="1" Margin="16,0,0,0" Height="222" HorizontalScrollBarVisibility="Auto">
+            <StackPanel>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Classes="secondary" Width="160" Text="Dato" VerticalAlignment="Bottom"/>
+                <TextBlock Classes="secondary" Width="60" Text="Media" TextAlignment="Right" VerticalAlignment="Bottom"/>
+                <ItemsControl ItemsSource="{Binding EvolutionHeads}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate><DataTemplate><TextBlock Classes="secondary" Width="84" Margin="8,0,0,0" FontSize="11" Text="{Binding}" TextAlignment="Right" TextTrimming="CharacterEllipsis"/></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding EvolutionRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:EvolutionRow">
+                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                      <TextBlock Width="160" Text="{Binding Name}"/>
+                      <TextBlock Width="60" Text="{Binding AverageText}" TextAlignment="Right" FontWeight="SemiBold"/>
+                      <ItemsControl ItemsSource="{Binding Values}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate><DataTemplate><TextBlock Width="84" Margin="8,0,0,0" Text="{Binding}" TextAlignment="Right"/></DataTemplate></ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
       </DockPanel>
     </Border>
     <Grid ColumnDefinitions="2*,*,3*" Margin="12">

@@ -6,6 +6,7 @@
 //  the Free Software Foundation; either version 3 of the License, or
 //  (at your option) any later version.
 //
+using System;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -39,9 +40,34 @@ namespace Futsal5Lab.App
 		/// <summary>Tiempo mínimo de la pantalla de carga: si la app arranca muy rápido, que no sea un parpadeo.</summary>
 		const int SPLASH_MIN_MS = 1200;
 
+		/// <summary>Restauración pendiente y copia de seguridad automática. Devuelve un aviso si algo falla; la app abre igual.</summary>
+		public static string PrepareData (string baseDir, DateTime now)
+		{
+			if (!System.IO.Directory.Exists (baseDir))
+				return null; // primera vez: no hay nada que copiar
+			try {
+				Storage.BackupService.ApplyPendingRestore (baseDir, now);
+			} catch (Exception ex) {
+				Program.WriteError (ex);
+				return "No se ha podido restaurar la copia (los datos siguen como estaban): " + ex.Message;
+			}
+			try {
+				var prefs = PreferencesViewModel.Load (baseDir);
+				string dir = string.IsNullOrWhiteSpace (prefs.BackupDir) ? Storage.BackupService.DefaultDir (baseDir) : prefs.BackupDir;
+				if (Storage.BackupService.IsDue (dir, prefs.BackupEveryDays, now))
+					Storage.BackupService.Create (baseDir, dir, now);
+				return null;
+			} catch (Exception ex) {
+				Program.WriteError (ex);
+				return "No se ha podido hacer la copia de seguridad automática: " + ex.Message;
+			}
+		}
+
 		async void Start (IClassicDesktopStyleApplicationLifetime desktop, SplashWindow splash, System.Diagnostics.Stopwatch shown)
 		{
 			{
+				// Antes de cargar los datos: restauración pedida y copia automática (así ningún guardado se cruza con ellas)
+				string dataNotice = await System.Threading.Tasks.Task.Run (() => PrepareData (AppServices.DefaultBaseDir, DateTime.Now));
 				var vm = new MainWindowViewModel (
 					new ProjectsViewModel (new AppServices (), path => new Futsal5Lab.Multimedia.GStreamer.GstDiscoverer ().DiscoverFile (path)),
 					new PlayerViewModel (() => new Futsal5Lab.Multimedia.GStreamer.GstPlayer ())) { FrameSourceFactory = path => new Futsal5Lab.App.Scoreboard.GstFrameSource (path) };
@@ -70,6 +96,8 @@ namespace Futsal5Lab.App
 					// seguía unos segundos vivo tras cerrar la ventana y no dejaba volver a abrir ni actualizar.
 					System.Environment.Exit (0);
 				};
+				if (dataNotice != null)
+					vm.ErrorNotice = dataNotice;
 				_ = vm.CheckForUpdates ();
 			}
 		}

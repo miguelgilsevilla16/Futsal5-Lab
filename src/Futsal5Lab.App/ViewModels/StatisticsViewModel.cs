@@ -134,10 +134,10 @@ namespace Futsal5Lab.App.ViewModels
 		partial void OnPeriodRowsChanged (List<PeriodStatRow> value) => OnPropertyChanged (nameof (HasPeriods));
 
 		// Un gol es un tiro a puerta (criterio habitual): cuenta en tiros, a puerta y puntería
-		static readonly string[] shotNames = { "Tiro", "Tiro a puerta", "Tiro bloqueado", "Gol a favor" };
-		static readonly string[] onTargetNames = { "Tiro a puerta", "Gol a favor" };
-		static readonly string[] rivalShotNames = { "Tiro rival", "Tiro a puerta rival", "Gol en contra" };
-		static readonly string[] rivalOnTargetNames = { "Tiro a puerta rival", "Gol en contra" };
+		internal static readonly string[] shotNames = { "Tiro", "Tiro a puerta", "Tiro bloqueado", "Gol a favor" };
+		internal static readonly string[] onTargetNames = { "Tiro a puerta", "Gol a favor" };
+		internal static readonly string[] rivalShotNames = { "Tiro rival", "Tiro a puerta rival", "Gol en contra" };
+		internal static readonly string[] rivalOnTargetNames = { "Tiro a puerta rival", "Gol en contra" };
 
 		static int C (IEnumerable<TimelineEvent> evs, params string[] names) => evs.Count (e => names.Contains (e.EventType.Name));
 
