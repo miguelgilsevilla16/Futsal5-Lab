@@ -93,4 +93,5 @@ En Windows hace falta el runtime de GStreamer 1.x (MSVC x64) en el PATH para los
 - 24/12: «Mis equipos» (Section.MyTeams, MyTeamsViewModel, AnalyzedTeamStore → equipos.json; ProjectDescription.AnalyzedTeam).
   La app arranca en Mis equipos con RequireTeam=true (las pruebas antiguas navegan sin equipo). Pestaña «Equipos» → «Plantillas».
   GstPreload al arrancar (sin congelación al abrir); al salir Environment.Exit tras guardar (cierre inmediato).
-
+- 25/12/2026: **v1.0.0 publicada** (github.com/miguelgilsevilla16/Futsal5-Lab/releases/tag/v1.0.0). Instalador probado en el PC del usuario.
+  Para la siguiente versión: subir <Version> en el csproj, notas en docs/NOTAS-VERSION.md y lanzar el workflow con release ✓ (o etiqueta vX.Y.Z).

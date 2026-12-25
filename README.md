@@ -44,7 +44,6 @@ Estructura:
 - `src/Futsal5Lab.Core`: modelo y almacenamiento.
 - `src/Futsal5Lab.Multimedia.GStreamer`: reproductor y vídeo, con P/Invoke propio sobre GStreamer.
 - `Tests/`: pruebas automáticas.
-- El código original de LongoMatch 1.1.1 que no se portó se retiró del árbol; sigue en el historial de git.
 
 Documentación: [historial de cambios](docs/CHANGELOG.md), [atajos de teclado](docs/ATAJOS.md), [dependencias](docs/DEPENDENCIAS.md) y notas de desarrollo en [docs/desarrollo](docs/desarrollo).
 
