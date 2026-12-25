@@ -28,13 +28,24 @@ SetCompressor /SOLID lzma
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${SRC}/LICENSE.txt"
+!define MUI_COMPONENTSPAGE_SMALLDESC
+!insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Futsal5Lab.exe"
+; Abrir al terminar sin permisos de administrador (lanzada a través del Explorador, como si se hiciera doble clic)
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_TEXT "Abrir Futsal5 Lab"
+!define MUI_FINISHPAGE_RUN_FUNCTION OpenApp
+; Windows no deja a los instaladores anclar apps a la barra de tareas: se explica cómo hacerlo
+!define MUI_FINISHPAGE_TEXT "Futsal5 Lab está instalado.$\r$\n$\r$\nPara anclarlo a la barra de tareas: abra la app, haga clic derecho en su icono de la barra de tareas y elija «Anclar a la barra de tareas»."
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Spanish"
+
+Function OpenApp
+  Exec '"$WINDIR\explorer.exe" "$INSTDIR\Futsal5Lab.exe"'
+FunctionEnd
 
 Function .onInit
   ${IfNot} ${RunningX64}
@@ -62,12 +73,6 @@ Section "Futsal5 Lab" SecApp
   SetOutPath "$INSTDIR"
   File /r "${SRC}\*"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
-  CreateDirectory "$SMPROGRAMS\Futsal5 Lab"
-  CreateShortcut "$SMPROGRAMS\Futsal5 Lab\Futsal5 Lab.lnk" "$INSTDIR\Futsal5Lab.exe"
-  CreateShortcut "$SMPROGRAMS\Futsal5 Lab\Desinstalar.lnk" "$INSTDIR\Desinstalar.exe"
-  IfFileExists "$INSTDIR\Guia-rapida.pdf" 0 +2
-  CreateShortcut "$SMPROGRAMS\Futsal5 Lab\Guía rápida.lnk" "$INSTDIR\Guia-rapida.pdf"
-  CreateShortcut "$DESKTOP\Futsal5 Lab.lnk" "$INSTDIR\Futsal5Lab.exe"
   WriteRegStr HKLM "${UNINST}" "DisplayName" "Futsal5 Lab"
   WriteRegStr HKLM "${UNINST}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKLM "${UNINST}" "Publisher" "Futsal5 Lab"
@@ -75,6 +80,18 @@ Section "Futsal5 Lab" SecApp
   WriteRegStr HKLM "${UNINST}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
   WriteRegDWORD HKLM "${UNINST}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINST}" "NoRepair" 1
+SectionEnd
+
+Section "Acceso en el menú Inicio" SecStart
+  CreateDirectory "$SMPROGRAMS\Futsal5 Lab"
+  CreateShortcut "$SMPROGRAMS\Futsal5 Lab\Futsal5 Lab.lnk" "$INSTDIR\Futsal5Lab.exe"
+  CreateShortcut "$SMPROGRAMS\Futsal5 Lab\Desinstalar.lnk" "$INSTDIR\Desinstalar.exe"
+  IfFileExists "$INSTDIR\Guia-rapida.pdf" 0 +2
+  CreateShortcut "$SMPROGRAMS\Futsal5 Lab\Guía rápida.lnk" "$INSTDIR\Guia-rapida.pdf"
+SectionEnd
+
+Section "Acceso directo en el escritorio" SecDesktop
+  CreateShortcut "$DESKTOP\Futsal5 Lab.lnk" "$INSTDIR\Futsal5Lab.exe"
 SectionEnd
 
 Section "GStreamer (vídeo)" SecGst
@@ -97,6 +114,13 @@ Section "GStreamer (vídeo)" SecGst
   MessageBox MB_ICONEXCLAMATION "GStreamer no está instalado. La app se abrirá, pero sin vídeo.$\n$\nInstálalo desde:$\n${GST_URL}" /SD IDOK
   done:
 SectionEnd
+
+!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecApp} "La aplicación (obligatorio)."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecStart} "Futsal5 Lab, la guía rápida y el desinstalador en el menú Inicio."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Icono de Futsal5 Lab en el escritorio."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecGst} "Motor de vídeo. Si no está instalado, se ofrece descargarlo."
+!insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Section "Uninstall"
   SetRegView 64

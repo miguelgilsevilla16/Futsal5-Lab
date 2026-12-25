@@ -117,6 +117,8 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "El instalador terminó con código $($p.ExitCode)" }
           if (-not (Test-Path "C:\AMPrueba\Futsal5Lab.exe")) { throw "No se instaló Futsal5Lab.exe" }
           if (-not (Test-Path "C:\AMPrueba\Guia-rapida.pdf")) { throw "Falta la guía rápida" }
+          if (-not (Test-Path "$env:USERPROFILE\Desktop\Futsal5 Lab.lnk")) { throw "Falta el acceso directo del escritorio" }
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Futsal5 Lab\Futsal5 Lab.lnk")) { throw "Falta el acceso del menú Inicio" }
           $reg = Get-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Futsal5Lab"
           if ($reg.DisplayVersion -ne $env:VERSION) { throw "Versión registrada: $($reg.DisplayVersion)" }
           Write-Host "Instalado $($reg.DisplayName) $($reg.DisplayVersion)"
