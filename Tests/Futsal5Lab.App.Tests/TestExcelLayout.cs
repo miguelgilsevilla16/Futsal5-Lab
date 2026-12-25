@@ -114,7 +114,7 @@ namespace Tests.App
 			st.SaveExcel (ms);
 			ms.Position = 0;
 			using var wb = new ClosedXML.Excel.XLWorkbook (ms);
-			Assert.That (wb.Worksheets.Select (w => w.Name), Is.EqualTo (new[] { "Resumen y Equipo", "Jugadores", "Quintetos", "Minutos", "Línea Temporal", "Mapas de Calor" }));
+			Assert.That (wb.Worksheets.Select (w => w.Name), Is.EqualTo (new[] { "Resumen y Equipo", "Jugadores", "Quintetos", "Minutos", "Línea Temporal", "Eventos por minuto", "Mapas de Calor" }));
 			Assert.That (wb.Worksheet ("Mapas de Calor").Pictures.Count, Is.EqualTo (3), "sin datos de posición también se incrustan las tres pistas");
 			Assert.That (wb.Worksheet ("Quintetos").Cell (2, 2).GetString (), Does.Contain ("Sin quinteto"));
 		}

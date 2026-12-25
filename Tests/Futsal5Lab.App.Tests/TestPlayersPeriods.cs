@@ -86,14 +86,14 @@ namespace Tests.App
 				st.SaveExcel (ms);
 				ms.Position = 0;
 				using (var wb = new ClosedXML.Excel.XLWorkbook (ms)) {
-					Assert.That (wb.Worksheets.Select (x => x.Name), Is.EqualTo (new[] { "Resumen y Equipo", "Jugadores", "Quintetos", "Minutos", "Línea Temporal", "Mapas de Calor" }));
+					Assert.That (wb.Worksheets.Select (x => x.Name), Is.EqualTo (new[] { "Resumen y Equipo", "Jugadores", "Quintetos", "Minutos", "Línea Temporal", "Eventos por minuto", "Mapas de Calor" }));
 					var rs = wb.Worksheet ("Resumen y Equipo");
 					int hr = Enumerable.Range (1, 40).First (r => rs.Cell (r, 1).GetString () == "Concepto");
 					Assert.That (rs.Cell (hr + 3, 1).GetString (), Is.EqualTo ("Tiros a puerta"));
 					Assert.That (rs.Cell (hr + 3, 2).GetValue<int> (), Is.EqualTo (st.Rows.FirstOrDefault (r => r.Name == "Tiro a puerta")?.Count ?? 0), "tiros a puerta nuestros");
 					Assert.That (wb.Worksheet ("Línea Temporal").LastRowUsed ().RowNumber (), Is.EqualTo (4));
-					Assert.That (wb.Worksheet ("Línea Temporal").Cell (2, 2).GetString (), Is.EqualTo ("Tiro a puerta"));
-					Assert.That (wb.Worksheet ("Línea Temporal").Cell (3, 6).GetString (), Is.EqualTo ("2ª parte"));
+					Assert.That (wb.Worksheet ("Línea Temporal").Cell (2, 5).GetString (), Is.EqualTo ("Tiro a puerta"));
+					Assert.That (wb.Worksheet ("Línea Temporal").Cell (3, 3).GetString (), Is.EqualTo ("2ª parte"));
 					var js = wb.Worksheet ("Jugadores");
 					Assert.That (js.Cell (1, 3).GetString (), Is.EqualTo ("Eventos"));
 					Assert.That (js.Cell (2, 3).GetValue<int> (), Is.EqualTo (2), "el jugador con más eventos va primero");

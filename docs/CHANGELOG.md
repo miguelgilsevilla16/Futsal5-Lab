@@ -1,5 +1,8 @@
 # Historial de versiones — Futsal5 Lab
 
+## 1.1.0 (en desarrollo)
+- Registro de eventos por minuto. Excel: la hoja «Línea Temporal» añade tramo de 5 minutos y bloque (ataque, defensa, ABP…), y la nueva hoja «Eventos por minuto» es una tabla dinámica en la que se eligen arriba los eventos, el bloque o la parte, y cada tramo se despliega en minuto, evento y jugadores. PDF: dos páginas nuevas, «Registro de eventos por bloques» (una tabla por bloque) y «Todos los eventos por orden»; cada fila lleva el minuto de partido y el tiempo en el vídeo.
+
 ## 1.0.0 (22/12/2026)
 **Nuevo nombre: Futsal5 Lab** (antes AnalizadorMatch). Ejecutable, instalador (`Futsal5Lab-1.0.0-setup-win64.exe`), proyectos de código y espacios de nombres pasan a `Futsal5Lab`. Al abrir, las carpetas de datos antiguas (Documentos y AppData\Local) se trasladan a las nuevas; los ficheros guardados con el nombre anterior o por LongoMatch se siguen abriendo.
 Retirado del repositorio el código original de LongoMatch que no se portó (carpetas `LongoMatch*`, libcesarplayer, oxyplot, data, po, debian y el sistema de compilación antiguo); sigue en el historial de git. Las 2 pruebas con plantillas reales de LongoMatch, antes omitidas, ahora se ejecutan.

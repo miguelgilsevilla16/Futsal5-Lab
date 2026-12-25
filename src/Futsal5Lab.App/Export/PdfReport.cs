@@ -35,6 +35,9 @@ namespace Futsal5Lab.App.Export
 	/// <summary>Quinteto del equipo local con su índice de dominio y rendimiento por 20 minutos.</summary>
 	public record PdfFive (string Label, string Minutes, int For, int Against, double Dom, double? Rend);
 
+	/// <summary>Evento del registro por minuto.</summary>
+	public record PdfEvent (string Minute, string Period, string Group, string Category, string Color, string Players, string Zone, string Video);
+
 	/// <summary>Todo lo que lleva el informe del partido, ya calculado (las mismas cifras que el Excel).</summary>
 	public class PdfMatchReport
 	{
@@ -47,6 +50,8 @@ namespace Futsal5Lab.App.Export
 		public List<PdfPlayer> Players = new ();
 		public List<PdfFive> Fives = new ();
 		public List<(string Title, byte[] Png)> Maps = new ();
+		/// <summary>Todos los eventos en orden de partido.</summary>
+		public List<PdfEvent> Events = new ();
 		public byte[] CompareChart, CategoriesChart, MinutesChart;
 	}
 
@@ -174,7 +179,36 @@ namespace Futsal5Lab.App.Export
 					Image (maps, png, 16);
 				}
 			}
+			if (r.Events.Count > 0)
+				EventLog (doc, r.Events);
 			return doc;
+		}
+
+		/// <summary>Registro de eventos: primero separados por bloques (ataque, defensa, ABP…) y después todos por orden.</summary>
+		static void EventLog (Document doc, List<PdfEvent> events)
+		{
+			var sec = doc.AddSection ();
+			Page (sec);
+			sec.AddParagraph ("Registro de eventos por bloques", "Section").Format.SpaceBefore = 0;
+			Note (sec, "Cuándo ocurrió cada cosa: minuto de partido (vacío si no hay crono) y tiempo en el vídeo para ir a la jugada.");
+			var order = Futsal5Lab.App.Templates.FutsalTemplate.Groups.Select (g => g.Title).ToList ();
+			foreach (var g in events.GroupBy (e => e.Group).OrderBy (g => order.IndexOf (g.Key) < 0 ? int.MaxValue : order.IndexOf (g.Key)).ThenBy (g => g.Key)) {
+				var title = sec.AddParagraph (g.Key + " (" + g.Count () + ")");
+				title.Format.Font.Bold = true;
+				title.Format.SpaceBefore = Unit.FromCentimeter (0.35);
+				title.Format.SpaceAfter = Unit.FromCentimeter (0.1);
+				title.Format.KeepWithNext = true;
+				var t = Table (sec, new[] { "", "Minuto", "Parte", "Evento", "Jugadores", "Zona", "Vídeo" }, new[] { 0.4, 1.4, 1.6, 4.0, 6.0, 3.2, 1.4 });
+				foreach (var e in g)
+					Row (t, Right (1, 6), "", e.Minute, e.Period, e.Category, e.Players, e.Zone, e.Video).Cells [0].Shading.Color = Hex (e.Color);
+			}
+
+			var all = doc.AddSection ();
+			Page (all);
+			all.AddParagraph ("Todos los eventos por orden", "Section").Format.SpaceBefore = 0;
+			var at = Table (all, new[] { "", "Minuto", "Parte", "Bloque", "Evento", "Jugadores", "Vídeo" }, new[] { 0.4, 1.4, 1.6, 2.6, 3.8, 6.8, 1.4 });
+			foreach (var e in events)
+				Row (at, Right (1, 6), "", e.Minute, e.Period, e.Group, e.Category, e.Players, e.Video).Cells [0].Shading.Color = Hex (e.Color);
 		}
 
 		/// <summary>Renderiza el documento a PDF en el flujo indicado (no lo cierra).</summary>

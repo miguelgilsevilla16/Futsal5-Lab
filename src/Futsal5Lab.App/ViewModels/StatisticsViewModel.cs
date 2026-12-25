@@ -345,6 +345,36 @@ namespace Futsal5Lab.App.ViewModels
 		sealed record TeamLine (string Concept, double? Ours, double? Theirs);
 
 		/// <summary>Datos calculados una sola vez para los dos informes (Excel y PDF): así los dos muestran las mismas cifras.</summary>
+		/// <summary>Un evento del registro por minuto (Excel, PDF): minuto de partido, tramo de 5 minutos, bloque y quién.</summary>
+		public record EventLogRow (string Minute, string Span, string Period, string Group, string Category, string Color,
+			string Players, string Zone, int StartMs, int StopMs, string Video);
+
+		/// <summary>
+		/// Registro de todos los eventos en orden de partido. Sin minuto de partido (crono sin lecturas o antes del saque)
+		/// queda vacío y el evento se sitúa por su tiempo en el vídeo.
+		/// </summary>
+		public List<EventLogRow> EventLog ()
+		{
+			// Mismo color que la categoría en pantalla
+			var colors = (Rows ?? new List<StatRow> ()).GroupBy (r => r.Name).ToDictionary (g => g.Key, g => g.First ().Color ?? "#888888");
+			return Items ().Select (x => {
+				var e = x.E;
+				int t = (e.EventTime ?? e.Start).MSeconds;
+				var mt = MatchTime.At (x.P, t);
+				string minute = MatchTime.ClockPending (x.P) ? "" : MatchTime.Minute (x.P, e);
+				string span = "Sin minuto";
+				if (minute.Length > 0 && int.TryParse (minute.Split (':') [0], out int min))
+					span = string.Format ("{0:00}-{1:00}'", min / 5 * 5, min / 5 * 5 + 5);
+				string name = e.EventType?.Name ?? "";
+				return new EventLogRow (minute, span, mt == null ? "" : mt.Period + "ª parte",
+					Futsal5Lab.App.Templates.FutsalTemplate.GroupOf (name) ?? "Otras", name,
+					colors.TryGetValue (name, out var c) ? c : "#888888",
+					string.Join (", ", (e.Players ?? new List<Player> ()).Select (pl => (pl.Number + " " + pl.Name).Trim ())),
+					ZoneViewModel.Of (e) is Futsal5Lab.Core.Common.Point z ? ZoneViewModel.Label (z.X, z.Y) : "",
+					e.Start.MSeconds, e.Stop.MSeconds, System.IO.Path.GetFileName (x.P.Description?.FileSet?.FirstOrDefault ()?.FilePath ?? ""));
+			}).ToList ();
+		}
+
 		sealed class MatchReport
 		{
 			public ProjectDescription Desc;
@@ -530,6 +560,8 @@ namespace Futsal5Lab.App.ViewModels
 			m.Fives.AddRange (rep.LocalFives.Select (f => new Futsal5Lab.App.Export.PdfFive (f.Label, f.Minutes, f.For, f.Against,
 				rep.Dom (rep.FiveOf (f.Label)), rep.Rend (f))));
 			m.Maps.AddRange (rep.Maps.Select (x => (x.Title + " (" + x.Count + " eventos)", x.Png)));
+			m.Events.AddRange (EventLog ().Select (x => new Futsal5Lab.App.Export.PdfEvent (x.Minute, x.Period, x.Group, x.Category, x.Color, x.Players, x.Zone,
+				string.Format ("{0}:{1:00}", x.StartMs / 60000, x.StartMs / 1000 % 60))));
 
 			// Lectura rápida: lo mismo que calculan las fórmulas del Excel con los pesos de partida
 			if (m.Players.Count > 0) {
@@ -781,23 +813,38 @@ namespace Futsal5Lab.App.ViewModels
 			}
 			rs.Cell (lecRow + 3, 3).Style.NumberFormat.Format = "+0;-0;0";
 
-			// 5. Línea Temporal: un evento por fila; el minuto de partido queda en blanco con crono sin lecturas
+			// 5. Línea Temporal: un evento por fila, en orden de partido (el minuto queda en blanco con crono sin lecturas)
+			var log = EventLog ();
 			var ls = wb.Worksheets.Add ("Línea Temporal");
-			var lFormats = new Dictionary<int, string> { { 2, ExcelStyle.Clock }, { 3, ExcelStyle.Clock }, { 4, ExcelStyle.Clock } };
-			ExcelStyle.Table (ls, 1, new[] { "Minuto", "Categoría", "Inicio en vídeo", "Fin en vídeo", "Duración", "Parte", "Jugadores", "Vídeo", "Zona" },
-				items.Select (x => {
-					var e = x.E;
-					var mt = MatchTime.At (x.P, (e.EventTime ?? e.Start).MSeconds);
-					string minute = MatchTime.ClockPending (x.P) ? "" : MatchTime.Minute (x.P, e);
-					return new object[] {
-						minute, e.EventType.Name,
-						ExcelStyle.Days (e.Start.MSeconds), ExcelStyle.Days (e.Stop.MSeconds),
-						ExcelStyle.Days (Math.Max (0, e.Stop.MSeconds - e.Start.MSeconds)), mt == null ? "" : mt.Period + "ª parte",
-						string.Join (", ", (e.Players ?? new List<Player> ()).Select (pl => (pl.Number + " " + pl.Name).Trim ())),
-						System.IO.Path.GetFileName (x.P.Description?.FileSet?.FirstOrDefault ()?.FilePath ?? ""),
-						ZoneViewModel.Of (e) is Futsal5Lab.Core.Common.Point z ? ZoneViewModel.Label (z.X, z.Y) : "" };
-				}), lFormats, freeze: true);
+			var lFormats = new Dictionary<int, string> { { 8, ExcelStyle.Clock }, { 9, ExcelStyle.Clock }, { 10, ExcelStyle.Clock } };
+			var logRange = ExcelStyle.Table (ls, 1, new[] { "Minuto", "Tramo", "Parte", "Bloque", "Categoría", "Evento", "Jugadores", "Zona",
+					"Inicio en vídeo", "Fin en vídeo", "Duración", "Vídeo" },
+				log.Select (x => new object[] { x.Minute, x.Span, x.Period, x.Group, x.Category, x.Category, x.Players.Length == 0 ? "—" : x.Players, x.Zone,
+					ExcelStyle.Days (x.StartMs), ExcelStyle.Days (x.StopMs), ExcelStyle.Days (Math.Max (0, x.StopMs - x.StartMs)), x.Video }),
+				lFormats, freeze: true);
 			ExcelStyle.Fit (ls);
+
+			// 5b. Eventos por minuto: tabla dinámica sobre la línea temporal; arriba se eligen los eventos que se quieren ver
+			var ps = wb.Worksheets.Add ("Eventos por minuto");
+			if (log.Count == 0)
+				ps.Cell (1, 1).Value = "Aún no hay eventos en este partido.";
+			else {
+				ps.Cell (1, 1).Value = "Elija arriba los eventos (filtro «Evento», con «Seleccionar varios elementos»), el bloque o la parte. " +
+					"Cada tramo de 5 minutos se despliega en el minuto, el evento y los jugadores.";
+				ps.Cell (1, 1).Style.Font.Italic = true;
+				var pt = ps.PivotTables.Add ("EventosPorMinuto", ps.Cell (7, 1), logRange);
+				pt.ReportFilters.Add ("Evento");
+				pt.ReportFilters.Add ("Bloque");
+				pt.ReportFilters.Add ("Parte");
+				pt.RowLabels.Add ("Tramo");
+				pt.RowLabels.Add ("Minuto");
+				pt.RowLabels.Add ("Categoría");
+				pt.RowLabels.Add ("Jugadores");
+				pt.Values.Add ("Categoría", "Nº de eventos").SetSummaryFormula (ClosedXML.Excel.XLPivotSummary.Count);
+				pt.SetShowGrandTotalsColumns (false);
+				pt.RowHeaderCaption = "Tramo · minuto · evento · jugadores";
+				ps.Column (1).Width = 34;
+			}
 
 			// 6. Mapas de Calor: tres pistas en PNG con el mismo dibujo que la pantalla (manchas y puntos por categoría)
 			var hs = wb.Worksheets.Add ("Mapas de Calor");

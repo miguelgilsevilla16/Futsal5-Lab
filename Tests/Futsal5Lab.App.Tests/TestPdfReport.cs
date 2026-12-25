@@ -96,8 +96,48 @@ namespace Tests.App
 			Assert.That (m.QuickRead.Count, Is.EqualTo (4));
 
 			var doc = PdfReport.Build (m);
-			Assert.That (doc.Sections.Count, Is.EqualTo (3), "resumen, jugadores y quintetos (horizontal), mapas");
+			Assert.That (doc.Sections.Count, Is.EqualTo (5), "resumen, jugadores y quintetos (horizontal), mapas, registro por bloques, todos por orden");
 			Assert.That (doc.Sections [1].PageSetup.Orientation, Is.EqualTo (Orientation.Landscape));
+		}
+
+		// Registro de eventos por minuto: en el PDF por bloques y todos por orden; en el Excel, tabla dinámica para elegir los eventos
+		[AvaloniaTest]
+		public void EventLogByMinuteInPdfAndExcelPivot ()
+		{
+			var st = ReportFixture.Build (dir);
+			var log = st.EventLog ();
+			Assert.That (log.Count, Is.GreaterThan (5));
+			Assert.That (log.Select (e => e.Minute).Where (x => x != "").ToList (), Is.Ordered, "en orden de partido");
+			Assert.That (log.All (e => e.Span == "Sin minuto" || e.Span.EndsWith ("'")));
+			Assert.That (log.Select (e => e.Group).Distinct ().Count (), Is.GreaterThan (1), "eventos de varios bloques");
+
+			var m = st.PdfModel ();
+			Assert.That (m.Events.Count, Is.EqualTo (log.Count));
+			var doc = PdfReport.Build (m);
+			string Text (MigraDoc.DocumentObjectModel.Section sec) => string.Join ("|", sec.Elements.OfType<MigraDoc.DocumentObjectModel.Paragraph> ()
+				.Select (p => string.Concat (p.Elements.OfType<MigraDoc.DocumentObjectModel.Text> ().Select (t => t.Content))));
+			var blocks = doc.Sections [doc.Sections.Count - 2];
+			var ordered = doc.Sections [doc.Sections.Count - 1];
+			Assert.That (Text (blocks), Does.Contain ("Registro de eventos por bloques"));
+			int tables = blocks.Elements.OfType<MigraDoc.DocumentObjectModel.Tables.Table> ().Count ();
+			Assert.That (tables, Is.EqualTo (log.Select (e => e.Group).Distinct ().Count ()), "una tabla por bloque");
+			Assert.That (Text (ordered), Does.Contain ("Todos los eventos por orden"));
+			var all = ordered.Elements.OfType<MigraDoc.DocumentObjectModel.Tables.Table> ().Single ();
+			Assert.That (all.Rows.Count, Is.EqualTo (log.Count + 1), "cabecera + un evento por fila");
+
+			var ms = new MemoryStream ();
+			st.SaveExcel (ms);
+			string shots = System.Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR");
+			if (!string.IsNullOrEmpty (shots))
+				File.WriteAllBytes (Path.Combine (shots, "registro.xlsx"), ms.ToArray ());
+			ms.Position = 0;
+			using var wb = new ClosedXML.Excel.XLWorkbook (ms);
+			var pt = wb.Worksheet ("Eventos por minuto").PivotTables.Single ();
+			Assert.That (pt.ReportFilters.Select (f => f.SourceName), Is.EqualTo (new [] { "Evento", "Bloque", "Parte" }));
+			Assert.That (pt.RowLabels.Select (f => f.SourceName), Is.EqualTo (new [] { "Tramo", "Minuto", "Categoría", "Jugadores" }));
+			var tl = wb.Worksheet ("Línea Temporal");
+			Assert.That (tl.LastRowUsed ().RowNumber (), Is.EqualTo (log.Count + 1));
+			Assert.That (tl.Cell (2, 5).GetString (), Is.EqualTo (log [0].Category));
 		}
 
 		// Las cifras del PDF salen de los mismos cálculos que el Excel: el MVP coincide con la fórmula del Excel
