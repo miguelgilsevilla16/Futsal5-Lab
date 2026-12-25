@@ -8,6 +8,7 @@
 //
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
@@ -36,9 +37,13 @@ namespace Tests.App
 		}
 
 		[Test]
-		public void VersionIsOneZeroZero ()
+		public void VersionMatchesTheReleaseNotes ()
 		{
-			Assert.That (AppInfo.VersionText, Is.EqualTo ("1.0.0"));
+			var root = new DirectoryInfo (AppContext.BaseDirectory);
+			while (root != null && !File.Exists (Path.Combine (root.FullName, "docs", "NOTAS-VERSION.md")))
+				root = root.Parent;
+			Assert.That (root, Is.Not.Null, "docs/NOTAS-VERSION.md");
+			Assert.That (File.ReadLines (Path.Combine (root.FullName, "docs", "NOTAS-VERSION.md")).First (), Is.EqualTo ("# Futsal5 Lab " + AppInfo.VersionText));
 		}
 
 		// Cambio de nombre (22/12/2026): los datos de AnalizadorMatch pasan a Futsal5Lab y los ficheros guardados se siguen leyendo
