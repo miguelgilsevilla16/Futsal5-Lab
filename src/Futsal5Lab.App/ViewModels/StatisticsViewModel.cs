@@ -407,6 +407,16 @@ namespace Futsal5Lab.App.ViewModels
 			LogItems = inBlock.Where (x => LogCategory == null || LogCategory == ALL_EVENTS || x.Category == LogCategory).ToList ();
 		}
 
+		/// <summary>Se pide añadir una jugada a la lista abierta en Análisis.</summary>
+		public event Action<Project, TimelineEvent> AddToList;
+
+		[CommunityToolkit.Mvvm.Input.RelayCommand]
+		void AddEventToList (EventLogRow row)
+		{
+			if (row?.Event != null)
+				AddToList?.Invoke (row.Project, row.Event);
+		}
+
 		[CommunityToolkit.Mvvm.Input.RelayCommand]
 		void OpenEvent (EventLogRow row)
 		{

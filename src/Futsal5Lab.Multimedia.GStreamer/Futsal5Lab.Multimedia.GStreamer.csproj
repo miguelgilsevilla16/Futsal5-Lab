@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Futsal5Lab.Multimedia.GStreamer.Tests" />
+    <InternalsVisibleTo Include="Futsal5Lab.App.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Futsal5Lab.Core/Futsal5Lab.Core.csproj" />

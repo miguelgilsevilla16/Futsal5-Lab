@@ -27,6 +27,14 @@ namespace Futsal5Lab.App.ViewModels
 		int fps = 25;
 		bool updating;
 		double? segmentStop;
+		readonly System.Collections.Generic.Queue<ClipSegment> queue = new System.Collections.Generic.Queue<ClipSegment> ();
+		double? rateBefore;
+
+		/// <summary>En espera enseñando un dibujo: el vídeo está parado pero sigue «reproduciendo».</summary>
+		public bool Holding { get; private set; }
+		public event Action HoldEnded;
+		/// <summary>Empieza un clip de la lista (null al terminar o interrumpirla).</summary>
+		public event Action<ClipSegment> ClipStarted;
 
 		public PlayerViewModel (Func<IPlayer> factory)
 		{
@@ -95,6 +103,9 @@ namespace Futsal5Lab.App.ViewModels
 		public void Close ()
 		{
 			timer.Stop ();
+			EndHold (false);
+			StopQueue ();
+			segmentStop = null;
 			player?.Dispose ();
 			player = null;
 			Loaded = Playing = false;
@@ -114,9 +125,11 @@ namespace Futsal5Lab.App.ViewModels
 			updating = true;
 			Position = player.CurrentTime.MSeconds;
 			updating = false;
-			if (segmentStop.HasValue && Position >= segmentStop.Value) {
+			// Si un dibujo ha parado el vídeo al actualizar la posición, el final del tramo espera a que se quite
+			if (!Holding && segmentStop.HasValue && Position >= segmentStop.Value) {
 				segmentStop = null;
-				player.Pause ();
+				if (!NextClip ())
+					player.Pause ();
 			}
 			Timecode = Format (Position);
 		}
@@ -126,7 +139,12 @@ namespace Futsal5Lab.App.ViewModels
 		{
 			if (!updating && player != null) {
 				segmentStop = null;
+				StopQueue ();
+				bool resume = Holding;
+				EndHold (false);
 				player.Seek (new Time ((int)value), true);
+				if (resume)
+					player.Play ();
 				Timecode = Format (value);
 			}
 		}
@@ -143,7 +161,13 @@ namespace Futsal5Lab.App.ViewModels
 		[RelayCommand (CanExecute = nameof (Loaded))]
 		void PlayPause ()
 		{
-			segmentStop = null;
+			if (Holding) {
+				EndHold (true);
+				return;
+			}
+			// Con una lista en marcha, pausar y seguir no la corta
+			if (rateBefore == null)
+				segmentStop = null;
 			if (player.Playing)
 				player.Pause ();
 			else
@@ -158,6 +182,80 @@ namespace Futsal5Lab.App.ViewModels
 			Position = start;
 			segmentStop = stop;
 			player.Play ();
+		}
+
+		/// <summary>Reproduce los clips uno detrás de otro, cada uno a su velocidad. Mover el vídeo a mano corta la lista.</summary>
+		public void PlayClips (System.Collections.Generic.IEnumerable<ClipSegment> clips)
+		{
+			if (player == null)
+				return;
+			EndHold (false);
+			StopQueue ();
+			foreach (var c in clips)
+				queue.Enqueue (c);
+			if (queue.Count == 0)
+				return;
+			rateBefore = Rate;
+			NextClip ();
+		}
+
+		bool NextClip ()
+		{
+			if (rateBefore == null)
+				return false;
+			if (queue.Count == 0) {
+				StopQueue ();
+				return false;
+			}
+			var c = queue.Dequeue ();
+			if (Rate != c.Rate)
+				Rate = c.Rate;
+			player.Seek (new Time ((int)c.StartMs), true);
+			updating = true;
+			Position = c.StartMs;
+			updating = false;
+			segmentStop = c.StartMs + c.DurationMs;
+			player.Play ();
+			ClipStarted?.Invoke (c);
+			return true;
+		}
+
+		/// <summary>Corta la lista en marcha (el vídeo no se para).</summary>
+		public void StopClips ()
+		{
+			if (rateBefore != null)
+				segmentStop = null;
+			StopQueue ();
+		}
+
+		void StopQueue ()
+		{
+			queue.Clear ();
+			if (rateBefore is not double r)
+				return;
+			rateBefore = null;
+			if (Rate != r)
+				Rate = r;
+			ClipStarted?.Invoke (null);
+		}
+
+		/// <summary>Para el vídeo un momento sin perder el tramo ni la lista en marcha (para enseñar un dibujo).</summary>
+		public void Hold ()
+		{
+			if (player == null || Holding)
+				return;
+			Holding = true;
+			player.Pause ();
+		}
+
+		public void EndHold (bool play)
+		{
+			if (!Holding)
+				return;
+			Holding = false;
+			HoldEnded?.Invoke ();
+			if (play)
+				player?.Play ();
 		}
 
 		/// <summary>Para pruebas: fuerza una lectura de la posición.</summary>

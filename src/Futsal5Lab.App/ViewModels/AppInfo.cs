@@ -19,6 +19,8 @@ namespace Futsal5Lab.App.ViewModels
 		public const string REPO = "miguelgilsevilla16/Futsal5-Lab";
 		public const string SOURCE_URL = "https://github.com/" + REPO;
 		public const string RELEASES_URL = SOURCE_URL + "/releases";
+		/// <summary>Buzón de sugerencias (formulario de Tally). Solo se le pasa la versión de la app.</summary>
+		public static string SuggestionsUrl => "https://tally.so/r/Z9JLR5?version=" + VersionText;
 		const string LATEST_API = "https://api.github.com/repos/" + REPO + "/releases/latest";
 
 		/// <summary>Versión de la app (1.0.0), la misma que pone el instalador.</summary>

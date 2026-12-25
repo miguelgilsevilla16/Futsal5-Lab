@@ -5,7 +5,7 @@
 ; accesos directos que el usuario haya quitado y abre la versión nueva.
 Unicode true
 !ifndef VERSION
-  !define VERSION "1.0.0"
+  !define VERSION "1.1.0"
 !endif
 !ifndef SRC
   !define SRC "/tmp/pub/Futsal5Lab"

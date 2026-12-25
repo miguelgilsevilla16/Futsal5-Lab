@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Versión (sin la v), p. ej. 1.0.0"
-        default: "1.0.0"
+        description: "Versión (sin la v), p. ej. 1.1.0"
+        default: "1.1.0"
       release:
         description: "Crear la release en borrador con el instalador"
         type: boolean
@@ -94,7 +94,7 @@ jobs:
       - name: Versión
         shell: pwsh
         run: |
-          $v = "1.0.0"
+          $v = "1.1.0"
           if ("${{ github.ref }}" -like "refs/tags/v*") { $v = "${{ github.ref_name }}".TrimStart("v") }
           if ("${{ inputs.version }}" -ne "") { $v = "${{ inputs.version }}" }
           "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8

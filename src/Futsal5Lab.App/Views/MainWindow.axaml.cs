@@ -304,6 +304,10 @@ namespace Futsal5Lab.App.Views
 								UpdateVideo (vm);
 						};
 				};
+				vm.PropertyChanged += (s, e) => {
+					if (e.PropertyName == nameof (MainWindowViewModel.SketchPlayback) && vm.SketchPlayback != null)
+						vm.SketchPlayback.PropertyChanged += (s4, e4) => UpdateVideo (vm);
+				};
 				if (vm.Player != null)
 					this.FindControl<VideoHost> ("Video").HandleCreated += h => vm.Player.WindowHandle = h;
 				Apply (vm);
@@ -314,7 +318,7 @@ namespace Futsal5Lab.App.Views
 		{
 			var v = this.FindControl<VideoHost> ("Video");
 			bool blocked = vm.Setup?.BlocksVideo == true || vm.Zone?.Asking == true || vm.Drawing?.IsOpen == true
-				|| vm.ShortcutsOpen || vm.Search?.IsOpen == true;
+				|| vm.ShortcutsOpen || vm.Search?.IsOpen == true || vm.SketchPlayback?.Image != null;
 			v.IsVisible = vm.Player?.Loaded == true && !blocked;
 			v.Width = blocked ? 1 : double.NaN;
 			v.Height = blocked ? 1 : double.NaN;

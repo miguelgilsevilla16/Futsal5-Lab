@@ -176,6 +176,8 @@ namespace Futsal5Lab.App.ViewModels
 		[ObservableProperty] PlayersViewModel players;
 		[ObservableProperty] ZoneViewModel zone;
 		[ObservableProperty] ClipExportViewModel clipExport;
+		[ObservableProperty] PlaylistsViewModel playlists;
+		[ObservableProperty] SketchPlaybackViewModel sketchPlayback;
 		[ObservableProperty] PeriodsViewModel periods;
 		[ObservableProperty] MatchClockViewModel clock;
 		[ObservableProperty] DrawingViewModel drawing;
@@ -243,6 +245,9 @@ namespace Futsal5Lab.App.ViewModels
 			System.IO.Directory.CreateDirectory (AppInfo.LogDir);
 			AppInfo.Open (AppInfo.LogDir);
 		}
+
+		[RelayCommand]
+		void SendSuggestion () => AppInfo.Open (AppInfo.SuggestionsUrl);
 
 		[RelayCommand]
 		void OpenLink (string target)
@@ -408,13 +413,13 @@ namespace Futsal5Lab.App.ViewModels
 		}
 
 		/// <summary>Fotograma del vídeo del partido en el instante indicado, o null si no se puede leer.</summary>
-		SkiaSharp.SKBitmap FrameAt (Futsal5Lab.Core.Store.Project p, int ms)
+		SkiaSharp.SKBitmap FrameAt (Futsal5Lab.Core.Store.Project p, int ms, bool full = false)
 		{
 			var path = p.Description.FileSet.FirstOrDefault ()?.FilePath;
 			if (FrameSourceFactory == null || path == null)
 				return null;
 			using var src = FrameSourceFactory (path);
-			return src.GetFrame (ms);
+			return full && src is Futsal5Lab.App.Scoreboard.GstFrameSource g ? g.GetFullFrame (ms) : src.GetFrame (ms);
 		}
 
 		/// <summary>Cierra el proyecto abierto (al eliminarlo: antes seguía abierto y cada cambio lo volvía a guardar).</summary>
@@ -430,6 +435,7 @@ namespace Futsal5Lab.App.ViewModels
 			Players = null;
 			Zone = null;
 			ClipExport = null;
+			DetachPlayback ();
 			Periods = null;
 			Clock = null;
 			Setup = null;
@@ -442,8 +448,17 @@ namespace Futsal5Lab.App.ViewModels
 			UpdateSetup ();
 		}
 
+		void DetachPlayback ()
+		{
+			SketchPlayback?.Detach ();
+			SketchPlayback = null;
+			Playlists?.Detach ();
+			Playlists = null;
+		}
+
 		void OnProjectOpened (Futsal5Lab.Core.Store.Project p)
 		{
+			DetachPlayback ();
 			Project = p;
 			// Partidos creados antes de existir las tarjetas: se añaden a su panel de fútbol sala
 			// Partidos creados antes de guardar el resultado en la ficha (la lista mostraba 0-0): se guarda al abrirlos
@@ -484,7 +499,20 @@ namespace Futsal5Lab.App.ViewModels
 				UpdateSetup ();
 			}, () => (int)(Player?.Position ?? 0), Push);
 			Zone = new ZoneViewModel (p, () => Timeline?.Selected ?? Tagging?.LastAdded, () => Projects.Save (p));
-			ClipExport = new ClipExportViewModel (p, () => Projects.Save (p));
+			ClipExport = new ClipExportViewModel (p, () => Projects.Save (p),
+				FrameSourceFactory == null ? null : ms => FrameAt (p, ms, full: true));
+			Playlists = new PlaylistsViewModel (p, Player, () => Timeline?.Selected, () => Projects.Save (p));
+			var pls = Playlists;
+			ClipExport.PropertyChanged += (s, e) => {
+				if (e.PropertyName == nameof (ClipExportViewModel.SavedPlaylists))
+					pls.Refresh ();
+			};
+			Statistics.AddToList += (proj, ev) => {
+				if (proj == Project && Playlists.Add (ev))
+					Status = Playlists.Message;
+			};
+			if (Player != null)
+				SketchPlayback = new SketchPlaybackViewModel (p, Player, ms => FrameAt (p, ms), () => Prefs.ShowSketches && IsAnalysis);
 			bool resume = false;
 			Tagging.EventAdded += (t, ms) => {
 				Zone.Refresh ();

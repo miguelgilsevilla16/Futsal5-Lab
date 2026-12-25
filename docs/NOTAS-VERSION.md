@@ -1,13 +1,25 @@
-# Futsal5 Lab 1.0.0
+# Futsal5 Lab 1.1.0
 
-Primera versión pública. Análisis de partidos de fútbol sala en Windows 10/11 de 64 bits.
+Análisis de partidos de fútbol sala en Windows 10/11 de 64 bits.
 
 ## Instalación
-1. Descarga `Futsal5Lab-1.0.0-setup-win64.exe` y ábrelo.
+1. Descarga `Futsal5Lab-1.1.0-setup-win64.exe` y ábrelo.
 2. Si el equipo no tiene GStreamer (el motor de vídeo), el instalador ofrece descargarlo e instalarlo (unos 500 MB).
 3. Abre Futsal5 Lab desde el escritorio o el menú Inicio.
 
 Windows puede avisar de que el instalador no está firmado («Windows protegió su PC»): pulsa «Más información» y «Ejecutar de todas formas».
+
+Si ya tienes la 1.0, instala encima: tus partidos y equipos se conservan. A partir de esta versión la app se actualiza sola con el botón «Actualizar».
+
+## Novedades de la 1.1
+- **Actualización con un clic** cuando salga una versión nueva.
+- **Listas de jugadas**: elige las acciones que quieras, ordénalas, míralas seguidas y expórtalas a un vídeo.
+- **Dibujos en el vídeo**: al pasar por un dibujo guardado, el vídeo se para 3 segundos y lo enseña. También en los clips exportados.
+- **Clips por jugador** en «Exportar clips».
+- **Evolución de la temporada**: gráfica y tabla para comparar los partidos de un equipo.
+- **Registro de eventos por minuto** en Estadísticas (con filtros y salto a la jugada), en el Excel (tabla dinámica) y en el PDF.
+- **Copias de seguridad automáticas** de partidos, equipos y plantillas, con restauración.
+- **Enviar sugerencia**: un formulario para mandarnos ideas o fallos.
 
 ## Qué incluye
 - Proyectos por partido con el vídeo, los equipos y la competición.

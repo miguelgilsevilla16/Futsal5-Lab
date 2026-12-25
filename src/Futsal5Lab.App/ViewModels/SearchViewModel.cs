@@ -77,6 +77,8 @@ namespace Futsal5Lab.App.ViewModels
 		[ObservableProperty] bool askZone = true;
 		/// <summary>Comprobar al abrir si hay una versión nueva publicada.</summary>
 		[ObservableProperty] bool checkUpdates = true;
+		/// <summary>Al reproducir, parar unos segundos en los dibujos guardados.</summary>
+		[ObservableProperty] bool showSketches = true;
 		/// <summary>Días entre copias de seguridad automáticas (0 = no).</summary>
 		[ObservableProperty] int backupEveryDays = 7;
 		/// <summary>Carpeta de las copias; vacía = la de por defecto.</summary>
@@ -99,7 +101,7 @@ namespace Futsal5Lab.App.ViewModels
 		{
 			base.OnPropertyChanged (e);
 			if (!loading && DataDir != null)
-				System.IO.File.WriteAllText (File, JsonConvert.SerializeObject (new { PauseOnTag, FollowPlayhead, DefaultZoom, AskZone, CheckUpdates, BackupEveryDays, BackupDir }, Formatting.Indented));
+				System.IO.File.WriteAllText (File, JsonConvert.SerializeObject (new { PauseOnTag, FollowPlayhead, DefaultZoom, AskZone, CheckUpdates, ShowSketches, BackupEveryDays, BackupDir }, Formatting.Indented));
 		}
 	}
 }

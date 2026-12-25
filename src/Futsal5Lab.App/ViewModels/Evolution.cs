@@ -33,7 +33,7 @@ namespace Futsal5Lab.App.ViewModels
 	/// <summary>Fila de la tabla de comparación: un valor por partido y la media.</summary>
 	public record EvolutionRow (string Name, List<int> Values, double Average)
 	{
-		public string AverageText => Average.ToString ("0.0");
+		public string AverageText => Average.ToString ("0.0", System.Globalization.CultureInfo.GetCultureInfo ("es-ES"));
 	}
 
 	/// <summary>Barra(s) de un partido en la gráfica.</summary>

@@ -1,6 +1,14 @@
 # Historial de versiones — Futsal5 Lab
 
-## 1.1.0 (en desarrollo)
+## 1.1.0 (25/12/2026)
+- Actualización con un clic: el aviso de versión nueva lleva «Actualizar» en la app instalada. Descarga el instalador, comprueba su SHA-256 con el `SHA256SUMS.txt` de la release, lo lanza en silencio (Windows pide permiso) y la app se vuelve a abrir. No repone accesos directos que el usuario haya quitado. La copia portable abre la página de descarga. La 1.0.0 solo avisa: el paso a la 1.1 es manual.
+- Listas de jugadas (panel izquierdo de Análisis): añadir el evento seleccionado, o cualquiera desde Estadísticas → Registro de eventos; ordenar, quitar, reproducir seguidas (cada una a su velocidad) y exportar. Son las mismas listas que en «Exportar clips».
+- «Exportar clips» se puede filtrar por jugador.
+- Dibujos guardados: al reproducir, el vídeo se para 3 s y enseña el dibujo (Espacio lo quita antes; se puede desactivar en Preferencias). En los vídeos exportados también, a resolución completa.
+- Temporada: evolución por partido de goles, tiros, pérdidas, recuperaciones, ABP, faltas o cualquier evento, con otro dato para comparar, media y tabla; hoja «Evolución» en el Excel. Las dos partes de un partido en dos vídeos cuentan como un partido.
+- Copias de seguridad automáticas de partidos, equipos y plantillas (cada semana por defecto; carpeta y frecuencia en Preferencias; se guardan las 10 últimas), «Copiar ahora» y restaurar. Antes de restaurar se guarda otra copia. Los vídeos no se copian.
+- «Enviar sugerencia» (barra inferior y Preferencias): abre un formulario en el navegador (Tally). Solo se pasa la versión de la app.
+- Corregido: los títulos de las jugadas de las listas guardadas salían vacíos en el vídeo exportado.
 - Registro de eventos por minuto. Excel: la hoja «Línea Temporal» añade tramo de 5 minutos y bloque (ataque, defensa, ABP…), y la nueva hoja «Eventos por minuto» es una tabla dinámica en la que se eligen arriba los eventos, el bloque o la parte, y cada tramo se despliega en minuto, evento y jugadores. PDF: dos páginas nuevas, «Registro de eventos por bloques» (una tabla por bloque) y «Todos los eventos por orden»; cada fila lleva el minuto de partido y el tiempo en el vídeo.
 - Estadísticas: nueva sección «Registro de eventos» con todos los eventos del partido por orden, filtros por bloque y por evento, y clic en una fila para ir a esa jugada en Análisis (queda seleccionada en la línea temporal y el vídeo salta a ella).
 

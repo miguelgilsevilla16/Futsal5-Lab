@@ -75,6 +75,8 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <ComboBox Name="ClipPlayerBox" AutomationProperties.Name="Jugador" HorizontalAlignment="Stretch" ItemsSource="{Binding PlayerChoices}" SelectedItem="{Binding Player}"/>
+                <CheckBox IsChecked="{Binding IncludeSketches}" IsVisible="{Binding HasSketches}" Content="Parar 3 s en los dibujos guardados"/>
                 <CheckBox IsChecked="{Binding SlowMotion}" Content="Cámara lenta (mitad de velocidad)"/>
                 <TextBlock Text="{Binding ClipsText}" FontWeight="SemiBold"/>
                 <DockPanel>
@@ -112,6 +114,7 @@
                 <TextBlock Classes="pane-title" Text="PREFERENCIAS"/>
                 <CheckBox IsChecked="{Binding Prefs.PauseOnTag}" Content="Pausar el vídeo al etiquetar"/>
                 <CheckBox IsChecked="{Binding Prefs.FollowPlayhead}" Content="La línea temporal sigue al cabezal"/>
+                <CheckBox IsChecked="{Binding Prefs.ShowSketches}" Content="Mostrar los dibujos guardados al reproducir"/>
                 <CheckBox IsChecked="{Binding Prefs.AskZone}" Content="Pedir la zona del campo al etiquetar"/>
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,8,0" Text="Zoom inicial (px/s)"/>
@@ -146,6 +149,7 @@
                   <Button Content="Código fuente" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="https://github.com/miguelgilsevilla16/Futsal5-Lab"/>
                   <Button Content="Licencia" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="LICENSE.txt"/>
                   <Button Content="Avisos de terceros" FontSize="11" Command="{Binding OpenLinkCommand}" CommandParameter="THIRD-PARTY-NOTICES.txt"/>
+                  <Button Name="SuggestionButton" Content="Enviar sugerencia" FontSize="11" Command="{Binding SendSuggestionCommand}" ToolTip.Tip="Abre un formulario en el navegador para enviar una idea o un fallo"/>
                   <Button Content="Registro de errores" FontSize="11" Command="{Binding OpenLogFolderCommand}"/>
                 </WrapPanel>
               </StackPanel>
@@ -172,12 +176,72 @@
               <TextBlock Classes="pane-title" Text="PROYECTO"/>
             </DockPanel>
           </Border>
+          <!-- Listas de jugadas: las mismas que salen en «Exportar clips» -->
+          <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0" Padding="8,6" Name="PlaylistsPane"
+                  IsVisible="{Binding Playlists, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <StackPanel Spacing="6" DataContext="{Binding Playlists}">
+              <TextBlock Classes="pane-title" Text="LISTAS DE JUGADAS"/>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Crear" FontSize="11" Margin="4,0,0,0" Command="{Binding CreateCommand}"/>
+                <TextBox Name="NewListName" Text="{Binding NewName}" Watermark="Nueva lista"/>
+              </DockPanel>
+              <DockPanel IsVisible="{Binding HasSelected}">
+                <Button DockPanel.Dock="Right" Content="{Binding DeleteLabel}" FontSize="11" Margin="4,0,0,0" Command="{Binding DeleteListCommand}"/>
+                <ComboBox Name="PlaylistBox" AutomationProperties.Name="Lista de jugadas" HorizontalAlignment="Stretch" ItemsSource="{Binding Lists}" SelectedItem="{Binding Selected}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="pl:Playlist"><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </DockPanel>
+              <Button Content="Añadir evento seleccionado" FontSize="11" HorizontalAlignment="Stretch" Command="{Binding AddSelectedCommand}"
+                      ToolTip.Tip="Añade a la lista el evento marcado en la línea temporal. También desde Estadísticas → Registro de eventos"/>
+              <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding IsEmptyList}" Text="Lista vacía: marca un evento en la línea temporal y añádelo."/>
+              <ScrollViewer MaxHeight="190" IsVisible="{Binding HasRows}">
+                <ItemsControl Name="PlaylistRows" ItemsSource="{Binding Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlaylistRow">
+                      <DockPanel Height="26">
+                        <Button DockPanel.Dock="Right" Classes="ic" AutomationProperties.Name="Quitar de la lista" ToolTip.Tip="Quitar de la lista"
+                                Command="{Binding $parent[ItemsControl].((vm:PlaylistsViewModel)DataContext).RemoveCommand}" CommandParameter="{Binding}"><svg:Svg Classes="icon" Path="/Assets/icons/x.svg"/></Button>
+                        <Button DockPanel.Dock="Right" Classes="ic" AutomationProperties.Name="Bajar" ToolTip.Tip="Bajar"
+                                Command="{Binding $parent[ItemsControl].((vm:PlaylistsViewModel)DataContext).DownCommand}" CommandParameter="{Binding}"><svg:Svg Classes="icon" Path="/Assets/icons/chevron-down.svg"/></Button>
+                        <Button DockPanel.Dock="Right" Classes="ic" AutomationProperties.Name="Subir" ToolTip.Tip="Subir"
+                                Command="{Binding $parent[ItemsControl].((vm:PlaylistsViewModel)DataContext).UpCommand}" CommandParameter="{Binding}">
+                          <svg:Svg Classes="icon" Path="/Assets/icons/chevron-down.svg" RenderTransform="rotate(180deg)"/></Button>
+                        <Button Padding="4,0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                AutomationProperties.Name="{Binding Title, StringFormat='Reproducir desde {0}'}" ToolTip.Tip="{Binding Title}"
+                                Command="{Binding $parent[ItemsControl].((vm:PlaylistsViewModel)DataContext).PlayRowCommand}" CommandParameter="{Binding}">
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Classes="secondary" FontSize="11" Margin="4,0,0,0" Text="{Binding Length}" VerticalAlignment="Center"/>
+                            <svg:Svg DockPanel.Dock="Left" Classes="icon" Path="/Assets/icons/play.svg" Margin="0,0,4,0" IsVisible="{Binding Current}"/>
+                            <TextBlock FontSize="11" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                          </DockPanel>
+                        </Button>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasRows}">
+                <Button Content="Reproducir lista" Classes="accent" FontSize="11" Command="{Binding PlayCommand}"/>
+                <Button Content="Exportar…" FontSize="11" DataContext="{Binding Selected}" Click="OnExportPlaylistClick" ToolTip.Tip="Exportar la lista a un vídeo MP4"/>
+              </StackPanel>
+              <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+              <StackPanel Spacing="4" DataContext="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ClipExport}">
+                <DockPanel IsVisible="{Binding Running, FallbackValue=False}">
+                  <Button DockPanel.Dock="Right" Content="Cancelar" FontSize="11" Margin="4,0,0,0" Command="{Binding CancelCommand}"/>
+                  <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" MinWidth="60"/>
+                </DockPanel>
+                <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <ScrollViewer>
           <StackPanel>
             <TextBlock Name="LeftPlaceholder" Classes="secondary" Margin="8" TextWrapping="Wrap" Text="Abra un proyecto para ver la ficha del partido."
                        IsVisible="{Binding ProjectSummary, Converter={x:Static ObjectConverters.IsNull}}"/>
             <TextBlock Margin="8" TextWrapping="Wrap" LineHeight="20" Text="{Binding ProjectSummary}"
                        IsVisible="{Binding ProjectSummary, Converter={x:Static ObjectConverters.IsNotNull}}"/>
           </StackPanel>
+          </ScrollViewer>
         </DockPanel>
       </Border>
       <GridSplitter Grid.Column="1" Grid.Row="0" ResizeDirection="Columns" Name="LeftSplitter"/>
@@ -268,6 +332,8 @@
           <Grid>
             <TextBlock Classes="secondary" Text="Sin vídeo" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Player.Loaded}"/>
             <v:VideoHost Name="Video" IsVisible="{Binding Player.Loaded}"/>
+            <!-- Dibujo guardado en este instante: ocupa el sitio del vídeo mientras está parado -->
+            <Image Name="SketchImage" Source="{Binding SketchPlayback.Image}" Stretch="Uniform" IsVisible="{Binding SketchPlayback.Image, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"/>
           </Grid>
         </Border>
       </DockPanel>
@@ -475,6 +541,8 @@
     <!-- Barra de estado -->
     <Border Grid.Row="2" Classes="pane" BorderBrush="{StaticResource AmBorderBrush}" BorderThickness="0,1,0,0">
       <DockPanel Margin="8,0" VerticalAlignment="Center">
+        <Button DockPanel.Dock="Right" Padding="8,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding SendSuggestionCommand}"
+                Content="Enviar sugerencia" ToolTip.Tip="Abre un formulario en el navegador para enviar una idea o un fallo"/>
         <Button DockPanel.Dock="Right" Name="ShortcutsButton" Padding="8,0" FontSize="{StaticResource AmFontSizeSmall}" Command="{Binding ToggleShortcutsCommand}"
                 Content="? Atajos de teclado" ToolTip.Tip="Ver las teclas de cada evento y los atajos de la aplicación"/>
         <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">

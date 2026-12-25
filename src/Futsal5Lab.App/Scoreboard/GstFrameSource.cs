@@ -43,6 +43,9 @@ namespace Futsal5Lab.App.Scoreboard
 			return img?.Value;
 		}
 
+		/// <summary>Fotograma a la resolución del vídeo (para exportarlo).</summary>
+		public SKBitmap GetFullFrame (int ms) => capturer.GetFrame (new Time (ms), true)?.Value;
+
 		public IEnumerable<SKBitmap> Sequence (int startMs, int count, int stepMs)
 		{
 			Reopen (stepMs);

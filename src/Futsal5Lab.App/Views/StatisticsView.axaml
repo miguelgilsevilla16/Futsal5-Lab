@@ -77,6 +77,7 @@
         <ItemsControl Name="LogList" ItemsSource="{Binding LogItems}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:EventLogRow">
+              <StackPanel Orientation="Horizontal">
               <Button Classes="row" Padding="0" Height="24" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0"
                       AutomationProperties.Name="{Binding Category, StringFormat='Ver {0} en el vídeo'}" ToolTip.Tip="Ver la jugada en Análisis"
                       Command="{Binding $parent[ItemsControl].((vm:StatisticsViewModel)DataContext).OpenEventCommand}" CommandParameter="{Binding}">
@@ -89,6 +90,11 @@
                   <TextBlock Grid.Column="5" Classes="secondary" Text="{Binding Zone}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </Grid>
               </Button>
+              <Button Classes="ic" AutomationProperties.Name="{Binding Category, StringFormat='Añadir {0} a la lista de jugadas'}" ToolTip.Tip="Añadir a la lista de jugadas abierta en Análisis"
+                      Command="{Binding $parent[ItemsControl].((vm:StatisticsViewModel)DataContext).AddEventToListCommand}" CommandParameter="{Binding}">
+                <svg:Svg Classes="icon" Path="/Assets/icons/list-plus.svg"/>
+              </Button>
+              </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

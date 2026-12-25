@@ -29,8 +29,10 @@ Tras las acciones de juego se abre la pista: haz clic donde ocurrió y en el jug
 - Con doble amarilla o roja, el jugador sale de la pista. Con crono, el equipo juega 2 minutos con uno menos, o hasta que marque el rival.
 
 ## 5. Ver y sacar los datos
-En **Estadísticas** tienes el resumen, los jugadores (minutos, +/−, valoración, tarjetas) y los quintetos. En **Registro de eventos** ves todas las acciones por minuto; filtra por bloque o por evento y pulsa una fila para ir a esa jugada en el vídeo. **Exportar Excel** y **Exportar PDF** guardan el informe completo. En **Temporada** se suman todos los partidos de una competición.
+En **Estadísticas** tienes el resumen, los jugadores (minutos, +/−, valoración, tarjetas) y los quintetos. En **Registro de eventos** ves todas las acciones por minuto; filtra por bloque o por evento y pulsa una fila para ir a esa jugada en el vídeo. **Exportar Excel** y **Exportar PDF** guardan el informe completo. En **Temporada** se suman todos los partidos de una temporada y se compara su evolución partido a partido.
+
+**Listas de jugadas.** En **Análisis**, a la izquierda: marca un evento en la línea temporal y pulsa **Añadir evento seleccionado** (o usa el botón de la lista en el registro de eventos). Ordénalas con las flechas y pulsa **Reproducir lista** o **Exportar…**. Con **Dibujar** guardas flechas y textos sobre un instante: el vídeo se para ahí 3 segundos al reproducir y al exportar.
 
 **Llevar un partido a otro ordenador.** En **Proyectos**, **Exportar…** guarda el partido en un fichero `.f5l` (el vídeo se copia aparte) e **Importar…** lo añade; también abre proyectos `.lgm` de LongoMatch. Si el vídeo no está en su sitio, **Buscar vídeo…** lo enlaza de nuevo.
 
-**Consejos.** El proyecto se guarda solo (abajo verás «✓ Guardado» con la hora). En ⚙ (arriba a la derecha) están las preferencias, la versión y el registro de errores. **? Atajos de teclado** (abajo a la derecha) muestra todas las teclas. F1, F3 y F4 ocultan los paneles para ver el vídeo más grande.
+**Consejos.** El proyecto se guarda solo (abajo verás «✓ Guardado» con la hora). En ⚙ (arriba a la derecha) están las preferencias, las copias de seguridad (automáticas cada semana), la versión y el registro de errores. ¿Una idea o un fallo? **Enviar sugerencia**, abajo a la derecha. **? Atajos de teclado** (abajo a la derecha) muestra todas las teclas. F1, F3 y F4 ocultan los paneles para ver el vídeo más grande.
