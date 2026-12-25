@@ -129,6 +129,7 @@ namespace Futsal5Lab.App.ViewModels
 			}
 			ConfirmingDelete = false;
 			project.Playlists.Remove (Selected);
+			Message = null;
 			save ();
 			Refresh ();
 		}

@@ -8,6 +8,7 @@
 - Temporada: evolución por partido de goles, tiros, pérdidas, recuperaciones, ABP, faltas o cualquier evento, con otro dato para comparar, media y tabla; hoja «Evolución» en el Excel. Las dos partes de un partido en dos vídeos cuentan como un partido.
 - Copias de seguridad automáticas de partidos, equipos y plantillas (cada semana por defecto; carpeta y frecuencia en Preferencias; se guardan las 10 últimas), «Copiar ahora» y restaurar. Antes de restaurar se guarda otra copia. Los vídeos no se copian.
 - «Enviar sugerencia» (barra inferior y Preferencias): abre un formulario en el navegador (Tally). Solo se pasa la versión de la app.
+- Corregido: los iconos se dibujaban casi negros sobre el fondo oscuro.
 - Corregido: los títulos de las jugadas de las listas guardadas salían vacíos en el vídeo exportado.
 - Registro de eventos por minuto. Excel: la hoja «Línea Temporal» añade tramo de 5 minutos y bloque (ataque, defensa, ABP…), y la nueva hoja «Eventos por minuto» es una tabla dinámica en la que se eligen arriba los eventos, el bloque o la parte, y cada tramo se despliega en minuto, evento y jugadores. PDF: dos páginas nuevas, «Registro de eventos por bloques» (una tabla por bloque) y «Todos los eventos por orden»; cada fila lleva el minuto de partido y el tiempo en el vídeo.
 - Estadísticas: nueva sección «Registro de eventos» con todos los eventos del partido por orden, filtros por bloque y por evento, y clic en una fila para ir a esa jugada en Análisis (queda seleccionada en la línea temporal y el vídeo salta a ella).

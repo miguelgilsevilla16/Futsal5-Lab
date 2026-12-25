@@ -269,6 +269,17 @@ namespace Tests.App
 				Assert.That (vm.Playlists.Rows [0].Title, Does.StartWith ("Córner"));
 				vm.Playlists.PlayCommand.Execute (null);
 				Dispatcher.UIThread.RunJobs ();
+				// Los iconos se ven sobre el fondo oscuro (el CSS del tema llega a las formas del SVG)
+				var remove = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants (w).OfType<Avalonia.Controls.Button> ()
+					.First (x => Avalonia.Automation.AutomationProperties.GetName (x) == "Quitar de la lista");
+				var at = Avalonia.VisualExtensions.TranslatePoint (remove, default, w).Value;
+				using (var ms = new MemoryStream ()) {
+					w.CaptureRenderedFrame ().Save (ms);
+					ms.Position = 0;
+					using var shot = SKBitmap.Decode (ms);
+					int light = Enumerable.Range (0, 24 * 24).Max (i => (int)shot.GetPixel ((int)at.X + i % 24, (int)at.Y + i / 24).Green);
+					Assert.That (light, Is.GreaterThan (120));
+				}
 				string shots = Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR");
 				if (!string.IsNullOrEmpty (shots))
 					w.CaptureRenderedFrame ()?.Save (Path.Combine (shots, "listas.png"));

@@ -59,7 +59,7 @@
   <Style Selector="svg|Svg.icon">
     <Setter Property="Width" Value="14"/>
     <Setter Property="Height" Value="14"/>
-    <Setter Property="Css" Value="svg { stroke: #999999; stroke-width: 1.75; }"/>
+    <Setter Property="Css" Value="* { stroke: #999999; stroke-width: 1.75; }"/>
   </Style>
 
   <!-- Botones -->
@@ -108,17 +108,17 @@
     <Setter Property="HorizontalContentAlignment" Value="Center"/>
   </Style>
   <Style Selector="Button.ic:pointerover svg|Svg.icon">
-    <Setter Property="Css" Value="svg { stroke: #E5E5E5; stroke-width: 1.75; }"/>
+    <Setter Property="Css" Value="* { stroke: #E5E5E5; stroke-width: 1.75; }"/>
   </Style>
   <Style Selector="Button.ic.on /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{StaticResource AmAccentDimBrush}"/>
     <Setter Property="BorderBrush" Value="{StaticResource AmAccentBrush}"/>
   </Style>
   <Style Selector="Button.ic.on svg|Svg.icon">
-    <Setter Property="Css" Value="svg { stroke: #E5E5E5; stroke-width: 1.75; }"/>
+    <Setter Property="Css" Value="* { stroke: #E5E5E5; stroke-width: 1.75; }"/>
   </Style>
   <Style Selector="Button.ic:disabled svg|Svg.icon">
-    <Setter Property="Css" Value="svg { stroke: #5F5F5F; stroke-width: 1.75; }"/>
+    <Setter Property="Css" Value="* { stroke: #5F5F5F; stroke-width: 1.75; }"/>
   </Style>
 
   <!-- Botón de etiquetado: fondo gris, franja de color de categoría (Border.bar), contador y atajo -->
