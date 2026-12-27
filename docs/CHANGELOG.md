@@ -1,5 +1,9 @@
 # Historial de versiones — Futsal5 Lab
 
+## 1.1.2 (27/12/2026)
+- Marcador: se recupera el cambio 20:00→19:59 aunque las cifras estén borrosas (los minutos y los segundos cambian casi lo mismo). Comprobado con un partido real: la app iba 1 s por encima desde el saque.
+- Botones «−1 s» y «+1 s»: corrigen el reloj desde el punto actual del vídeo (añaden o quitan un cambio de segundo).
+
 ## 1.1.1 (27/12/2026)
 - Marcador: los fotogramas para buscar y leer el reloj se decodifican con el procesador (`force-sw-decoders`), no con la gráfica, que obliga a traer cada fotograma de vuelta a la memoria. Si no hay decodificador por software se usa el que haya. Las ventanas y los candidatos de la búsqueda se leen a la vez y el análisis usa hasta 6 lectores. Resultado comprobado con un partido real de 47 min: mismos cambios de segundo, inicio y paradas. `reloj.log` anota cuánto tarda.
 - «Plantilla…» en Quinteto en pista: pone otra plantilla a un partido ya creado y conserva jugadas, cambios y reloj (mismo jugador por identificador, o por dorsal si aún era «Jugador N» o se llama igual; los que ya tienen algo marcado no se borran).

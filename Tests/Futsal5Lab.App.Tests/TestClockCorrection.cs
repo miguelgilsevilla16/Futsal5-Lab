@@ -49,5 +49,26 @@ namespace Tests.App
 			vm.ResumeHereCommand.Execute (null);
 			Assert.That (project.Scoreboard.Ticks, Is.EqualTo (new List<int> { 68963, 125663, 126663, 127663, 128663, 129663 }));
 		}
+
+		[Test]
+		public void OneSecondButtonsShiftTheClockFromThisPointOn ()
+		{
+			var project = new Project ();
+			project.Scoreboard = new ScoreboardInfo { StartMs = 10000, Ticks = new List<int> { 10000, 11000, 12000 } };
+			int now = 11500, saves = 0;
+			var vm = new MatchClockViewModel (project, () => now, () => saves++);
+			Assert.That (vm.Clock, Is.EqualTo ("19:58"));
+			vm.OneSecondLessCommand.Execute (null);
+			Assert.That (vm.Clock, Is.EqualTo ("19:57"));
+			vm.OneSecondMoreCommand.Execute (null);
+			vm.OneSecondMoreCommand.Execute (null);
+			Assert.That (vm.Clock, Is.EqualTo ("19:59"));
+			Assert.That (project.Scoreboard.Ticks, Is.EqualTo (new List<int> { 10000, 12000 }));
+			Assert.That (saves, Is.EqualTo (3));
+			// Antes del saque no hay nada que corregir
+			now = 2000;
+			vm.Update ();
+			Assert.That (vm.OneSecondLessCommand.CanExecute (null), Is.False);
+		}
 	}
 }

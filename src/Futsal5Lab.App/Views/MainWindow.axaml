@@ -294,6 +294,12 @@
             <Button AutomationProperties.Name="Reanuda aquí" Command="{Binding Clock.ResumeHereCommand}" ToolTip.Tip="Poner el vídeo en el fotograma donde el reloj vuelve a contar: corrige la reanudación de la parada que hay en ese punto">
               <TextBlock Text="Reanuda aquí" FontSize="11"/>
             </Button>
+            <Button Name="LessSecondButton" AutomationProperties.Name="Quitar un segundo al reloj" IsVisible="{Binding Clock.HasTicks}" Command="{Binding Clock.OneSecondLessCommand}" ToolTip.Tip="El marcador del vídeo pone un segundo menos que la app: corrige el reloj desde este punto">
+              <TextBlock Text="−1 s" FontSize="11"/>
+            </Button>
+            <Button Name="MoreSecondButton" AutomationProperties.Name="Añadir un segundo al reloj" IsVisible="{Binding Clock.HasTicks}" Command="{Binding Clock.OneSecondMoreCommand}" ToolTip.Tip="El marcador del vídeo pone un segundo más que la app: corrige el reloj desde este punto">
+              <TextBlock Text="+1 s" FontSize="11"/>
+            </Button>
           </WrapPanel>
         </Border>
         <!-- Guía para preparar el partido: desaparece cuando están los tres pasos -->

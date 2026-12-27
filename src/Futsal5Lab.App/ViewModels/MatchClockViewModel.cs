@@ -116,6 +116,9 @@ namespace Futsal5Lab.App.ViewModels
 			bool countdown = project.Scoreboard != null && !project.Scoreboard.NoClock;
 			int periodMs = MatchTime.PeriodMs (project);
 			var m = MatchTime.At (project, t);
+			HasTicks = countdown && project.Scoreboard.Ticks?.Count > 0;
+			CanNudge = HasTicks && m != null &&
+				!(MatchTime.Track (project, m.Start) is LastMinuteTrack track && t >= track.MinuteMs);
 			// Marcador del vídeo: antes del inicio de la parte el reloj se queda en 20:00.
 			// Marcar el inicio (cuando el reloj del pabellón empieza a correr) lo pone en marcha hacia atrás.
 			if (m == null) {
@@ -150,6 +153,45 @@ namespace Futsal5Lab.App.ViewModels
 			if (sb?.Ticks == null || sb.Ticks.Count == 0)
 				return;
 			sb.Ticks = ClockCorrection.FixResume (sb.Ticks, position ());
+			Update ();
+			changed ();
+		}
+
+		/// <summary>Hay cambios de segundo leídos del marcador: se ofrecen los botones −1 s / +1 s.</summary>
+		[ObservableProperty] bool hasTicks;
+
+		/// <summary>Se puede corregir en este punto (parte empezada y fuera del último minuto, que se mide aparte en décimas).</summary>
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor (nameof (OneSecondLessCommand), nameof (OneSecondMoreCommand))]
+		bool canNudge;
+
+		// Primer cambio de segundo que cuenta en la parte que empieza en start (mismo margen que SecondsElapsed)
+		static bool InPeriod (int tick, int start) => tick > start - LATE_MARK_MS;
+
+		/// <summary>El marcador del pabellón pone un segundo menos que la app: se añade un cambio en este punto.</summary>
+		[RelayCommand (CanExecute = nameof (CanNudge))]
+		void OneSecondLess () => Nudge ((ticks, start, t) => {
+			int i = ticks.BinarySearch (t);
+			ticks.Insert (i < 0 ? ~i : i, t);
+		});
+
+		/// <summary>El marcador pone un segundo más que la app: se quita el último cambio anterior a este punto.</summary>
+		[RelayCommand (CanExecute = nameof (CanNudge))]
+		void OneSecondMore () => Nudge ((ticks, start, t) => {
+			int i = ticks.FindLastIndex (k => k <= t);
+			if (i >= 0 && InPeriod (ticks [i], start))
+				ticks.RemoveAt (i);
+		});
+
+		void Nudge (Action<List<int>, int, int> fix)
+		{
+			int t = position ();
+			var m = MatchTime.At (project, t);
+			var ticks = project.Scoreboard?.Ticks?.OrderBy (k => k).ToList ();
+			if (m == null || ticks == null || !InPeriod (t, m.Start))
+				return;
+			fix (ticks, m.Start, t);
+			project.Scoreboard.Ticks = ticks;
 			Update ();
 			changed ();
 		}
