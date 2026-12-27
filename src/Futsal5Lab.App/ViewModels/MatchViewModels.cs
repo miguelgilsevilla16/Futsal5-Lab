@@ -115,6 +115,45 @@ namespace Futsal5Lab.App.ViewModels
 			Refresh ();
 		}
 
+		// --- Cambiar la plantilla del partido ---
+		/// <summary>Plantillas guardadas y cómo cargar una (las pone la ventana principal).</summary>
+		public Func<List<string>> RosterSource { get; set; }
+		public Func<string, Team> LoadRoster { get; set; }
+		public event Action RosterChanged;
+		[ObservableProperty] List<string> rosters = new List<string> ();
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor (nameof (ApplyRosterCommand))]
+		string roster;
+		[ObservableProperty] string rosterMessage;
+		public string RosterTitle => "PLANTILLA DE «" + (Visitor ? VisitorName : LocalName).ToUpper () + "»";
+		bool CanApplyRoster () => Roster != null;
+
+		public void OpenRosters ()
+		{
+			RosterMessage = null;
+			Rosters = RosterSource?.Invoke () ?? new List<string> ();
+			Roster = null;
+		}
+
+		[RelayCommand (CanExecute = nameof (CanApplyRoster))]
+		void ApplyRoster ()
+		{
+			var fresh = LoadRoster (Roster);
+			if (fresh.List.Count == 0) {
+				RosterMessage = "Esa plantilla no tiene jugadores.";
+				return;
+			}
+			CancelChange ();
+			Lineups.ReplaceRoster (project, Visitor, fresh);
+			changed ();
+			OnPropertyChanged (nameof (LocalName));
+			OnPropertyChanged (nameof (VisitorName));
+			OnPropertyChanged (nameof (RosterTitle));
+			Refresh ();
+			RosterChanged?.Invoke ();
+			RosterMessage = "Hecho: " + fresh.List.Count + " jugadores.";
+		}
+
 		/// <summary>false = equipo local, true = visitante.</summary>
 		[ObservableProperty] bool visitor;
 		/// <summary>Quinteto en pista en la posición del vídeo (panel lateral).</summary>
@@ -130,7 +169,11 @@ namespace Futsal5Lab.App.ViewModels
 		public string LocalName => project.LocalTeamTemplate?.TeamName ?? "Local";
 		public string VisitorName => project.VisitorTeamTemplate?.TeamName ?? "Visitante";
 
-		partial void OnVisitorChanged (bool value) => Refresh ();
+		partial void OnVisitorChanged (bool value)
+		{
+			OnPropertyChanged (nameof (RosterTitle));
+			Refresh ();
+		}
 
 		public static bool Has (TimelineEvent e, Player p) => e.Players != null && e.Players.Any (x => x.ID == p.ID);
 
@@ -180,7 +223,9 @@ namespace Futsal5Lab.App.ViewModels
 			// Sin el instante del vídeo: el texto solo se recalcula cuando cambia quién está en pista
 			bool afterExpulsion = penalties.Any (x => x.From <= t);
 			string count = court.Count + "/" + Expected + " en pista";
-			TargetText = PickingKeepers
+			TargetText = roster.Count == 0
+				? "Este partido no tiene jugadores de «" + (Visitor ? VisitorName : LocalName) + "». Pulse «Plantilla…» y elija una que los tenga."
+				: PickingKeepers
 				? "Porteros: pulse un jugador para poner o quitar la «P». «Porteros…» otra vez para terminar."
 				: !CourtFull
 					? afterExpulsion

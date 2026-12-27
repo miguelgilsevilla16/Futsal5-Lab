@@ -369,10 +369,24 @@ namespace Futsal5Lab.App.ViewModels
 		}
 
 		/// <summary>Guarda lo pendiente en los editores de plantillas (al salir de la sección o cerrar).</summary>
+		string templateError;
+
 		public void SavePendingTemplates ()
 		{
-			Teams?.SavePending ();
-			Dashboards?.SavePending ();
+			// El mensaje del editor solo se ve en su pantalla: si no se ha podido guardar, se dice donde se vaya
+			string err = Teams?.SavePending ();
+			if (err != null)
+				err = "La plantilla «" + Teams.SelectedName + "» no se ha guardado: " + err;
+			string err2 = Dashboards?.SavePending ();
+			if (err2 != null)
+				err = "El panel «" + Dashboards.SelectedName + "» no se ha guardado: " + err2;
+			if (err != null) {
+				ErrorNotice = templateError = err + " Corríjalo y pulse «Guardar».";
+			} else if (templateError != null) {
+				if (ErrorNotice == templateError)
+					ErrorNotice = null;
+				templateError = null;
+			}
 		}
 
 		partial void OnSectionChanging (Section value) => SavePendingTemplates ();
@@ -497,7 +511,15 @@ namespace Futsal5Lab.App.ViewModels
 				Projects.Save (p);
 				Timeline.Refresh ();
 				UpdateSetup ();
-			}, () => (int)(Player?.Position ?? 0), Push);
+			}, () => (int)(Player?.Position ?? 0), Push) {
+				RosterSource = () => Projects.Services.Teams.TemplatesNames,
+				LoadRoster = n => Projects.Services.Teams.Load (n)
+			};
+			Players.RosterChanged += () => {
+				Clock?.TeamsChanged ();
+				Statistics?.Refresh ();
+				Projects.Refresh ();
+			};
 			Zone = new ZoneViewModel (p, () => Timeline?.Selected ?? Tagging?.LastAdded, () => Projects.Save (p));
 			ClipExport = new ClipExportViewModel (p, () => Projects.Save (p),
 				FrameSourceFactory == null ? null : ms => FrameAt (p, ms, full: true));

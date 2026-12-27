@@ -1,5 +1,12 @@
 # Historial de versiones — Futsal5 Lab
 
+## 1.1.1 (27/12/2026)
+- Marcador: los fotogramas para buscar y leer el reloj se decodifican con el procesador (`force-sw-decoders`), no con la gráfica, que obliga a traer cada fotograma de vuelta a la memoria. Si no hay decodificador por software se usa el que haya. Las ventanas y los candidatos de la búsqueda se leen a la vez y el análisis usa hasta 6 lectores. Resultado comprobado con un partido real de 47 min: mismos cambios de segundo, inicio y paradas. `reloj.log` anota cuánto tarda.
+- «Plantilla…» en Quinteto en pista: pone otra plantilla a un partido ya creado y conserva jugadas, cambios y reloj (mismo jugador por identificador, o por dorsal si aún era «Jugador N» o se llama igual; los que ya tienen algo marcado no se borran).
+- Aviso al crear un partido, y en Quinteto en pista, si la plantilla no tiene jugadores.
+- Corregido: si una plantilla no se podía guardar (falta un dorsal o está repetido) solo se avisaba dentro de «Plantillas» y el partido se creaba sin jugadores. Ahora el aviso sale en cualquier pantalla.
+- Plantillas: una fila con solo el dorsal o el apellido se perdía sin avisar al guardar; ahora se avisa (o el apellido vale como nombre).
+
 ## 1.1.0 (25/12/2026)
 - Actualización con un clic: el aviso de versión nueva lleva «Actualizar» en la app instalada. Descarga el instalador, comprueba su SHA-256 con el `SHA256SUMS.txt` de la release, lo lanza en silencio (Windows pide permiso) y la app se vuelve a abrir. No repone accesos directos que el usuario haya quitado. La copia portable abre la página de descarga. La 1.0.0 solo avisa: el paso a la 1.1 es manual.
 - Listas de jugadas (panel izquierdo de Análisis): añadir el evento seleccionado, o cualquiera desde Estadísticas → Registro de eventos; ordenar, quitar, reproducir seguidas (cada una a su velocidad) y exportar. Son las mismas listas que en «Exportar clips».

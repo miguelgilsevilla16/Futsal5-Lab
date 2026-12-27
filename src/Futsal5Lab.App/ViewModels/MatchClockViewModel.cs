@@ -56,6 +56,14 @@ namespace Futsal5Lab.App.ViewModels
 		public Avalonia.Media.Imaging.Bitmap LocalShield => localShield ??= Images.ToBitmap (project.LocalTeamTemplate?.Shield);
 		public Avalonia.Media.Imaging.Bitmap VisitorShield => visitorShield ??= Images.ToBitmap (project.VisitorTeamTemplate?.Shield);
 
+		/// <summary>Ha cambiado la plantilla de un equipo: nombre y escudo.</summary>
+		public void TeamsChanged ()
+		{
+			localShield = visitorShield = null;
+			foreach (string n in new [] { nameof (LocalName), nameof (VisitorName), nameof (LocalShield), nameof (VisitorShield) })
+				OnPropertyChanged (n);
+		}
+
 		Timer StopTimer => project.Timers.FirstOrDefault (t => t.Name == STOPS);
 
 		public static int PlayTime (int start, int t, IEnumerable<(int Start, int Stop)> stops) => MatchTime.PlayTime (start, t, stops);

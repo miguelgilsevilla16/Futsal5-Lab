@@ -551,7 +551,8 @@ namespace Futsal5Lab.App.ViewModels
 			// Sin dorsal propuesto: lo escribe el usuario
 			var blank = new PlayerRow { IsNew = true, Name = "", Number = null };
 			blank.PropertyChanged += (s, e) => {
-				if (e.PropertyName != nameof (PlayerRow.Name) || !blank.IsNew || string.IsNullOrWhiteSpace (blank.Name))
+				// También con solo el dorsal o el apellido: antes esa fila se perdía sin avisar
+				if (!blank.IsNew || (string.IsNullOrWhiteSpace (blank.Name) && string.IsNullOrWhiteSpace (blank.LastName) && blank.Number == null))
 					return;
 				blank.IsNew = false;
 				AddBlankRow ();
@@ -634,9 +635,14 @@ namespace Futsal5Lab.App.ViewModels
 
 		protected override string ApplyRows ()
 		{
-			var rows = Rows.Where (r => !r.IsNew).ToList ();
-			if (rows.Any (r => string.IsNullOrWhiteSpace (r.Name)))
-				return "Hay un jugador sin nombre.";
+			var rows = Rows.Where (r => !r.IsNew && !(r.Player == null && r.Number == null && string.IsNullOrWhiteSpace (r.Name) && string.IsNullOrWhiteSpace (r.LastName))).ToList ();
+			foreach (var r in rows.Where (r => string.IsNullOrWhiteSpace (r.Name) && !string.IsNullOrWhiteSpace (r.LastName))) {
+				r.Name = r.LastName;
+				r.LastName = "";
+			}
+			var noName = rows.FirstOrDefault (r => string.IsNullOrWhiteSpace (r.Name));
+			if (noName != null)
+				return "Hay un jugador sin nombre" + (noName.Number == null ? "." : " (dorsal " + noName.Number + ").");
 			var noNumber = rows.FirstOrDefault (r => r.Number == null);
 			if (noNumber != null)
 				return "Falta el dorsal de «" + noNumber.Name.Trim () + "».";

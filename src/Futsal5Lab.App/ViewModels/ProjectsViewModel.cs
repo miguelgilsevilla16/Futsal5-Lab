@@ -75,6 +75,18 @@ namespace Futsal5Lab.App.ViewModels
 		[ObservableProperty] DateTime? matchDate = DateTime.Today;
 		[ObservableProperty] string dashboard;
 		[ObservableProperty] string homeTeam;
+		/// <summary>Aviso al crear: la plantilla elegida no tiene jugadores.</summary>
+		[ObservableProperty] string homeTeamWarning;
+		partial void OnHomeTeamChanged (string value)
+		{
+			HomeTeamWarning = null;
+			try {
+				if (value != null && services.Teams.Load (value).List.Count == 0)
+					HomeTeamWarning = "La plantilla «" + value + "» no tiene jugadores. Añádalos en «Plantillas» antes de crear el partido.";
+			} catch (Exception ex) {
+				Futsal5Lab.Core.Common.Log.Exception (ex);
+			}
+		}
 		[ObservableProperty] string awayTeam;
 		/// <summary>Qué contiene el vídeo: 0 = partido completo, 1 = solo 1ª parte, 2 = solo 2ª parte.</summary>
 		[ObservableProperty]
@@ -180,6 +192,7 @@ namespace Futsal5Lab.App.ViewModels
 			var names = TeamNames;
 			var own = names.Where (n => !services.Teams.IsSystem (n)).ToList ();
 			// Dentro de un equipo: su plantilla; si aún no tiene, la genérica (no la de otro equipo)
+			OnHomeTeamChanged (HomeTeam); // puede haberse rellenado desde la última vez
 			HomeTeam = HomeTeam ?? (ActiveTeam?.Roster != null && names.Contains (ActiveTeam.Roster) ? ActiveTeam.Roster : null)
 				?? (ActiveTeam != null ? names.FirstOrDefault (n => services.Teams.IsSystem (n) && !n.Contains ("visitante", StringComparison.OrdinalIgnoreCase)) : null)
 				?? own.FirstOrDefault () ?? names.FirstOrDefault ();

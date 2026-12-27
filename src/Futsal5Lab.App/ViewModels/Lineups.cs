@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Futsal5Lab.Core.Common;
 using Futsal5Lab.Core.Store;
+using Futsal5Lab.Core.Store.Templates;
 
 namespace Futsal5Lab.App.ViewModels
 {
@@ -162,6 +163,71 @@ namespace Futsal5Lab.App.ViewModels
 				EventType = p.SubstitutionsEventType, Team = Side (visitor), EventTime = new Time (t),
 				In = on ? null : player, Out = on ? player : null, Reason = SubstitutionReason.PlayersSubstitution
 			});
+		}
+
+		/// <summary>
+		/// Cambia la plantilla de un partido ya creado sin perder lo marcado. Un jugador sigue siendo el mismo si es el mismo de
+		/// la plantilla, o si coincide el dorsal y se llama igual o aún era «Jugador N». Los que ya no están pero tienen algo
+		/// marcado se conservan.
+		/// </summary>
+		public static void ReplaceRoster (Project p, bool visitor, Team fresh)
+		{
+			var team = visitor ? p.VisitorTeamTemplate : p.LocalTeamTemplate;
+			var old = team.List.ToList ();
+			bool Generic (Player x) => System.Text.RegularExpressions.Regex.IsMatch ((x.Name ?? "").Trim (), @"^(Jugador|Player) \d+$") && string.IsNullOrWhiteSpace (x.LastName);
+			string Full (Player x) => (x.Name + " " + x.LastName).Trim ();
+			var list = new List<Player> ();
+			var now = new Dictionary<Guid, Player> ();
+			var pending = fresh.List.ToList ();
+			void Match (Func<Player, Player, bool> same)
+			{
+				foreach (var f in pending.ToList ()) {
+					var o = old.FirstOrDefault (x => same (x, f));
+					if (o == null)
+						continue;
+					old.Remove (o);
+					pending.Remove (f);
+					now [f.ID] = o;
+				}
+			}
+			Match ((o, f) => o.ID == f.ID);
+			Match ((o, f) => o.Number == f.Number && (Generic (o) || string.Equals (Full (o), Full (f), StringComparison.OrdinalIgnoreCase)));
+			foreach (var f in fresh.List) {
+				if (!now.TryGetValue (f.ID, out var o)) {
+					list.Add (f);
+					continue;
+				}
+				Copy (f, o);
+				list.Add (o);
+			}
+			var inEvents = p.Timeline.SelectMany (e => (e.Players ?? new List<Player> ())
+				.Concat (e is SubstitutionEvent s ? new [] { s.In, s.Out } : new Player [0])).Where (x => x != null).ToList ();
+			list.AddRange (old.Where (o => inEvents.Any (x => x.ID == o.ID)));
+			// Los eventos llevan su propia referencia al jugador: mismo nombre y dorsal que en la plantilla
+			foreach (var x in inEvents) {
+				var m = list.FirstOrDefault (l => l.ID == x.ID);
+				if (m != null && !ReferenceEquals (m, x))
+					Copy (m, x);
+			}
+			team.List.Clear ();
+			team.List.AddRange (list);
+			team.TeamName = fresh.TeamName;
+			team.Shield = fresh.Shield;
+			if (p.Description != null) {
+				if (visitor)
+					p.Description.VisitorName = fresh.TeamName;
+				else
+					p.Description.LocalName = fresh.TeamName;
+			}
+		}
+
+		static void Copy (Player from, Player to)
+		{
+			to.Number = from.Number;
+			to.Name = from.Name;
+			to.LastName = from.LastName;
+			to.Position = from.Position;
+			to.Photo = from.Photo;
 		}
 
 		/// <summary>Tiempo de partido acumulado (ms) en t: 0 antes del saque de la 1ª parte, 20:00 al empezar la 2ª…</summary>

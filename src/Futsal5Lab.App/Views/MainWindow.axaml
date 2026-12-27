@@ -421,7 +421,7 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <StackPanel Orientation="Horizontal" Spacing="6">
+                  <WrapPanel ItemSpacing="6" LineSpacing="4">
                     <Button Name="StartChangeButton" Classes="accent" Content="Marcar cambio" IsEnabled="{Binding Players.CanStartChange}"
                             Command="{Binding Players.StartChangeCommand}" ToolTip.ShowOnDisabled="True"
                             ToolTip.Tip="Elija quién sale (en pista) y quién entra (banquillo) en la posición actual del vídeo. Se activa con el quinteto inicial completo (5 en pista)."/>
@@ -429,7 +429,20 @@
                                   ToolTip.Tip="Marcar quién es portero en este partido (la «P» del botón)"/>
                     <Button AutomationProperties.Name="{Binding Players.ExpandText}" Name="ExpandPlayersButton" Content="{Binding Players.ExpandText}" FontSize="11" Command="{Binding Players.ToggleExpandedCommand}"
                             IsVisible="{Binding Players.CourtFull}" ToolTip.Tip="Mostrar u ocultar los jugadores en pista y en el banquillo"/>
-                  </StackPanel>
+                    <Button Name="RosterButton" Content="Plantilla…" FontSize="11" ToolTip.Tip="Usar otra plantilla en este partido sin perder lo marcado">
+                      <Button.Flyout>
+                        <Flyout Placement="Left" Opened="OnRosterFlyoutOpened">
+                          <StackPanel Spacing="8" Width="250" DataContext="{Binding Players}">
+                            <TextBlock Classes="pane-title" Text="{Binding RosterTitle}"/>
+                            <TextBlock Classes="secondary" FontSize="11" TextWrapping="Wrap" Text="Cada partido guarda la plantilla que tenía al crearlo. Aquí puede ponerle otra; las jugadas, los cambios y el reloj se conservan."/>
+                            <ComboBox Name="RosterBox" AutomationProperties.Name="Plantilla" HorizontalAlignment="Stretch" ItemsSource="{Binding Rosters}" SelectedItem="{Binding Roster}" PlaceholderText="Elija una plantilla"/>
+                            <Button Classes="accent" HorizontalAlignment="Right" Content="Usar en este partido" Command="{Binding ApplyRosterCommand}"/>
+                            <TextBlock FontSize="11" TextWrapping="Wrap" Text="{Binding RosterMessage}" IsVisible="{Binding RosterMessage, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                          </StackPanel>
+                        </Flyout>
+                      </Button.Flyout>
+                    </Button>
+                  </WrapPanel>
                   <Border Name="ChangeBar" IsVisible="{Binding Players.Changing}" Background="{StaticResource AmControlBrush}" CornerRadius="3" Padding="6">
                     <StackPanel Spacing="6">
                       <!-- Alto fijo de dos líneas: si el texto cambia de una a dos líneas, los jugadores de arriba no saltan bajo el ratón -->

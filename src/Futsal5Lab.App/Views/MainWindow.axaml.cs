@@ -66,6 +66,8 @@ namespace Futsal5Lab.App.Views
 			("TabTeams", Section.Teams), ("TabStatistics", Section.Statistics), ("TabSeason", Section.Season),
 		};
 
+		void OnRosterFlyoutOpened (object sender, System.EventArgs e) => (DataContext as MainWindowViewModel)?.Players?.OpenRosters ();
+
 		async void OnBackupDirClick (object sender, RoutedEventArgs e)
 		{
 			if (DataContext is not MainWindowViewModel vm || TopLevel.GetTopLevel (this) is not TopLevel top)

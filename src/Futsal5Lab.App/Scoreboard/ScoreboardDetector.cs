@@ -226,12 +226,19 @@ namespace Futsal5Lab.App.Scoreboard
 			var windows = Windows (durationMs);
 			var votes = new List<(Box Box, int Score, int W, int H, int Start)> ();
 			var tops = new List<(double X, double Y)> ();
-			int total = windows.Sum (w => w.Frames), before = 0;
-			foreach (var (start, frames) in windows) {
-				int b0 = before;
-				var sub = progress == null ? null : new Progress<double> (v => progress.Report ((b0 + v * frames) / total));
-				var list = Grab (make, own, start, frames, STEP_MS, g => g, 1, sub, ct).Where (g => g != null).ToList ();
-				before += frames;
+			int total = windows.Sum (w => w.Frames), read = 0;
+			// Las ventanas se leen a la vez (un lector por ventana) y después se miran en orden
+			var grabbed = new List<Gray> [windows.Count];
+			var parallel = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = Math.Max (1, workers), CancellationToken = ct };
+			System.Threading.Tasks.Parallel.For (0, windows.Count, parallel, i => {
+				grabbed [i] = Grab (make, own, windows [i].Start, windows [i].Frames, STEP_MS, g => {
+					progress?.Report (0.8 * System.Threading.Interlocked.Increment (ref read) / total);
+					return g;
+				}, 1, null, ct).Where (g => g != null).ToList ();
+			});
+			for (int win = 0; win < windows.Count; win++) {
+				int start = windows [win].Start;
+				var list = grabbed [win];
 				if (list.Count < 9 || list.Any (g => g.W != list [0].W || g.H != list [0].H))
 					continue;
 				var hits = PulseBlocks (list, out int bw, out int bh);
@@ -244,7 +251,6 @@ namespace Futsal5Lab.App.Scoreboard
 					var t = regs [0].Box;
 					double cx = (t.X + t.W / 2.0) / bw, cy = (t.Y + t.H / 2.0) / bh;
 					if (tops.Any (o => Math.Abs (o.X - cx) < 0.02 && Math.Abs (o.Y - cy) < 0.03)) {
-						progress?.Report (1);
 						break;
 					}
 					tops.Add ((cx, cy));
@@ -289,7 +295,10 @@ namespace Futsal5Lab.App.Scoreboard
 						return 0;
 					}
 				}
-				foreach (var c in ranked.Take (4)) {
+				var top = ranked.Take (4).ToList ();
+				var checkedZones = new (ScoreboardInfo Zone, int Ticks) [top.Count];
+				System.Threading.Tasks.Parallel.For (0, top.Count, parallel, i => {
+					var c = top [i];
 					var cand = ToInfo (c [0]);
 					int ticks = Count (cand, c [0].Start);
 					// Zona amplia con mucho fondo (LED borroso, pared clara): se prueba solo la zona de los segundos
@@ -303,11 +312,13 @@ namespace Futsal5Lab.App.Scoreboard
 						}
 					}
 					Log?.Invoke ("candidato " + c [0].Box + " x" + c.Sum (x => x.Score) + ": " + ticks + " cambios de segundo (" + (int)(cand.X * videoWidth) + "," + (int)(cand.Y * videoHeight) + " " + (int)(cand.W * videoWidth) + "x" + (int)(cand.H * videoHeight) + ")");
+					checkedZones [i] = (cand, ticks);
+				});
+				foreach (var (zone, ticks) in checkedZones)
 					if (ticks > bestTicks) {
 						bestTicks = ticks;
-						info = cand;
+						info = zone;
 					}
-				}
 				// Ningún candidato cambia cada segundo: mejor pedir que se dibuje que proponer una zona que no es el reloj
 				if (verified && bestTicks < 3)
 					return null;

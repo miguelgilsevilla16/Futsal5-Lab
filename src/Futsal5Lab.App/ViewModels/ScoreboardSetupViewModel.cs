@@ -89,7 +89,7 @@ namespace Futsal5Lab.App.ViewModels
 
 		partial void OnScanTextChanged (string value) => OnPropertyChanged (nameof (IsScanning));
 
-		static int Workers => Math.Clamp (Environment.ProcessorCount / 2, 2, 4);
+		static int Workers => Math.Clamp (Environment.ProcessorCount / 2, 2, 6);
 
 		int DurationMs => Math.Max (1, project.Description.FileSet.FirstOrDefault ()?.Duration?.MSeconds ?? 1);
 
@@ -255,6 +255,7 @@ namespace Futsal5Lab.App.ViewModels
 				int vw = (int)file.VideoWidth, vh = (int)file.VideoHeight;
 				ScoreboardDetector.Log ??= WriteLog;
 				WriteLog ("analizando " + FilePath + " (" + vw + "x" + vh + ", " + DurationMs + " ms)");
+				var time = System.Diagnostics.Stopwatch.StartNew ();
 				var res = await Task.Run (() => {
 					using var probe = factory (FilePath);
 					if (probe is not ICropSource || vw <= 0 || vh <= 0)
@@ -277,6 +278,7 @@ namespace Futsal5Lab.App.ViewModels
 					var o = ScoreboardDetector.ScanClock (() => factory (FilePath), true, info, DurationMs, Workers, prog, ct);
 					return (o.Stops, o.StartMs, (List<int>)null, (List<int>)null, (List<LastMinuteTrack>)null);
 				}, ct);
+				WriteLog ("análisis en " + (int)time.Elapsed.TotalSeconds + " s con " + Workers + " lectores (" + Environment.ProcessorCount + " hilos)");
 				ct.ThrowIfCancellationRequested ();
 				if (project.Scoreboard != info)
 					return;

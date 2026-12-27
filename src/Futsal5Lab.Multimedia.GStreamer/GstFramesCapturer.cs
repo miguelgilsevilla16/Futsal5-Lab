@@ -42,7 +42,24 @@ namespace Futsal5Lab.Multimedia.GStreamer
 		/// Abre el vídeo. Con sampleStepMs > 0 se descartan antes de convertirlos los fotogramas que sobran, de modo que
 		/// <see cref="Sequence"/> lee un tramo seguido sin buscar cada fotograma (buscar es lo más lento en vídeos largos).
 		/// </summary>
-		public bool Open (string uri, int sampleStepMs)
+		public bool Open (string uri, int sampleStepMs) => WithSoftwareFirst (flags => Open (uri, sampleStepMs, flags));
+
+		// Leer fotogramas para analizarlos es mucho más rápido con el procesador: con la gráfica hay que traer cada
+		// fotograma de vuelta a la memoria (en portátiles con gráfica integrada, unas 10 veces más lento).
+		const string HARDWARE = "video", SOFTWARE = "video+force-sw-decoders";
+
+		/// <summary>Abre con decodificador por software; si no lo hay para ese vídeo, con el que haya.</summary>
+		bool WithSoftwareFirst (Func<string, bool> open)
+		{
+			try {
+				if (open (SOFTWARE))
+					return true;
+			} catch (GstException) {
+			}
+			return open (HARDWARE);
+		}
+
+		bool Open (string uri, int sampleStepMs, string flags)
 		{
 			SampleStepMs = sampleStepMs;
 			Close ();
@@ -52,7 +69,7 @@ namespace Futsal5Lab.Multimedia.GStreamer
 				throw new GstException ("playbin is not available");
 			Native.g_object_ref_sink (pipeline);
 			Native.gst_util_set_object_arg (pipeline, "uri", Gst.ToUri (uri));
-			Native.gst_util_set_object_arg (pipeline, "flags", "video");
+			Native.gst_util_set_object_arg (pipeline, "flags", flags);
 
 			IntPtr sinkBin = Native.gst_parse_bin_from_description (
 				                 (sampleStepMs > 0 ? "videorate drop-only=true ! video/x-raw,framerate=" + (sampleStepMs >= 1000 ? "1/" + sampleStepMs / 1000 : (1000 / sampleStepMs) + "/1") + " ! " : "") +
@@ -158,7 +175,10 @@ namespace Futsal5Lab.Multimedia.GStreamer
 		/// El recorte se hace en GStreamer antes de convertir, así no se convierte ni se copia el fotograma completo.
 		/// left/top/width/height en píxeles nativos; se ajustan a pares (vídeo YUV 4:2:0).
 		/// </summary>
-		public bool OpenCrop (string uri, int left, int top, int width, int height, int videoWidth, int videoHeight, int stepMs)
+		public bool OpenCrop (string uri, int left, int top, int width, int height, int videoWidth, int videoHeight, int stepMs) =>
+			WithSoftwareFirst (flags => OpenCrop (uri, left, top, width, height, videoWidth, videoHeight, stepMs, flags));
+
+		bool OpenCrop (string uri, int left, int top, int width, int height, int videoWidth, int videoHeight, int stepMs, string flags)
 		{
 			Close ();
 			SampleStepMs = stepMs;
@@ -174,7 +194,7 @@ namespace Futsal5Lab.Multimedia.GStreamer
 				throw new GstException ("playbin is not available");
 			Native.g_object_ref_sink (pipeline);
 			Native.gst_util_set_object_arg (pipeline, "uri", Gst.ToUri (uri));
-			Native.gst_util_set_object_arg (pipeline, "flags", "video");
+			Native.gst_util_set_object_arg (pipeline, "flags", flags);
 			IntPtr sinkBin = Native.gst_parse_bin_from_description (
 				"videorate drop-only=true ! video/x-raw,framerate=" + (1000 / stepMs) + "/1 ! videoconvert ! " +
 				"videocrop left=" + left + " top=" + top + " right=" + right + " bottom=" + bottom + " ! " +

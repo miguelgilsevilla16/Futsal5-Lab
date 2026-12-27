@@ -98,6 +98,7 @@
           <StackPanel Grid.Column="2" Spacing="4"><TextBlock Classes="secondary" Text="Visitante"/>
             <ComboBox ItemsSource="{Binding TeamNames}" SelectedItem="{Binding AwayTeam}" HorizontalAlignment="Stretch"/></StackPanel>
         </Grid>
+        <TextBlock Name="HomeTeamWarning" FontSize="11" TextWrapping="Wrap" Foreground="#D99A3D" Text="{Binding HomeTeamWarning}" IsVisible="{Binding HomeTeamWarning, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         <Grid ColumnDefinitions="*,4,110" Margin="0,4,0,0">
           <StackPanel Spacing="4"><TextBlock Classes="secondary" Text="El vídeo es"/>
             <ComboBox ItemsSource="{x:Static vm:ProjectsViewModel.VideoParts}" SelectedIndex="{Binding VideoPart}" HorizontalAlignment="Stretch"/></StackPanel>

@@ -242,6 +242,94 @@ namespace Tests.App
 		}
 
 		[AvaloniaTest]
+		public void RosterOfAnExistingMatchCanBeReplaced ()
+		{
+			string dir = Path.Combine (Path.GetTempPath (), "am-ro-" + Guid.NewGuid ().ToString ("N"));
+			try {
+				var fake = new FakePlayer ();
+				var projects = new ProjectsViewModel (new AppServices (dir), f => new MediaFile { FilePath = f, Duration = new Time (600000), Fps = 25, HasVideo = true });
+				var player = new PlayerViewModel (() => fake);
+				var vm = new MainWindowViewModel (projects, player);
+				var w = new MainWindow { DataContext = vm, Width = 1366, Height = 768 };
+				w.Show ();
+				projects.VideoPath = "/videos/partido.mp4";
+				projects.CreateCommand.Execute (null);
+				void Pick (int n) => vm.Players.ToggleCommand.Execute (vm.Players.Chips.Single (c => c.Player.Number == n));
+				Pick (7);
+				Pick (12);
+				var seven = vm.Players.CourtChips.First (c => c.Player.Number == 7).Player.ID;
+
+				// Plantilla creada después del partido, con menos jugadores
+				var t = new Futsal5Lab.Core.Store.Templates.Team { Name = "Juvenil", TeamName = "Juvenil A" };
+				t.List.Clear ();
+				foreach (int n in new [] { 1, 4, 5, 7, 9, 10 })
+					t.List.Add (new Player { Number = n, Name = "Nombre" + n, Position = n == 1 ? Lineups.GOALKEEPER : "" });
+				projects.Services.Teams.Save (t);
+				vm.Players.OpenRosters ();
+				Assert.That (vm.Players.Rosters, Does.Contain ("Juvenil"));
+				Assert.That (vm.Players.ApplyRosterCommand.CanExecute (null), Is.False);
+				vm.Players.Roster = "Juvenil";
+				vm.Players.ApplyRosterCommand.Execute (null);
+
+				Assert.That (vm.Players.CourtChips.Select (c => c.Player.ID), Does.Contain (seven), "sigue en pista");
+				Assert.That (vm.Players.CourtChips.First (c => c.Player.ID == seven).Player.Name, Is.EqualTo ("Nombre7"));
+				Assert.That (vm.Players.Chips.Select (c => c.Player.Number), Is.EqualTo (new [] { 1, 4, 5, 7, 9, 10, 12 }), "el 12 estaba marcado: se conserva");
+				Assert.That (vm.Clock.LocalName, Is.EqualTo ("Juvenil A"));
+				foreach (int n in new [] { 1, 4, 5 })
+					Pick (n);
+				Assert.That (vm.Players.CourtFull, Is.True);
+				var saved = projects.Services.DB.GetProject (vm.Project.ID);
+				Assert.That (Lineups.OnCourt (saved, false, 0).Select (p => p.Name), Is.EquivalentTo (new [] { "Nombre7", "Jugador 12", "Nombre1", "Nombre4", "Nombre5" }));
+
+				// Plantilla vacía: se avisa en vez de dejar el partido sin jugadores
+				projects.Services.Teams.Save (new Futsal5Lab.Core.Store.Templates.Team { Name = "Vacía", TeamName = "Vacía", List = new List<Player> () });
+				vm.Players.OpenRosters ();
+				vm.Players.Roster = "Vacía";
+				vm.Players.ApplyRosterCommand.Execute (null);
+				Assert.That (vm.Players.RosterMessage, Does.Contain ("no tiene jugadores"));
+				Assert.That (vm.Players.CourtFull, Is.True);
+				projects.TemplatesChanged (); // como hace el editor al guardar: sin ello el desplegable descarta el nombre
+				projects.HomeTeam = "Vacía";
+				Assert.That (projects.HomeTeamWarning, Does.Contain ("no tiene jugadores"));
+				projects.HomeTeam = "Juvenil";
+				Assert.That (projects.HomeTeamWarning, Is.Null);
+
+				// Editor: una fila con solo dorsal ya no se pierde en silencio, y con solo apellido vale como nombre
+				var ed = new TeamEditorViewModel (projects.Services) { SelectedName = "Vacía" };
+				ed.Rows [^1].Number = 8;
+				Assert.That (ed.SavePending (), Does.Contain ("sin nombre (dorsal 8)"));
+				ed.Rows [0].LastName = "García";
+				Assert.That (ed.SavePending (), Is.Null);
+				Assert.That (projects.Services.Teams.Load ("Vacía").List.Single ().Name, Is.EqualTo ("García"));
+
+				// Plantilla que no se puede guardar: el aviso se ve también fuera de «Plantillas», y se quita al corregirlo
+				vm.ShowSectionCommand.Execute (Section.Teams);
+				vm.Teams.ReloadNames ();
+				vm.Teams.SelectedName = "Juvenil";
+				vm.Teams.Rows [0].Number = 4;
+				vm.ShowSectionCommand.Execute (Section.Analysis);
+				Assert.That (vm.ErrorNotice, Does.Contain ("«Juvenil» no se ha guardado").And.Contain ("repetido"));
+				vm.ShowSectionCommand.Execute (Section.Teams);
+				vm.Teams.Rows [0].Number = 1;
+				vm.ShowSectionCommand.Execute (Section.Analysis);
+				Assert.That (vm.ErrorNotice, Is.Null);
+
+				// Otro nombre con el mismo dorsal es otra persona: el que ya jugó se conserva
+				var t2 = projects.Services.Teams.Load ("Juvenil");
+				t2.List.RemoveAll (p => p.Number == 7);
+				t2.List.Add (new Player { Number = 7, Name = "Otro" });
+				Lineups.ReplaceRoster (vm.Project, false, t2);
+				Assert.That (vm.Project.LocalTeamTemplate.List.Where (p => p.Number == 7).Select (p => p.Name), Is.EquivalentTo (new [] { "Otro", "Nombre7" }));
+				Dispatcher.UIThread.RunJobs ();
+				string shots = Environment.GetEnvironmentVariable ("AM_SCREENSHOT_DIR");
+				if (!string.IsNullOrEmpty (shots))
+					w.CaptureRenderedFrame ()?.Save (Path.Combine (shots, "plantilla.png"));
+			} finally {
+				try { Directory.Delete (dir, true); } catch { }
+			}
+		}
+
+		[AvaloniaTest]
 		public void PanelIsUsableFromTheWindowAndStatistics ()
 		{
 			string dir = Path.Combine (Path.GetTempPath (), "am-pl-" + Guid.NewGuid ().ToString ("N"));
