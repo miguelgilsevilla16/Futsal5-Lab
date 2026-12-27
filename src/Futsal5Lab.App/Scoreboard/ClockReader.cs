@@ -129,11 +129,13 @@ public static class ClockReader
         double min=.5*Median(seen);
         double Amp(Frame a,Frame b)=>Math.Max(Std(a.RGB,b.RGB,width,height,(int)(.52*w),w),Std(a.RGB,b.RGB,width,height,(int)(.76*w),w))/norm;
         int Near(double ms){ int lo=0,hi=frames.Count-1; while(lo<hi){ int m=(lo+hi)/2; if(frames[m].Ms<ms) lo=m+1; else hi=m; } return lo; }
-        bool MinuteChange(double ms)
+        double Minutes(double ms)=>Std(frames[Near(ms-400)].RGB,frames[Near(ms+400)].RGB,width,height,0,leftEnd)/norm;
+        // usual: cuánto «cambian» los minutos en un cambio de segundo normal (ruido). Con cifras borrosas 20:00→19:59 cambia
+        // casi lo mismo a los dos lados, así que también vale si los minutos cambian mucho más de lo habitual.
+        bool MinuteChange(double ms,double usual=double.MaxValue/4)
         {
-            var b=frames[Near(ms-400)]; var a=frames[Near(ms+400)];
-            double kept=Amp(b,a);
-            return kept>0 && Std(b.RGB,a.RGB,width,height,0,leftEnd)/norm>=1.5*kept;
+            double kept=Amp(frames[Near(ms-400)],frames[Near(ms+400)]), left=Minutes(ms);
+            return kept>0 && (left>=1.5*kept || left>=.85*kept && left>=3*usual);
         }
         var added=new List<Tick>();
         for(int i=0;i<ticks.Length;i++)
@@ -168,7 +170,7 @@ public static class ClockReader
                 at=pm;
                 // Solo se aceptan si se llega a 20:00→19:59 (también cambian los minutos): si no, puede ser una reanudación
                 // tras una parada, cuyo primer cambio llega a una fracción de segundo cualquiera, o un extracto a mitad de parte
-                if(MinuteChange(pm)){ added.AddRange(chain); break; }
+                if(MinuteChange(pm,Minutes(ticks[i].Ms))){ added.AddRange(chain); break; }
             }
         }
         return added.Count==0 ? ticks : ticks.Concat(added).OrderBy(t=>t.Ms).ToArray();
